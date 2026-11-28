@@ -2044,3 +2044,6 @@ p { text-wrap: pretty; }
   .gx-point { animation: none; }
   .fiche, .gx-une-lien, .fiche-couv img, .gx-carte { transition: none; }
 }
+
+/* Maillage interne : liens dans les blocs sombres (prompt gratuit, cas) lisibles sur fond nuit */
+.texte-page .bloc.b-prompt .lien-texte, .texte-page .bloc.b-cas .lien-texte { color: #fff; text-decoration-color: var(--orange); }
