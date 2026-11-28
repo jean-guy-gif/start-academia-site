@@ -90,10 +90,10 @@ GUIDES = {
     'ia-mandat-exclusif/': ('2026-11-12', 'lm'),
     'ia-annonce-immobiliere/': ('2026-11-12', 'jg'),
     'pv-assemblee-generale-gemini-notebook/': ('2026-11-12', 'lm'),
-    'ia-decouverte-acquereur/': ('2026-11-12', 'jg'),
-    'ia-visite-immobiliere/': ('2026-11-12', 'lm'),
+    'ia-decouverte-acquereur/': ('2026-11-28', 'jg'),
+    'ia-visite-immobiliere/': ('2026-11-28', 'lm'),
     'ia-negociation-immobiliere/': ('2026-11-12', 'jg'),
-    'financement-formation-auto-entrepreneur/': ('2026-11-12', 'lm'),
+    'financement-formation-auto-entrepreneur/': ('2026-11-28', 'lm'),
 }
 # Capture d'un outil maison cité dans le guide : (fichier dans /img, largeur, hauteur, description, légende).
 # Elle est insérée après la première liste numérotée du guide (la méthode).
@@ -1004,6 +1004,21 @@ ecrire('ia-decouverte-acquereur/',
     <p>Un acquéreur appelle pour un T3 vu sur un portail. Le conseiller prend ses critères au téléphone&nbsp;: budget, surface, quartier. Trois visites plus tard, rien ne lui plaît. Ses vrais critères (le trajet de l'école, le bruit, le financement pas encore validé) n'ont jamais été posés.</p>
   </div>
   <div class="bloc">
+    <h2>Ce qu'on entend en formation</h2>
+    <p>Quand on demande aux conseillers comment ils traitent un acquéreur, la réponse est presque toujours la même&nbsp;: qualifier vite au téléphone, organiser une visite, puis «&nbsp;affiner&nbsp;» pendant les visites suivantes. Certains découvrent leur client après deux ou trois visites ratées. D'autres disent se disperser avec des acquéreurs qui n'ont pas encore leur financement.</p>
+    <p>La règle que nous enseignons tient en une phrase&nbsp;: <strong>pas de découverte, pas de visite.</strong> Quinze visites concentrées sur trois acquéreurs engagés rapportent plus d'offres que quinze visites pour quinze acquéreurs différents.</p>
+    <h3>Les mots qui ne veulent rien dire tant qu'on ne les a pas fait préciser</h3>
+    <ul class="points">
+      <li><strong>«&nbsp;Calme&nbsp;».</strong> Demandez ce qui le dérange là où il vit aujourd'hui, et regardez le secteur ensemble sur une carte.</li>
+      <li><strong>«&nbsp;Pas de travaux&nbsp;».</strong> Emménager sans rien faire, accepter un coup de peinture ou refaire la cuisine sans toucher à l'électricité&nbsp;: trois projets différents.</li>
+      <li><strong>«&nbsp;Une grande terrasse&nbsp;», «&nbsp;un grand séjour&nbsp;».</strong> Grande par rapport à quoi&nbsp;? Demandez l'usage&nbsp;: combien de personnes, à quelle fréquence.</li>
+      <li><strong>«&nbsp;Une piscine&nbsp;».</strong> Indispensable, un plus, ou un terrain où l'on pourra la construire&nbsp;? Posez la question au lieu de décider à sa place.</li>
+      <li><strong>«&nbsp;Notre budget&nbsp;».</strong> Frais de notaire compris ou non&nbsp;? L'écart change les biens à chercher.</li>
+    </ul>
+    <h3>Un exercice qui débloque les couples</h3>
+    <p>Chacun note ses cinq critères, séparément, puis on compare. Les priorités apparaissent, et l'on comprend qui décide.</p>
+  </div>
+  <div class="bloc">
     <h2>La méthode classique, boostée à l'IA</h2>
     <ol class="points numerotes">
       <li><strong>Comprendre la personne.</strong> Avec <strong>Academia Profiling</strong>, notre outil maison, vous repérez la façon dont l'acquéreur décide (rapide, analytique, besoin d'être rassuré) et vous adaptez vos questions et votre discours.</li>
@@ -1038,7 +1053,10 @@ Format : 4 blocs de 3 questions, puis un modèle de fiche acquéreur à remplir.
  [("L'IA peut-elle faire la découverte acquéreur à ma place&nbsp;?", "Non. L'échange reste humain. L'IA vous aide à préparer les questions, à adapter votre discours au profil et à mettre vos notes au propre."),
   ("Qu'est-ce que le profiling acquéreur&nbsp;?", "C'est repérer la façon dont une personne prend ses décisions pour adapter votre discours : certains veulent des chiffres, d'autres être rassurés, d'autres aller vite. Notre outil Academia Profiling vous y aide."),
   ("Peut-on mettre les informations d'un acquéreur dans ChatGPT&nbsp;?", "Évitez les données personnelles. Décrivez le projet (type de bien, budget, motivation) sans nom ni coordonnées : c'est suffisant pour obtenir une bonne trame."),
-  ("Quand parler du financement&nbsp;?", "Dès la découverte. Apport, simulation et accord de principe évitent les visites et les offres qui n'aboutissent pas.")],
+  ("Quand parler du financement&nbsp;?", "Dès la découverte. Apport, simulation et accord de principe évitent les visites et les offres qui n'aboutissent pas."),
+  ("Et si l'acquéreur refuse le rendez-vous de découverte&nbsp;?", "Proposez plusieurs lieux&nbsp;: l'agence, chez lui, son lieu de travail, un café ou la visio. Expliquez ce qu'il y gagne&nbsp;: moins de visites inutiles et l'accès à vos biens et à vos partenaires. S'il refuse tout, restez en contact, sans engager vos recherches."),
+  ("Comment parler des revenus sans braquer l'acquéreur&nbsp;?", "Une fois la confiance installée, pas au premier appel. Expliquez pourquoi vous posez la question&nbsp;: éviter de visiter des biens hors budget, puis de se heurter à un refus de prêt. Ces chiffres restent dans votre dossier, jamais dans une IA."),
+  ("La découverte peut-elle se faire en visio&nbsp;?", "Oui, notamment pour les acquéreurs éloignés ou à l'étranger. L'important est d'y consacrer un vrai temps, pas cinq minutes entre deux appels.")],
  ("Découverte acquéreur avec l'IA", "Préparer et mener une découverte acquéreur avec l'IA : profil de décision, vrais critères, quartier, financement et fiche acquéreur."))
 
 # ---------------------------------------------------------------- Cas pratique 6 : visite
@@ -1078,6 +1096,16 @@ ecrire('ia-visite-immobiliere/',
     <p>Un conseiller enchaîne quatre visites l'après-midi. Le soir, il doit faire le retour à quatre vendeurs et relancer quatre acquéreurs. Faute de temps, il appelle deux vendeurs et oublie le reste. Le vendeur sans nouvelles pense que rien ne se passe&nbsp;; l'acquéreur qui n'est pas relancé visite chez le confrère.</p>
   </div>
   <div class="bloc">
+    <h2>Les repères qu'on donne en formation</h2>
+    <ul class="points">
+      <li><strong>Une offre pour dix visites.</strong> C'est notre repère de travail. Au-delà, ce n'est pas le marché qui coince&nbsp;: c'est la découverte, la sélection ou la conclusion de la visite.</li>
+      <li><strong>Trois biens, pas dix.</strong> Une sélection courte aide l'acquéreur à choisir. Dix fiches envoyées le soir, c'est souvent zéro réponse.</li>
+      <li><strong>La date de visite avant les biens.</strong> Avec un acquéreur qualifié, fixez le rendez-vous de visite dès la découverte, puis cherchez. S'il faut plus de temps, prévenez-le.</li>
+      <li><strong>L'offre d'achat dans la sacoche.</strong> Si l'acquéreur veut se positionner, remplissez-la sur place&nbsp;: de retour chez lui, l'enthousiasme retombe et d'autres avis s'en mêlent.</li>
+      <li><strong>Rendre visible ce qui a été écarté.</strong> Quand rien ne correspond, dites-le, montrez les biens écartés et pourquoi. C'est la preuve de votre travail, et l'occasion de rouvrir les critères.</li>
+    </ul>
+  </div>
+  <div class="bloc">
     <h2>La méthode classique, boostée à l'IA</h2>
     <ol class="points numerotes">
       <li><strong>Sélectionner les bons biens.</strong> Avec <strong>Academia Radar Acheteur</strong>, vous croisez la fiche acquéreur avec les biens disponibles et vous ne proposez que ceux qui correspondent aux vrais critères.</li>
@@ -1112,7 +1140,10 @@ Format : un e-mail avec un objet, 3 paragraphes courts, une signature avec [TON 
  [("Comment faire un compte rendu de visite au vendeur&nbsp;?", "Rapidement après la visite, de façon factuelle : ce qui a plu, ce qui freine, la suite prévue. L'IA rédige le texte à partir de vos notes dictées, vous relisez et envoyez."),
   ("L'IA peut-elle choisir les biens à faire visiter&nbsp;?", "Elle vous aide à croiser les critères de l'acquéreur avec vos biens disponibles. La décision reste la vôtre, avec votre connaissance du terrain."),
   ("Quels outils utiliser pour les visites&nbsp;?", "ChatGPT ou Claude pour les comptes rendus et les relances, et nos outils maison Academia Radar Acheteur et Academia ACM pour la sélection et le prix."),
-  ("Le bon de visite est-il obligatoire&nbsp;?", "Il n'est pas imposé par la loi, mais il est vivement recommandé : il prouve que vous avez présenté le bien et protège votre droit à honoraires.")],
+  ("Le bon de visite est-il obligatoire&nbsp;?", "Il n'est pas imposé par la loi, mais il est vivement recommandé : il prouve que vous avez présenté le bien et protège votre droit à honoraires."),
+  ("Combien de biens faire visiter à un acquéreur&nbsp;?", "Trois biens bien choisis valent mieux que dix. Une sélection courte, tirée d'une vraie découverte, aide l'acquéreur à se décider et vous évite les visites pour rien."),
+  ("Faut-il faire l'offre d'achat sur place&nbsp;?", "Si l'acquéreur veut se positionner, oui&nbsp;: venez avec le document prêt et réfléchissez le prix avec lui. Laissé seul, il fixe souvent une offre sans mesurer ses chances."),
+  ("Que dire à l'acquéreur quand aucun bien ne correspond&nbsp;?", "La vérité, avec les biens écartés et la raison. Puis rouvrez la discussion&nbsp;: un balcon au lieu d'une terrasse, un autre quartier, un autre budget. C'est ce qui garde le lien.")],
  ("Préparer et suivre une visite immobilière avec l'IA", "Sélection des biens, préparation des objections, compte rendu au vendeur et relance acquéreur avec l'IA."))
 
 # ---------------------------------------------------------------- Cas pratique 7 : négociation
@@ -1564,6 +1595,7 @@ ecrire('financement-formation-auto-entrepreneur/',
       <li><strong>Déposer la demande après le début de la formation.</strong> C'est le premier motif de refus.</li>
       <li><strong>Oublier une CFP impayée ou nulle.</strong> Sans CFP versée, pas de prise en charge AGEFICE.</li>
       <li><strong>Consommer son enveloppe sur une formation sans lien avec son activité.</strong> Elle est annuelle&nbsp;: choisissez la formation qui vous fera rentrer des mandats.</li>
+      <li><strong>Signer différemment d'un jour à l'autre.</strong> Les feuilles d'émargement doivent porter la même signature, au nom de votre pièce d'identité. Nous avons vu un dossier bloqué pour un nom de jeune fille&nbsp;: il a fallu une attestation sur l'honneur et un certificat de mariage.</li>
     </ul>
   </div>
   <div class="bloc">
@@ -1582,6 +1614,7 @@ ecrire('financement-formation-auto-entrepreneur/',
   ("Quel chiffre d'affaires faut-il pour atteindre 7 € de CFP&nbsp;?", "En micro-entreprise, environ 3 500 € de chiffre d'affaires annuel pour une activité libérale (taux de 0,20 %) et 7 000 € pour une activité commerciale (taux de 0,10 %). Le montant réellement versé, inscrit sur l'attestation URSSAF, fait foi."),
   ("Un agent commercial immobilier dépend-il de l'AGEFICE&nbsp;?", "Pas toujours. Beaucoup d'agents commerciaux et de mandataires dépendent du FIF PL, d'autres de l'AGEFICE selon leur code d'activité. Seule l'attestation CFP permet de le savoir."),
   ("Quand déposer la demande&nbsp;?", "Au moins 15 jours avant le début de la formation, auprès de votre point d'accueil AGEFICE. Une demande déposée après le début de la formation est refusée."),
+  ("Faut-il bloquer des journées entières de formation&nbsp;?", "Non. Nous privilégions les demi-journées, espacées de trois semaines à un mois&nbsp;: vous gardez vos journées de production, et chaque séance reprend la précédente pour ancrer les acquis."),
   ("Combien reste-t-il à payer sur une formation Start Academia&nbsp;?", "Nos formations sont à 42 € HT de l'heure, le coût horaire maximum de l'AGEFICE en présentiel. Dans la limite de votre enveloppe annuelle, une formation en présentiel est donc prise en charge en totalité. En classe virtuelle, le plafond est de 35 € de l'heure : il reste 7 € de l'heure à votre charge."),
   ("Les formations Start Academia sont-elles éligibles au CPF&nbsp;?", "Pas à ce jour. Elles sont finançables par l'AGEFICE, le FIF PL ou l'OPCO, et comptent pour la formation continue loi ALUR.")])
 
