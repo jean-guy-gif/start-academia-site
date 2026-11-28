@@ -225,7 +225,7 @@ def generer():
       <li><strong>Durée&nbsp;:</strong> {fo.duree(f['heures'])}</li>
       <li><strong>Public&nbsp;:</strong> {f['public']}</li>
       <li><strong>Prérequis&nbsp;:</strong> {f['prereq']}</li>
-      <li><strong>Format&nbsp;:</strong> dans votre agence (Alpes-Maritimes et alentours) ou à distance, en individuel ou en groupe.</li>
+      <li><strong>Format&nbsp;:</strong> dans votre agence (Alpes-Maritimes et alentours, <a class="lien-texte" href="/formation-immobilier-nice/">formation immobilier à Nice</a>) ou à distance, en individuel ou en groupe.</li>
       <li><strong>Tarif&nbsp;:</strong> à partir de {euros(f['heures'])}&nbsp;HT ({fo.TAUX_HORAIRE}&nbsp;€&nbsp;HT de l'heure), finançable OPCO, AGEFICE ou FIF PL. Non éligible au CPF à ce jour.</li>
       {satisfaction}
     </ul>

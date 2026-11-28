@@ -61,7 +61,7 @@ def ecrire(chemin, titre, desc, h1, intro, corps, faq, cours=None):
 # plus que quelques lignes (Google recommande de limiter le contenu dupliqué). Le détail est sur les pages liées.
 GARANTIES = '''  <div class="bloc">
     <h2>Financement et garanties</h2>
-    <p>Formation finançable par votre <strong>OPCO</strong> ou votre fonds d'assurance formation (AGEFICE, FIF PL), non éligible au CPF à ce jour. Les heures comptent pour la <strong>loi ALUR</strong>. Organisme certifié <strong>Qualiopi</strong>&nbsp;: <span data-qualiof="apprenantsFormes">274</span> agents et collaborateurs formés, 239 avis Google.</p>
+    <p>Formation finançable par votre <strong>OPCO</strong> ou votre fonds d'assurance formation (<a class="lien-texte" href="/financement-formation-auto-entrepreneur/">AGEFICE, FIF PL</a>), non éligible au CPF à ce jour. Les heures comptent pour la <strong>loi ALUR</strong>. Organisme certifié <strong>Qualiopi</strong>&nbsp;: <span data-qualiof="apprenantsFormes">274</span> agents et collaborateurs formés, 239 avis Google.</p>
     <p><a class="lien-texte" href="/financement-formation-immobilier/#simulateur-financement">Calculer mes droits</a> &nbsp; <a class="lien-texte" href="/formation-loi-alur/">Loi ALUR</a> &nbsp; <a class="lien-texte" href="/resultats/">Résultats et avis</a></p>
   </div>'''
 
@@ -203,7 +203,7 @@ ecrire('formation-ia-immobilier/',
   </div>
   <div class="bloc">
     <h2>Les outils utilisés</h2>
-    <p>Nous choisissons l'outil le plus simple pour chaque tâche, et nous disons pourquoi&nbsp;: <strong>ChatGPT, Claude, Gemini, Gemini Notebook et Gamma</strong>, et nos outils maison conçus par des agents pour des agents. <a class="lien-texte" href="/#outils">Découvrir nos outils</a></p>
+    <p>Nous choisissons l'outil le plus simple pour chaque tâche, et nous disons pourquoi&nbsp;: <strong>ChatGPT, <a class="lien-texte" href="/formation-claude-immobilier/">Claude</a>, Gemini, Gemini Notebook et Gamma</strong>, et nos outils maison conçus par des agents pour des agents. <a class="lien-texte" href="/#outils">Découvrir nos outils</a></p>
   </div>
   <div class="bloc">
     <h2>Format, durée et niveau</h2>
@@ -211,7 +211,7 @@ ecrire('formation-ia-immobilier/',
       <li><strong>Modules courts</strong>, de 1 à 4&nbsp;heures par outil ou par usage (ChatGPT, Claude, Gemini Notebook, rédaction de prompts, génération de contenus, DPE…), combinés selon vos besoins.</li>
       <li><strong>Parcours complet</strong> «&nbsp;Intégrer l'intelligence artificielle pour gagner en productivité&nbsp;» pour les équipes qui veulent aller plus loin.</li>
       <li><strong>Version débutant ou avancée</strong>, avec un livret tactique pour chaque méthode.</li>
-      <li><strong>En agence</strong> sur la Côte d'Azur, <strong>ou à distance</strong> partout en France, en individuel ou en groupe.</li>
+      <li><strong>En agence</strong> sur la Côte d'Azur (<a class="lien-texte" href="/formation-ia-nice/">formation IA à Nice</a>), <strong>ou à distance</strong> partout en France, en individuel ou en groupe.</li>
       <li><strong>À partir de 42&nbsp;€&nbsp;HT de l'heure</strong>, devis précis après l'appel découverte, et finançable par votre OPCO ou votre fonds d'assurance formation.</li>
     </ul>
     <p><a class="lien-texte" href="/formations/">Voir le détail des <span data-qualiof="nbFormations">27</span> formations</a></p>
@@ -253,7 +253,7 @@ ecrire('formation-chatgpt-immobilier/',
   </div>
   <div class="bloc">
     <h2>Durée et format</h2>
-    <p>Module ChatGPT de 4&nbsp;heures en version débutant, complété par un module avancé (assistants personnalisés, automatisations). En agence sur la Côte d'Azur ou à distance, en individuel ou en groupe. Le module peut aussi être combiné avec Claude, Gemini ou Gemini Notebook dans un parcours plus complet. <a class="lien-texte" href="/formation-ia-immobilier/">Voir la formation IA immobilier complète</a></p>
+    <p>Module ChatGPT de 4&nbsp;heures en version débutant, complété par un module avancé (assistants personnalisés, automatisations). En agence sur la Côte d'Azur (<a class="lien-texte" href="/formation-immobilier-nice/">Nice et alentours</a>) ou à distance, en individuel ou en groupe. Le module peut aussi être combiné avec Claude, Gemini ou Gemini Notebook dans un parcours plus complet. <a class="lien-texte" href="/formation-ia-immobilier/">Voir la formation IA immobilier complète</a></p>
   </div>
 ''' + GARANTIES,
  [("ChatGPT gratuit suffit-il pour suivre la formation&nbsp;?", "Oui pour démarrer. Nous montrons aussi ce qu'apportent les versions payantes, pour que vous décidiez en connaissance de cause."),
@@ -510,6 +510,7 @@ ecrire('financement-formation-immobilier/',
       <li><strong>Devis, programme et convention</strong>&nbsp;: vous recevez les documents exigés par votre financeur.</li>
       <li><strong>Demande de prise en charge</strong>&nbsp;: vous la déposez sur l'espace de votre OPCO ou de votre fonds, avec notre aide. Déposez-la avant le début de la formation&nbsp;: au moins 15&nbsp;jours avant pour l'AGEFICE.</li>
       <li><strong>Formation</strong>, en agence sur la Côte d'Azur ou à distance.</li>
+      <li><strong>Vous êtes indépendant</strong>&nbsp;: voyez le <a class="lien-texte" href="/financement-formation-auto-entrepreneur/">financement pour auto-entrepreneur et agent commercial</a>.</li>
       <li><strong>Attestation et facture</strong>&nbsp;: vous les transmettez à votre financeur pour le remboursement.</li>
     </ol>
   </div>
@@ -532,7 +533,7 @@ ecrire('financement-formation-immobilier/',
 def prompt_bloc(titre, texte):
     return f'''  <div class="bloc">
     <h2>{titre}</h2>
-    <p>Copiez ce prompt dans ChatGPT ou Claude, remplacez les zones entre crochets, et relisez toujours le résultat avant de l'utiliser.</p>
+    <p>Copiez ce prompt dans <a class="lien-texte" href="/formation-chatgpt-immobilier/">ChatGPT</a> ou <a class="lien-texte" href="/formation-claude-immobilier/">Claude</a>, remplacez les zones entre crochets, et relisez toujours le résultat avant de l'utiliser.</p>
     <pre class="prompt-bloc">{texte}</pre>
   </div>'''
 
@@ -541,7 +542,7 @@ def formation_bloc(texte):
     return f'''  <div class="bloc">
     <h2>La formation qui va avec</h2>
     <p>{texte}</p>
-    <p><a class="lien-texte" href="/formations/">Voir le catalogue des formations</a> &nbsp; <a class="lien-texte" href="/formation-ia-immobilier/">Voir la formation IA immobilier complète</a></p>
+    <p><a class="lien-texte" href="/formations/">Voir le catalogue des formations</a> &nbsp; <a class="lien-texte" href="/formation-ia-immobilier/">Voir la formation IA immobilier complète</a> &nbsp; <a class="lien-texte" href="/formation-ia-nice/">Formation en agence à Nice et sur la Côte d'Azur</a></p>
   </div>'''
 
 
@@ -1222,7 +1223,7 @@ Format : déroulé en 5 étapes, puis un tableau objection / réponse.""") + '''
 # ---------------------------------------------------------------- Formation Claude immobilier
 ecrire('formation-claude-immobilier/',
  "Formation Claude pour agents immobiliers | Start Academia",
- "Formation Claude (Anthropic) pour agents immobiliers : projets, documents longs, annonces. Dans votre agence dans le 06 ou à distance. Dès 42 €/h.",
+ "Formation Claude (Anthropic) pour agents immobiliers : projets, documents longs, annonces. Dans votre agence dans le 06 ou à distance. Dès 42 € HT/h.",
  "Formation Claude pour agents immobiliers.",
  "Claude est l'assistant IA d'Anthropic. Il excelle là où un agent perd le plus de temps à l'écrit&nbsp;: lire un dossier de 80 pages, écrire comme vous, garder le contexte d'une agence d'un jour à l'autre. Nous vous apprenons à vous en servir sur vos vrais dossiers.",
  '''  <div class="bloc">
