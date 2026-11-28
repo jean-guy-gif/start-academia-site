@@ -61,14 +61,14 @@ def ecrire(chemin, titre, desc, h1, intro, corps, faq, cours=None):
 # plus que quelques lignes (Google recommande de limiter le contenu dupliqué). Le détail est sur les pages liées.
 GARANTIES = '''  <div class="bloc">
     <h2>Financement et garanties</h2>
-    <p>Formation finançable par votre <strong>OPCO</strong> ou votre fonds d'assurance formation (AGEFICE, FIF PL), non éligible au CPF à ce jour. Les heures comptent pour la <strong>loi ALUR</strong>. Organisme certifié <strong>Qualiopi</strong>&nbsp;: <span data-qualiof="apprenantsFormes">274</span> agents et collaborateurs formés, 227 avis Google.</p>
+    <p>Formation finançable par votre <strong>OPCO</strong> ou votre fonds d'assurance formation (AGEFICE, FIF PL), non éligible au CPF à ce jour. Les heures comptent pour la <strong>loi ALUR</strong>. Organisme certifié <strong>Qualiopi</strong>&nbsp;: <span data-qualiof="apprenantsFormes">274</span> agents et collaborateurs formés, 239 avis Google.</p>
     <p><a class="lien-texte" href="/financement-formation-immobilier/#simulateur-financement">Calculer mes droits</a> &nbsp; <a class="lien-texte" href="/formation-loi-alur/">Loi ALUR</a> &nbsp; <a class="lien-texte" href="/resultats/">Résultats et avis</a></p>
   </div>'''
 
 # Variante pour les pages Financement, qui détaillent déjà la prise en charge.
 PREUVES_BREF = '''  <div class="bloc">
     <h2>Pourquoi Start Academia</h2>
-    <p>Des formateurs du métier, nos propres outils, un organisme certifié <strong>Qualiopi</strong>&nbsp;: <span data-qualiof="apprenantsFormes">274</span> agents et collaborateurs formés, 227 avis Google.</p>
+    <p>Des formateurs du métier, nos propres outils, un organisme certifié <strong>Qualiopi</strong>&nbsp;: <span data-qualiof="apprenantsFormes">274</span> agents et collaborateurs formés, 239 avis Google.</p>
     <p><a class="lien-texte" href="/resultats/">Résultats et avis</a> &nbsp; <a class="lien-texte" href="/documents/certificat-qualiopi.pdf">Voir le certificat</a></p>
   </div>'''
 
@@ -297,7 +297,7 @@ ecrire('formation-ia-nice/',
     <p>Mais aussi Vence, Mougins, Valbonne et Sophia Antipolis, Biot, Villefranche-sur-Mer, Roquebrune-Cap-Martin, Beausoleil, Carros et l'arrière-pays. La formation a lieu <strong>dans votre agence</strong>, ou <strong>à distance</strong> si votre équipe est répartie sur plusieurs sites. Nos formateurs sont basés à Cagnes-sur-Mer et à Antibes&nbsp;: les dates s'organisent facilement.</p>
   </div>
   <div class="bloc">
-    <h2>227 avis Google, une note de 5,0 sur 5</h2>
+    <h2>239 avis Google, une note de 5,0 sur 5</h2>
     <p>Les agents et directeurs que nous formons le disent eux-mêmes&nbsp;: des formateurs du terrain, des exercices sur leurs propres dossiers, des outils qu'ils utilisent dès le lendemain. <span data-qualiof="apprenantsFormes">240</span> professionnels de l'immobilier formés, et une note de satisfaction de <span data-qualiof="note5">4,9</span> sur 5 dans nos questionnaires de fin de formation. <a class="lien-texte" href="/resultats/">Voir tous les résultats et les avis</a></p>
   </div>
   <div class="bloc">
@@ -384,7 +384,7 @@ ecrire('formation-immobilier-nice/',
   </div>
   <div class="bloc">
     <h2>Ils se sont formés près de chez vous</h2>
-    <p>Des agences de la Côte d'Azur nous font confiance, dont Century 21 Albert 1er, Century 21 Azurim, Century 21 Villas d'Azur, Orpi MCH Immobilier, Akorimmo, Riviera King, L'Agence Signature, Octantimmo, Agence Bristol et Marclé Real Estate. <a class="lien-texte" href="/resultats/">Voir les résultats et les 227 avis Google</a></p>
+    <p>Des agences de la Côte d'Azur nous font confiance, dont Century 21 Albert 1er, Century 21 Azurim, Century 21 Villas d'Azur, Orpi MCH Immobilier, Akorimmo, Riviera King, L'Agence Signature, Octantimmo, Agence Bristol et Marclé Real Estate. <a class="lien-texte" href="/resultats/">Voir les résultats et les 239 avis Google</a></p>
   </div>
 ''' + GARANTIES,
  [("Quelle formation immobilier suivre à Nice quand on est déjà agent&nbsp;?", "Une formation continue centrée sur votre métier : prospection, estimation, mandat, vente ou direction d'agence. Nous construisons le parcours avec vous lors de l'appel découverte, selon vos besoins et vos heures loi ALUR restantes."),

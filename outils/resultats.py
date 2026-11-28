@@ -149,7 +149,7 @@ panneaux = ''.join(panneau(i, c) for i, c in enumerate(CHAINE))
 themes = ''.join(theme(*x) for x in THEMES)
 
 TITRE = 'Résultats et avis de nos clients | Start Academia'
-DESC = 'Ce qui change dans une agence après une formation Start Academia : résultats d\'apprenants, 227 avis Google, méthode de mesure. Formation IA immobilier.'
+DESC = 'Ce qui change dans une agence après une formation Start Academia : résultats d\'apprenants, 239 avis Google, méthode de mesure. Formation IA immobilier.'
 URL = 'https://www.start-academia.fr/resultats/'
 
 html = f'''<!DOCTYPE html>
@@ -190,7 +190,7 @@ html = f'''<!DOCTYPE html>
     <p class="promesse">Pas un carrousel d'avis : des résultats concrets, classés par étape du métier, avec pour chacun le type de preuve et sa source.</p>
     <div class="rs-compteurs">
       <div><strong><span data-qualiof="apprenantsFormes">240</span></strong><span>apprenants formés</span><small>Source&nbsp;: QualiOF</small></div>
-      <div><strong>5,0<em>/5</em></strong><span>227 avis Google</span><small>Relevé le 11/11/2026</small></div>
+      <div><strong>5,0<em>/5</em></strong><span>239 avis Google</span><small>Relevé le 28/11/2026</small></div>
       <div><strong><span data-qualiof="tauxRecommandation">100</span><em>&nbsp;%</em></strong><span>recommandent la formation</span><small>Source&nbsp;: QualiOF</small></div>
       <div><strong>37</strong><span>agences et réseaux clients</span><small>Logos en bas de page</small></div>
     </div>
@@ -218,10 +218,10 @@ html = f'''<!DOCTYPE html>
 
 <section class="rs-avis" aria-labelledby="titre-avis">
   <div class="rs-large">
-    <p class="surtitre">227 avis Google</p>
+    <p class="surtitre">239 avis Google</p>
     <h2 id="titre-avis" class="rs-h2">Ce qui revient le plus dans les avis.</h2>
     <div class="rs-repartition">
-      <div class="rs-note"><strong>5,0</strong><span class="etoiles">{etoile*5}</span><span>227 avis</span></div>
+      <div class="rs-note"><strong>5,0</strong><span class="etoiles">{etoile*5}</span><span>239 avis</span></div>
       <ul aria-label="Répartition des notes">
         <li><span>5</span><i><b style="width:96.5%"></b></i><em>219</em></li>
         <li><span>4</span><i><b style="width:3.1%"></b></i><em>7</em></li>
