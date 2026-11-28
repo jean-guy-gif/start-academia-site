@@ -1854,44 +1854,144 @@ RUBRIQUES = [
 ]
 
 
-SCRIPT_GUIDES = '''
-<script>
-(() => {
-  const barre = document.querySelector('.guides-chaine'); if (!barre) return;
-  const boutons = [...barre.querySelectorAll('button')], sections = [...document.querySelectorAll('.guides-rubrique')];
-  boutons.forEach((b) => b.addEventListener('click', () => {
-    const k = b.dataset.rubrique;
-    boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    sections.forEach((s) => { s.hidden = !!k && s.getAttribute('aria-label') !== k; });
-  }));
-  barre.hidden = false;
-})();
-</script>
-'''
+# Page Guides : chaque guide reçoit une « situation » (la phrase que l'agent se dit, en lien vers le guide)
+# et une « promesse » courte affichée sur sa fiche. Chiffres : uniquement ceux validés par Jean-Guy.
+SITUATIONS = {
+    'prospecter-avec-le-dpe/': "Je cherche un vrai motif pour appeler les propriétaires",
+    'prospection-immobiliere-sans-pige/': "La pige est interdite, je fais comment ?",
+    'ia-prospection-immobiliere/': "Je veux devenir l'expert de mon quartier",
+    'vendeur-parti-trop-cher-reprendre-mandat/': "Mon vendeur a signé ailleurs, plus cher",
+    'ia-estimation-immobiliere/': "Mon vendeur trouve mon estimation trop basse",
+    'ia-mandat-exclusif/': "Je veux rentrer plus d'exclusifs",
+    'ia-annonce-immobiliere/': "Mes annonces me prennent un temps fou",
+    'pv-assemblee-generale-gemini-notebook/': "Mon acquéreur me questionne sur la copro",
+    'ia-decouverte-acquereur/': "Mes acquéreurs ne savent pas ce qu'ils veulent",
+    'ia-visite-immobiliere/': "J'enchaîne les visites sans offre",
+    'ia-negociation-immobiliere/': "Je dois défendre une offre basse au vendeur",
+    'financement-formation-auto-entrepreneur/': "Je suis indépendant : qui paie ma formation ?",
+}
+PROMESSES = {
+    'prospecter-avec-le-dpe/': "Un motif de contact daté, sans démarchage",
+    'prospection-immobiliere-sans-pige/': "7 tactiques à la place de l'appel à froid",
+    'ia-prospection-immobiliere/': "Une routine de prospection en 45 minutes",
+    'vendeur-parti-trop-cher-reprendre-mandat/': "Garder le lien, reprendre le mandat au bon prix",
+    'ia-estimation-immobiliere/': "Un avis de valeur argumenté, prêt à présenter",
+    'ia-mandat-exclusif/': "Préparer le R1 : 45 min → 10 min",
+    'ia-annonce-immobiliere/': "Une annonce rédigée en 5 minutes",
+    'pv-assemblee-generale-gemini-notebook/': "Une synthèse de copro vérifiable pour l'acquéreur",
+    'ia-decouverte-acquereur/': "+50 % de transformation chez Mickael",
+    'ia-visite-immobiliere/': "Le compte rendu de visite en 1 minute",
+    'ia-negociation-immobiliere/': "Défendre l'offre avec le marché, pas à l'instinct",
+    'financement-formation-auto-entrepreneur/': "Jusqu'à 3 000 € par an avec l'AGEFICE",
+}
+# Guide mis à la une quand plusieurs guides ont la même date (sinon : le plus récent).
+UNE_PAR_DEFAUT = 'ia-mandat-exclusif/'
+SCRIPTS_PAGE['guides/'] = ['guides.js']
+
+FLECHE = ('<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" '
+          'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def lecture(chemin):
+    t = (racine / chemin / 'index.html').read_text()
+    corps = re.search(r'<section class="clair texte-page">(.*?)</section>', t, re.S).group(1)
+    return max(3, -(-len(re.sub(r'<[^>]+>', ' ', corps).split()) // 200))
+
+
+def avatar(code):
+    return f'<span class="av av-{code}" aria-hidden="true">{code.upper()}</span>'
+
+
+def couverture(c, nom, num, une=False):
+    if c in CAPTURES:
+        f, w, ht, alt, _ = CAPTURES[c]
+        charge = 'eager' if une else 'lazy'
+        return (f'<span class="fiche-couv"><span class="fc-trame" aria-hidden="true"></span>'
+                f'<img src="/img/{f}" width="{w}" height="{ht}" alt="{alt}" loading="{charge}" decoding="async"></span>')
+    return (f'<span class="fiche-couv fiche-couv-gen" aria-hidden="true"><span class="fc-trame"></span>'
+            f'<span class="fc-num">{num:02d}</span><span class="fc-nom">{nom}</span></span>')
 
 
 def rubrique_guides():
     classes = [c for _, liste in RUBRIQUES for c in liste]
     oublis = sorted(set(GUIDES) - set(classes))
-    if oublis or len(classes) != len(set(classes)):
-        raise SystemExit(f'seo_pages : guides absents ou en double dans RUBRIQUES : {oublis}')
-    sections, elements = [], []
-    for nom, liste in RUBRIQUES:
-        cartes = ''
+    manquants = sorted((set(classes) - set(SITUATIONS)) | (set(classes) - set(PROMESSES)))
+    if oublis or len(classes) != len(set(classes)) or manquants:
+        raise SystemExit(f'seo_pages : guides absents, en double ou sans situation/promesse : {oublis or manquants}')
+    lect = {c: lecture(c) for c in classes}
+    rub = {c: (i, nom) for i, (nom, liste) in enumerate(RUBRIQUES, 1) for c in liste}
+    plus_recente = max(GUIDES[c][0] for c in classes)
+    recents = [c for c in classes if GUIDES[c][0] == plus_recente]
+    une = UNE_PAR_DEFAUT if UNE_PAR_DEFAUT in recents else recents[0]
+
+    def titre(c):
+        return PAGES[c][0]
+
+    def meta(c):
+        a = GUIDES[c][1]
+        return (f'<span class="fiche-pied">{avatar(a)}<span>{AUTEURS[a][0]}</span><span class="fp-sep" aria-hidden="true">·</span>'
+                f'<span>{lect[c]} min de lecture</span></span>')
+
+    # 1. Tête : la question, les situations (liens vers les guides), la constellation et la carte du guide montré
+    situations = ''.join(f'<li><a href="/{c}" data-g="/{c}">{SITUATIONS[c]}</a></li>' for c in classes)
+    i_une, nom_une = rub[une]
+    tete = f'''
+    <div class="gx-question">
+      <p class="gx-label"><span class="gx-point" aria-hidden="true"></span>Qu'est-ce qui coince cette semaine&nbsp;?</p>
+      <ul class="gx-situations">{situations}</ul>
+    </div>
+  </div>
+  <div class="gx-scene">
+    <div class="gx-ciel" aria-hidden="true"><canvas></canvas></div>
+    <div class="gx-carte-zone" aria-live="polite">
+      <a class="gx-carte" href="/{une}"><span class="gc-etape">{nom_une}</span><strong>{titre(une)}</strong><span class="gx-promesse">{PROMESSES[une]}</span><span class="gx-lire">Lire le guide {FLECHE}</span></a>
+    </div>'''
+
+    # 2. À la une
+    bloc_une = f'''  <article class="gx-une" aria-labelledby="titre-une">
+    <a class="gx-une-lien" href="/{une}">
+      {couverture(une, nom_une, i_une, une=True)}
+      <span class="gx-une-texte">
+        <span class="gx-badges"><span class="gx-badge">À la une</span><span class="gc-etape">{nom_une}</span></span>
+        <strong id="titre-une">{titre(une)}</strong>
+        <span class="gx-une-desc">{PAGES[une][1]}</span>
+        <span class="gx-promesse">{PROMESSES[une]}</span>
+        {meta(une)}
+        <span class="gx-lire">Lire le guide {FLECHE}</span>
+      </span>
+    </a>
+  </article>'''
+
+    # 3. Rail des étapes (filtre) et fiches par rubrique
+    boutons = ''.join(f'<li><button type="button" data-rubrique="{nom}" aria-pressed="false"><span class="ch-num">{i:02d}</span>{nom}'
+                      f'<span class="ch-nb">{len(liste)}</span></button></li>' for i, (nom, liste) in enumerate(RUBRIQUES, 1))
+    filtre = (f'  <div class="gx-rail-zone"><ol class="cf-chaine guides-chaine gx-rail" aria-label="Filtrer les guides par étape">'
+              f'<li><button type="button" data-rubrique="" aria-pressed="true">Tous les guides<span class="ch-nb">{len(classes)}</span></button></li>'
+              f'{boutons}</ol></div>\n')
+    sections, elements, donnees = [], [], []
+    for i, (nom, liste) in enumerate(RUBRIQUES, 1):
+        fiches = ''
         for c in liste:
-            titre, desc = PAGES[c]
-            cartes += (f'\n      <a class="guide-carte" href="/{c}"><span class="gc-etape">{nom}</span><strong>{titre}</strong>'
-                       f'<span class="gc-desc">{desc}</span><span class="gc-date">Mis à jour le <time datetime="{GUIDES[c][0]}">{date_fr(GUIDES[c][0])}</time> · {AUTEURS[GUIDES[c][1]][0]}</span></a>')
-            elements.append({"@type": "ListItem", "position": len(elements) + 1, "name": h.unescape(titre).replace('\xa0', ' '), "url": f"{SITE}/{c}"})
-        sections.append(f'  <section class="guides-rubrique" aria-label="{nom}">\n    <h2>{nom}</h2>\n    <div class="guides-grille">{cartes}\n    </div>\n  </section>')
-    boutons = ''.join(f'<li><button type="button" data-rubrique="{nom}" aria-pressed="false">{nom}<span class="ch-nb">{len(liste)}</span></button></li>' for nom, liste in RUBRIQUES)
-    filtre = (f'  <ol class="cf-chaine guides-chaine" aria-label="Filtrer les guides par étape" hidden><li><button type="button" data-rubrique="" aria-pressed="true">Tous'
-              f'<span class="ch-nb">{len(classes)}</span></button></li>{boutons}</ol>\n')
+            fiches += (f'\n      <a class="fiche" href="/{c}">{couverture(c, nom, i)}<span class="fiche-corps">'
+                       f'<span class="gc-etape">{nom}</span><strong>{titre(c)}</strong><span class="fiche-promesse">{PROMESSES[c]}</span>'
+                       f'{meta(c)}</span></a>')
+            elements.append({"@type": "ListItem", "position": len(elements) + 1,
+                             "name": h.unescape(titre(c)).replace('\xa0', ' '), "url": f"{SITE}/{c}"})
+            donnees.append({"u": f"/{c}", "t": h.unescape(titre(c)).replace('\xa0', ' '), "r": nom, "ri": i,
+                            "p": PROMESSES[c], "l": lect[c], "a": AUTEURS[GUIDES[c][1]][0]})
+        pluriel = 's' if len(liste) > 1 else ''
+        sections.append(f'  <section class="guides-rubrique" aria-label="{nom}">\n    <h2><span class="gr-num">{i:02d}</span>{nom}'
+                        f'<span class="gr-nb">{len(liste)} guide{pluriel}</span></h2>\n'
+                        f'    <div class="gx-grille">{fiches}\n    </div>\n  </section>')
+    donnees_js = ('<script type="application/json" id="gx-donnees">'
+                  + json.dumps(donnees, ensure_ascii=False).replace('</', '<\\/') + '</script>')
+
     chemin = 'guides/'
-    desc = "Les guides pratiques de Start Academia pour les agents immobiliers : prospection, estimation, mandat, acquéreurs. Méthode, prompt gratuit et règles à respecter."
+    desc = ("Les guides pratiques de Start Academia pour les agents immobiliers : prospection, estimation, mandat, acquéreurs. "
+            "Méthode, prompt gratuit et règles à respecter.")
     page(chemin, 'Guides pratiques IA et immobilier | Start Academia', desc, 'Les guides.',
-         f"{len(classes)} guides tirés de nos formations, rangés par étape du métier. Chacun part d'un cas d'agence, donne la méthode, un prompt prêt à copier et les règles à respecter.",
-         filtre + '\n'.join(sections) + SCRIPT_GUIDES)
+         f"{len(classes)} fiches tactiques tirées de nos formations. Dites-nous ce qui coince&nbsp;: on vous emmène au bon guide.",
+         bloc_une + '\n' + filtre + '\n'.join(sections) + '\n' + donnees_js)
     graph = [
         {"@type": "CollectionPage", "@id": f"{SITE}/{chemin}", "url": f"{SITE}/{chemin}", "name": "Guides pratiques IA et immobilier",
          "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": f"{SITE}/#site"}, "about": {"@id": f"{SITE}/#organisation"}},
@@ -1900,9 +2000,19 @@ def rubrique_guides():
             {"@type": "ListItem", "position": 1, "name": "Accueil", "item": f"{SITE}/"},
             {"@type": "ListItem", "position": 2, "name": "Guides", "item": f"{SITE}/{chemin}"}]},
     ]
-    p = racine / chemin / 'index.html'
-    p.write_text(p.read_text().replace('</head>', '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + '</script>\n</head>', 1))
-    print(chemin, len(classes), 'guides')
+    pf = racine / chemin / 'index.html'
+    t = pf.read_text()
+    # Tête propre à la page Guides : le bouton d'appel reste dans l'en-tête et en fin de page ;
+    # à sa place, la question, les situations et la constellation.
+    t, n = re.subn(r'(<section class="page-tete)(">.*?<p class="promesse">.*?</p>)\s*<a class="action"[^>]*>.*?</a>',
+                   lambda m: m.group(1) + ' gx-tete' + m.group(2) + tete, t, count=1, flags=re.S)
+    if n != 1:
+        raise SystemExit('seo_pages : tête de la page Guides introuvable')
+    t = t.replace('<section class="clair texte-page">', '<section class="clair texte-page gx-page">', 1)
+    t = t.replace('</head>', '<script type="application/ld+json">'
+                  + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + '</script>\n</head>', 1)
+    pf.write_text(t)
+    print(chemin, len(classes), 'guides, à la une :', une)
 
 
 rubrique_guides()
