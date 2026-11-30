@@ -228,7 +228,7 @@ ecrire('formation-ia-immobilier/',
   </div>
   <div class="bloc" id="parcours-ia">
     <h2>Quel parcours de formation choisir&nbsp;?</h2>
-    <p>Les trois programmes ci-dessous sont référencés en présentiel dans QualiOF. Le lieu et la possibilité d’un format à distance sont à vérifier pour le parcours retenu.</p>
+    <p>Nos parcours s’adaptent à votre niveau, à vos objectifs professionnels et aux besoins de votre équipe. Les modalités de formation sont définies ensemble lors de l’appel découverte.</p>
     <h3>8 heures pour commencer</h3>
     <p>Pour les conseillers immobiliers, agents indépendants et responsables d’agence. Aucune connaissance préalable en IA. Vous travaillez les premiers prompts, l’analyse de secteur avec les données DVF et la relation vendeur. Exercices&nbsp;: rédiger un courrier de prospection, un mail de suivi et une annonce. <a class="lien-texte" href="/formations/formation-ia-conseillers-immobiliers-8h/">Voir le programme de 8&nbsp;heures</a>.</p>
     <h3>16 heures pour structurer la prospection et le suivi vendeur</h3>
