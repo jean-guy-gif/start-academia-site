@@ -54,7 +54,7 @@ def rail(chemin):
     return f'<nav class="rail-etapes" aria-label="Les étapes de la vente"><ol>{lis}</ol></nav>'
 
 
-def page(chemin, titre, desc, h1, intro, corps, robots='index, follow', appel=True):
+def page(chemin, titre, desc, h1, intro, corps, robots='index, follow', appel=True, *, libelle_appel=None):
     corps = re.sub(r'(<h2>.*?</h2>)(.*?)(\n  </div>)', r'\1<div class="corps">\2</div>\3', corps, flags=re.S)
     if chemin in PILOTES:
         for debut, classe in VARIANTES:
@@ -63,12 +63,13 @@ def page(chemin, titre, desc, h1, intro, corps, robots='index, follow', appel=Tr
         corps = re.sub(r'(<div class="bloc b-gains">.*?\n  </div>)',
                        lambda m: re.sub(r'</strong>(?:&nbsp;)?\s*[:,]\s*', '</strong> ', m.group(1)), corps, flags=re.S)
     url = f'https://www.start-academia.fr/{chemin}'
+    libelle_appel = libelle_appel or 'Réserver mon appel découverte'
     final = f'''
 <section class="final final-simple" aria-labelledby="titre-final">
   <div class="contenu">
     <h2 id="titre-final">{FINALS.get(chemin, 'Parlons de votre agence.')}</h2>
     <p>30 minutes pour faire le point sur vos besoins et votre financement. Gratuit et sans engagement.</p>
-    <a class="action" href="{CAL}" rel="noopener">Réserver mon appel découverte{fl}</a>
+    <a class="action" href="{CAL}" rel="noopener">{libelle_appel}{fl}</a>
     <p class="tel">Vous préférez appeler&nbsp;? <a href="tel:+33610230060">06 10 23 00 60</a></p>
   </div>
 </section>''' if appel else ''
@@ -109,7 +110,7 @@ def page(chemin, titre, desc, h1, intro, corps, robots='index, follow', appel=Tr
     <nav class="fil" aria-label="Fil d'Ariane"><a href="/">Accueil</a> <span aria-hidden="true">/</span> {h1.rstrip('.')}</nav>
     <h1>{h1}</h1>
     <p class="promesse">{intro}</p>
-    {f'<a class="action" href="{CAL}" rel="noopener">Réserver mon appel découverte{fl}</a>' if appel else ''}{rail(chemin)}
+    {f'<a class="action" href="{CAL}" rel="noopener">{libelle_appel}{fl}</a>' if appel else ''}{rail(chemin)}
   </div>
 </section>
 <section class="clair texte-page">

@@ -46,11 +46,11 @@ def jsonld(chemin, titre_page, desc, faq, cours=None):
 PAGES = {}  # chemin -> (titre affiché, description), rempli par ecrire() ; sert à la rubrique Guides
 
 
-def ecrire(chemin, titre, desc, h1, intro, corps, faq, cours=None):
+def ecrire(chemin, titre, desc, h1, intro, corps, faq, cours=None, *, libelle_appel=None):
     PAGES[chemin] = (h1.rstrip('.'), desc)
     if chemin in GUIDES:
         corps = habiller_guide(chemin, corps)
-    page(chemin, titre, desc, h1, intro, corps + '\n' + faq_html(faq))
+    page(chemin, titre, desc, h1, intro, corps + '\n' + faq_html(faq), libelle_appel=libelle_appel)
     p = racine / chemin / 'index.html'
     t = p.read_text()
     t = t.replace('</head>', jsonld(chemin, h.unescape(h1).rstrip('.'), desc, faq, cours) + '\n</head>', 1)
@@ -323,76 +323,67 @@ ecrire('formation-ia-nice/',
  ("Formation IA immobilier à Nice et dans les Alpes-Maritimes", "Formation pratique à l'IA et à ChatGPT pour les professionnels de l'immobilier, dans votre agence à Nice et dans les Alpes-Maritimes ou à distance."))
 
 
-# ---------------------------------------------------------------- Formation immobilier Nice / 06 (formation continue, hors IA)
-VILLES_06 = '''    <ul class="points villes">
-      <li><strong>Formation immobilier à Nice</strong>, dans votre agence ou en groupe.</li>
-      <li><strong>Formation immobilier à Antibes</strong> et Juan-les-Pins.</li>
-      <li><strong>Formation immobilier à Cannes</strong>.</li>
-      <li><strong>Formation immobilier à Cagnes-sur-Mer</strong>, où se trouve notre siège.</li>
-      <li><strong>Formation immobilier à Grasse</strong> et dans le pays grassois.</li>
-      <li><strong>Formation immobilier au Cannet</strong>.</li>
-      <li><strong>Formation immobilier à Menton</strong> et sur la Riviera est.</li>
-      <li><strong>Formation immobilier à Saint-Laurent-du-Var</strong>.</li>
-      <li><strong>Formation immobilier à Vallauris</strong> et Golfe-Juan.</li>
-      <li><strong>Formation immobilier à Mandelieu-la-Napoule</strong>.</li>
-    </ul>'''
-
+# ---------------------------------------------------------------- Formation immobilière continue à Nice et dans le 06
 ecrire('formation-immobilier-nice/',
- "Formation immobilier à Nice et dans les Alpes-Maritimes",
- "Formation continue pour agents immobiliers, mandataires et agences à Nice et dans tout le 06 : prospection, mandat, vente, loi ALUR. Dès 42 €/h, Qualiopi.",
- "Formation immobilier à Nice et dans les Alpes-Maritimes.",
- "Des formations pour les professionnels de l'immobilier en activité&nbsp;: agents, mandataires, négociateurs, assistants et directeurs d'agence. Directement dans votre agence, partout dans le 06, ou à distance. Par des formateurs qui ont fait de la transaction sur la Côte d'Azur.",
+ "Formation immobilier à Nice : transaction et ALUR | Start Academia",
+ "Formation continue à Nice et dans le 06 pour agents immobiliers, mandataires et agences : prospection, mandat, négociation et loi ALUR.",
+ "Formation continue en immobilier à Nice et dans les Alpes-Maritimes",
+ "Agents, mandataires, directeurs et équipes d’agence : travaillez la transaction, la loi ALUR et le pilotage, en agence ou à distance.",
  '''  <div class="bloc">
-    <h2>Pour qui&nbsp;?</h2>
-    <p>Start Academia est un organisme de <strong>formation continue</strong>&nbsp;: nous formons des professionnels déjà en poste, ou en train de démarrer leur activité, sur les gestes du métier. Nous ne préparons pas de diplôme (BTS, licence ou bachelor).</p>
+    <h2>À qui s’adressent nos formations&nbsp;?</h2>
     <ul class="points">
-      <li><strong>Agents et mandataires indépendants</strong>, seuls ou en petit groupe.</li>
-      <li><strong>Équipes d'agence</strong>&nbsp;: négociateurs, assistants commerciaux, chargés de clientèle.</li>
-      <li><strong>Directeurs et managers</strong> qui veulent faire progresser leur équipe et piloter leur activité.</li>
+      <li><strong>Agents et mandataires indépendants</strong>&nbsp;: structurer leur prospection, préparer les rendez-vous vendeurs ou améliorer leur suivi client.</li>
+      <li><strong>Équipes d’agence</strong>&nbsp;: partager des méthodes pour qualifier un acquéreur, préparer une visite ou présenter une offre.</li>
+      <li><strong>Directeurs et managers</strong>&nbsp;: choisir les compétences à développer et organiser le suivi de leur équipe.</li>
     </ul>
+    <p>Les formations s’adressent aux professionnels en activité ou qui démarrent leur activité. Il s’agit de formation continue. Les cursus diplômants, comme le BTS Professions immobilières, relèvent des établissements d’enseignement.</p>
   </div>
   <div class="bloc">
-    <h2>Les formations, étape par étape</h2>
-    <p>Chaque parcours suit la chaîne du métier et se construit avec vous, selon vos besoins et les heures loi ALUR qu'il vous reste à faire. Quelques exemples de notre catalogue&nbsp;:</p>
+    <h2>Développer sa performance commerciale immobilière</h2>
+    <p>Choisissez l’étape qui freine votre activité : générer des contacts vendeurs, faire accepter un avis de valeur ou mieux conduire une négociation. Les exercices partent de vos dossiers et de situations rencontrées sur le marché azuréen, comme la vente d’un bien en copropriété ou les échanges avec une clientèle internationale.</p>
+    <p><a class="lien-texte" href="#transaction">Découvrir les programmes de transaction</a>.</p>
+  </div>
+  <div class="bloc" id="transaction">
+    <h2>Prospection, estimation, mandat exclusif et négociation</h2>
     <ul class="points">
-      <li><strong>Prospection</strong>&nbsp;: devenir incontournable sur son secteur, dossier d'adresse, cadastre (niveaux 1 et 2), prospection par les DPE.</li>
-      <li><strong>Estimation et mandat</strong>&nbsp;: préparer le rendez-vous vendeur, défendre son prix avec une analyse comparative de marché, signer et tenir l'exclusivité.</li>
-      <li><strong>Vente</strong>&nbsp;: techniques de vente immobilière, découverte acquéreur, visite, négociation et suivi client.</li>
-      <li><strong>Investissement locatif</strong>&nbsp;: conseiller les investisseurs sur la rentabilité et la rénovation énergétique.</li>
-      <li><strong>Direction d'agence</strong>&nbsp;: piloter son équipe, ses chiffres et ses entretiens individuels.</li>
-      <li><strong>Obligations réglementaires</strong>&nbsp;: non-discrimination, Tracfin et déontologie.</li>
+      <li><strong>Prospection et négociation.</strong> Le <a class="lien-texte" href="/formations/formation-prospection-negociation-immobiliere/">cycle de prospection et négociation immobilière</a> couvre la recherche de contacts vendeurs, la qualification des prospects, la relation client et la négociation d’une offre.</li>
+      <li><strong>Estimation et mandat exclusif.</strong> La <a class="lien-texte" href="/formations/formation-mandat-exclusif-pilotage/">formation mandat exclusif et pilotage</a> travaille le rendez-vous d’estimation, la présentation des honoraires, les objections et le suivi de l’activité.</li>
     </ul>
-    <p>L'intelligence artificielle est intégrée à chaque étape, avec nos outils maison. Pour un parcours centré sur l'IA&nbsp;: <a class="lien-texte" href="/formation-ia-nice/">formation IA immobilier à Nice</a>. <a class="lien-texte" href="/formations/">Voir les 40 formations du catalogue</a></p>
+    <p>Pour comparer les durées, les publics et les programmes, <a class="lien-texte" href="/formations/">consultez le catalogue des formations</a>.</p>
   </div>
   <div class="bloc">
-    <h2>Pensée pour le marché azuréen</h2>
-    <p>Résidences secondaires, clientèle internationale, biens de prestige sur le littoral, villages et maisons de l'arrière-pays, copropriétés anciennes, vendeurs exigeants et forte concurrence entre agences&nbsp;: nos exercices partent de ces situations et de vos dossiers réels, pas de cas d'école.</p>
+    <h2>Formation continue et obligations ALUR</h2>
+    <p>Vérifiez les heures qu’il vous reste à effectuer et les sujets à couvrir, notamment la déontologie et la non-discrimination. Le parcours se construit selon votre situation et les formations déjà suivies. Une attestation est remise pour les heures de formation suivies.</p>
+    <p><a class="lien-texte" href="/formation-loi-alur/">Consulter les formations obligatoires</a> et les modalités du parcours loi ALUR.</p>
   </div>
   <div class="bloc">
-    <h2>Où nous intervenons</h2>
-    <p>Nous nous déplaçons dans <strong>toutes les communes des Alpes-Maritimes</strong>, et notamment dans les dix plus grandes villes du département&nbsp;:</p>
-''' + VILLES_06 + '''
-    <p>Mais aussi Vence, Mougins, Valbonne et Sophia Antipolis, Biot, Villefranche-sur-Mer, Roquebrune-Cap-Martin, Beausoleil, Carros et l'arrière-pays. Nos formateurs sont basés à Cagnes-sur-Mer et à Antibes. Vos collaborateurs sont répartis sur plusieurs agences&nbsp;? La formation peut aussi se faire à distance.</p>
+    <h2>Pilotage et management d’agence</h2>
+    <p>Pour une équipe, le point de départ peut être le choix des indicateurs à suivre, la préparation des entretiens individuels ou l’organisation de l’activité commerciale. Si le besoin porte sur l’organisation dans la durée, le <a class="lien-texte" href="/coaching-pour-directeur-dagence-immobiliere-dans-le-06/">coaching de directeur d’agence immobilière</a> associe un audit de direction et un suivi des priorités de l’agence.</p>
   </div>
   <div class="bloc">
-    <h2>Format et tarif</h2>
-    <ul class="points">
-      <li><strong>En agence, en groupe ou en individuel</strong>, sur des journées ou des séances courtes.</li>
-      <li><strong>À partir de 42&nbsp;€&nbsp;HT de l'heure</strong>, devis précis après l'appel découverte.</li>
-      <li><strong>Une attestation</strong> pour vos heures de formation continue loi ALUR. <a class="lien-texte" href="/formation-loi-alur/">Tout savoir sur la loi ALUR</a></li>
-    </ul>
+    <h2>Intelligence artificielle appliquée à l’immobilier</h2>
+    <p>L’IA peut aider à préparer un rendez-vous vendeur, structurer un compte rendu ou rédiger une relance. Si votre priorité est la prise en main de ces outils sur vos propres dossiers, Start Academia propose un parcours dédié dans le 06.</p>
+    <p><a class="lien-texte" href="/formation-ia-nice/">Découvrir les formations IA</a> pour agents immobiliers à Nice et dans les Alpes-Maritimes.</p>
   </div>
   <div class="bloc">
-    <h2>Ils se sont formés près de chez vous</h2>
-    <p>Des agences de la Côte d'Azur nous font confiance, dont Century 21 Albert 1er, Century 21 Azurim, Century 21 Villas d'Azur, Orpi MCH Immobilier, Akorimmo, Riviera King, L'Agence Signature, Octantimmo, Agence Bristol et Marclé Real Estate. <a class="lien-texte" href="/resultats/">Voir les résultats et les 239 avis Google</a></p>
+    <h2>Formats et zone d’intervention</h2>
+    <p>Nous intervenons dans votre agence à Nice et dans les Alpes-Maritimes, notamment à Antibes, Cannes, Cagnes-sur-Mer, Grasse, au Cannet, à Menton et à Sophia Antipolis. Le siège est à Cagnes-sur-Mer.</p>
+    <p>Les formations se déroulent en groupe ou en individuel, sur des journées ou des séances courtes selon le programme. Une formation à distance est également possible, notamment pour une équipe répartie sur plusieurs sites.</p>
   </div>
-''' + GARANTIES,
- [("Quelle formation immobilier suivre à Nice quand on est déjà agent&nbsp;?", "Une formation continue centrée sur votre métier : prospection, estimation, mandat, vente ou direction d'agence. Nous construisons le parcours avec vous lors de l'appel découverte, selon vos besoins et vos heures loi ALUR restantes."),
-  ("Préparez-vous au BTS ou à un diplôme de l'immobilier&nbsp;?", "Non. Start Academia forme les professionnels en activité ou en démarrage. Pour un diplôme (BTS Professions immobilières, licence, bachelor), il faut vous tourner vers une école ou un établissement d'enseignement."),
-  ("Intervenez-vous à Cannes, Antibes ou Menton&nbsp;?", "Oui, dans toutes les communes des Alpes-Maritimes : Nice, Antibes, Cannes, Cagnes-sur-Mer, Grasse, Le Cannet, Menton, Saint-Laurent-du-Var, Vallauris, Mandelieu-la-Napoule et l'arrière-pays, ou à distance."),
-  ("Combien coûte une formation immobilier&nbsp;?", "À partir de 42 € HT de l'heure. Le devis précis est établi après l'appel découverte. La formation peut être prise en charge par votre OPCO ou votre fonds d'assurance formation (AGEFICE, FIF PL). Elle n'est pas éligible au CPF à ce jour."),
-  ("Ces formations comptent-elles pour la loi ALUR&nbsp;?", "Oui. Elles portent sur votre activité de transaction et donnent lieu à une attestation pour vos heures de formation continue obligatoires.")],
- ("Formation immobilier à Nice et dans les Alpes-Maritimes", "Formation continue pour les professionnels de l'immobilier : prospection, estimation, mandat, vente, direction d'agence et obligations réglementaires, dans votre agence à Nice et dans les Alpes-Maritimes ou à distance."))
+  <div class="bloc">
+    <h2>Références locales, tarifs et financements</h2>
+    <p>Les <a class="lien-texte" href="/#equipe">formateurs de Start Academia</a> ont exercé dans la transaction sur la Côte d’Azur. Parmi les agences de la Côte d’Azur qui nous ont fait confiance figurent Century 21 Albert 1er, Century 21 Azurim, Century 21 Villas d’Azur, Orpi MCH Immobilier, Akorimmo, Riviera King, L’Agence Signature, Octantimmo, Agence Bristol et Marclé Real Estate.</p>
+    <p>Consultez les <a class="lien-texte" href="/resultats/">résultats et avis clients</a>, ou <a class="lien-texte" href="https://www.google.com/maps?cid=14911917268621468356" rel="noopener">lisez les avis directement sur Google</a>. Start Academia est un organisme certifié <strong>Qualiopi</strong>&nbsp;: <a class="lien-texte" href="/documents/certificat-qualiopi.pdf">voir le certificat</a>.</p>
+    <p data-qualiof-bloc="apprenantsFormes">Start Academia a formé <strong data-qualiof="apprenantsFormes">274</strong> agents et collaborateurs.</p>
+    <p>Le tarif démarre à <strong>42&nbsp;€&nbsp;HT de l’heure</strong>. Le devis est établi après l’appel découverte. Selon votre statut et les conditions du financeur, une prise en charge par votre OPCO ou votre fonds d’assurance formation (<a class="lien-texte" href="/financement-formation-auto-entrepreneur/">AGEFICE, FIF PL</a>) peut être possible. <a class="lien-texte" href="/financement-formation-immobilier/#simulateur-financement">Consulter les options de financement des formations</a>.</p>
+  </div>
+''',
+ [("Par quel parcours commencer quand on est déjà agent immobilier&nbsp;?", "Commencez par l’étape que vous souhaitez améliorer : prospection, estimation, mandat, négociation ou suivi. L’appel découverte permet de choisir le programme et le format selon vos besoins."),
+  ("Préparez-vous au BTS ou à un diplôme de l’immobilier&nbsp;?", "Non. Start Academia propose de la formation professionnelle continue pour les agents, mandataires et équipes d’agence. Pour préparer un diplôme, adressez-vous à un établissement d’enseignement."),
+  ("Intervenez-vous en dehors de Nice&nbsp;?", "Oui. Les formations peuvent se dérouler dans votre agence dans les Alpes-Maritimes, par exemple à Antibes, Cannes, Cagnes-sur-Mer, Grasse, au Cannet, à Menton ou à Sophia Antipolis. Elles sont aussi possibles à distance."),
+  ("Combien coûte une formation immobilière&nbsp;?", "À partir de 42 € HT de l’heure. Le devis est établi après l’appel découverte. Une prise en charge peut être possible auprès de votre OPCO ou de votre fonds d’assurance formation, selon votre situation et les conditions du financeur. Ces formations ne sont pas éligibles au CPF à ce jour."),
+  ("Comment justifier les heures de formation suivies&nbsp;?", "Une attestation est remise pour les heures suivies. Le choix du parcours tient compte de vos besoins et des heures de formation continue qu’il vous reste à effectuer.")],
+ libelle_appel="Définir le parcours de formation de votre agence")
 
 # ---------------------------------------------------------------- 5. Loi ALUR (enrichie, audit du 7 nov. 2026)
 ecrire('formation-loi-alur/',
