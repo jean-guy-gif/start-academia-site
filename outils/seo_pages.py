@@ -264,63 +264,82 @@ ecrire('formation-chatgpt-immobilier/',
 
 # ---------------------------------------------------------------- 3. Formation IA Nice
 ecrire('formation-ia-nice/',
- "Formation IA immobilier à Nice et dans les Alpes-Maritimes",
- "Formation IA et ChatGPT pour agents immobiliers à Nice, Antibes, Cannes, Grasse et dans tout le 06, dans votre agence. Dès 42 €/h, certifié Qualiopi.",
- "Formation IA immobilier à Nice et dans les Alpes-Maritimes.",
- "Nous formons les agents, mandataires et équipes d'agence de la Côte d'Azur à l'IA, directement dans leurs locaux. Des formateurs installés dans le département, qui connaissent votre marché parce qu'ils y ont fait de la transaction.",
+ "Formation IA immobilier à Nice et dans le 06 | Start Academia",
+ "Formez votre équipe immobilière à l’IA à Nice et dans les Alpes-Maritimes. Prospection, estimation et suivi vendeur, dans votre agence ou à distance.",
+ "Formation IA pour les professionnels de l’immobilier à Nice et dans les Alpes-Maritimes",
+ "En agence, formez votre équipe à l’IA sur ses dossiers de transaction. Les parcours peuvent aussi se suivre à distance.",
  '''  <div class="bloc">
-    <h2>Une formation IA pensée pour l'immobilier azuréen</h2>
-    <p>Le marché des Alpes-Maritimes ne ressemble à aucun autre&nbsp;: clientèle internationale, résidences secondaires, biens de prestige sur le littoral, villages et maisons dans l'arrière-pays, vendeurs exigeants et concurrence forte entre agences. Une formation IA générique ne répond pas à ces situations. La nôtre part de vos dossiers réels, à chaque étape de la transaction.</p>
+    <h2>Une formation IA conçue pour les professionnels de l’immobilier</h2>
+    <p>Agents, mandataires, directeurs et équipes d’agence&nbsp;: partez d’une difficulté rencontrée dans votre travail, du premier contact vendeur au suivi d’un mandat. Les exercices tiennent compte de situations du marché azuréen, comme les résidences secondaires, les biens de prestige, la clientèle internationale ou les maisons de l’arrière-pays.</p>
+    <p><a class="lien-texte" href="#applications-ia">Découvrir les applications métier</a>. Pour un parcours de transaction, de management ou de formation continue plus large, consultez aussi nos <a class="lien-texte" href="/formation-immobilier-nice/">formations immobilières à Nice</a>.</p>
+  </div>
+  <div class="bloc">
+    <h2>Ce que vous apprenez sur vos propres dossiers</h2>
+    <p>Apportez par exemple un bien à estimer, une annonce à retravailler ou un dossier vendeur à préparer. Vous apprenez à donner le bon contexte à l’outil, à vérifier ses réponses avec vos sources métier, puis à adapter le résultat avant de l’utiliser avec un client.</p>
+  </div>
+  <div class="bloc" id="applications-ia">
+    <h2>Les applications concrètes de l’IA dans la transaction</h2>
     <ul class="points">
-      <li><strong>Prospection</strong>&nbsp;: préparer un secteur, cibler les propriétaires, écrire des messages qui donnent envie de vous rappeler.</li>
-      <li><strong>Estimation et rendez-vous vendeur</strong>&nbsp;: un dossier d'adresse complet en quelques minutes avec nos outils maison, une analyse comparative claire, un argumentaire prêt.</li>
-      <li><strong>Mandat et annonces</strong>&nbsp;: des annonces conformes (mentions obligatoires, DPE) et adaptées à votre clientèle, y compris en anglais ou en italien pour les acquéreurs étrangers.</li>
-      <li><strong>Découverte, visite, négociation, suivi</strong>&nbsp;: comptes rendus, relances et synthèses de documents sans y passer vos soirées.</li>
+      <li><strong>Prospection vendeurs et analyse du marché.</strong> Analysez un secteur à partir des données DVF et préparez des courriers, messages ou scripts d’appel adaptés aux propriétaires.</li>
+      <li><strong>Estimation et mandat exclusif.</strong> Constituez un dossier d’adresse, sélectionnez des comparables pour étayer votre avis de valeur et préparez l’argumentaire du rendez-vous vendeur.</li>
+      <li><strong>Suivi vendeur, annonces et communication.</strong> Préparez un bilan de commercialisation ou une relance. Rédigez des annonces en vérifiant les mentions obligatoires, puis déclinez-les pour une clientèle francophone ou étrangère, notamment en anglais ou en italien.</li>
+      <li><strong>Découverte acquéreur et recherche immobilière.</strong> Structurez les critères issus de l’entretien, sélectionnez les biens à présenter et préparez les comptes rendus de visite ou les éléments de négociation.</li>
+      <li><strong>Organisation et automatisation du travail.</strong> Repérez les tâches répétitives, préparez des modèles réutilisables et, selon le parcours, travaillez l’automatisation de séquences de prospection ou de suivi.</li>
     </ul>
-    <p><a class="lien-texte" href="/formation-ia-immobilier/">Voir le programme complet de la formation IA immobilier</a> · <a class="lien-texte" href="/formation-immobilier-nice/">Formations immobilier hors IA à Nice et dans le 06</a></p>
+    <p>Retrouvez les méthodes et exemples dans les <a class="lien-texte" href="/guides/">guides pratiques IA et immobilier</a>. Pour explorer le programme métier dans son ensemble, consultez la <a class="lien-texte" href="/formation-ia-immobilier/">formation IA pour les professionnels de l’immobilier</a>.</p>
   </div>
   <div class="bloc">
-    <h2>Où nous intervenons</h2>
-    <p>Nous nous déplaçons dans <strong>toutes les communes des Alpes-Maritimes</strong>, et notamment dans les dix plus grandes villes du département&nbsp;:</p>
-    <ul class="points villes">
-      <li><strong>Formation IA immobilier à Nice</strong>, dans votre agence ou à distance.</li>
-      <li><strong>Formation IA immobilier à Antibes</strong> et Juan-les-Pins.</li>
-      <li><strong>Formation IA immobilier à Cannes</strong>.</li>
-      <li><strong>Formation IA immobilier à Cagnes-sur-Mer</strong>, où se trouve notre siège.</li>
-      <li><strong>Formation IA immobilier à Grasse</strong> et dans le pays grassois.</li>
-      <li><strong>Formation IA immobilier au Cannet</strong>.</li>
-      <li><strong>Formation IA immobilier à Menton</strong> et sur la Riviera est.</li>
-      <li><strong>Formation IA immobilier à Saint-Laurent-du-Var</strong>.</li>
-      <li><strong>Formation IA immobilier à Vallauris</strong> et Golfe-Juan.</li>
-      <li><strong>Formation IA immobilier à Mandelieu-la-Napoule</strong>.</li>
+    <h2>Comment se déroule une formation dans votre agence&nbsp;?</h2>
+    <p>Lors de l’appel découverte, nous faisons le point sur les tâches à travailler et le niveau des participants. En session, les formateurs présentent la méthode, puis vous l’appliquez à vos dossiers. L’intervention se fait dans votre agence ou à distance si vos collaborateurs sont répartis sur plusieurs sites.</p>
+    <p><a class="lien-texte" href="#formats-ia">Comparer les formats de formation IA</a>.</p>
+  </div>
+  <div class="bloc" id="formats-ia">
+    <h2>Les différents formats et niveaux de formation</h2>
+    <p>Les parcours peuvent être adaptés en version débutant ou avancée, en individuel ou en groupe. Le catalogue propose notamment les formats suivants&nbsp;:</p>
+    <ul class="points">
+      <li><a class="lien-texte" href="/formations/formation-ia-conseillers-immobiliers-8h/">Formation IA immobilier en 8&nbsp;heures</a>&nbsp;: premiers prompts, prospection avec les données DVF et préparation de la relation vendeur.</li>
+      <li><a class="lien-texte" href="/formations/formation-ia-conseillers-immobiliers-16h/">Formation IA immobilier en 16&nbsp;heures</a>&nbsp;: pratiques de prospection et de relation vendeur avec ChatGPT, Gamma et les données DVF.</li>
+      <li><a class="lien-texte" href="/formations/formation-ia-conseillers-immobiliers-72h/">Formation IA immobilier en 72&nbsp;heures</a>&nbsp;: parcours approfondi qui va des premiers prompts aux assistants et aux séquences automatisées.</li>
     </ul>
-    <p>Mais aussi Vence, Mougins, Valbonne et Sophia Antipolis, Biot, Villefranche-sur-Mer, Roquebrune-Cap-Martin, Beausoleil, Carros et l'arrière-pays. La formation a lieu <strong>dans votre agence</strong>, ou <strong>à distance</strong> si votre équipe est répartie sur plusieurs sites. Nos formateurs sont basés à Cagnes-sur-Mer et à Antibes&nbsp;: les dates s'organisent facilement.</p>
+    <p>Pour un projet d’équipe, consultez la <a class="lien-texte" href="/formation-ia-directeur-agence-immobiliere/">formation IA pour directeurs d’agence</a> ou la <a class="lien-texte" href="/formation-ia-reseau-mandataires/">formation IA pour les réseaux de mandataires</a>.</p>
   </div>
   <div class="bloc">
-    <h2>239 avis Google, une note de 5,0 sur 5</h2>
-    <p>Les agents et directeurs que nous formons le disent eux-mêmes&nbsp;: des formateurs du terrain, des exercices sur leurs propres dossiers, des outils qu'ils utilisent dès le lendemain. <span data-qualiof="apprenantsFormes">240</span> professionnels de l'immobilier formés, et une note de satisfaction de <span data-qualiof="note5">4,9</span> sur 5 dans nos questionnaires de fin de formation. <a class="lien-texte" href="/resultats/">Voir tous les résultats et les avis</a></p>
+    <h2>ChatGPT, Claude et les outils métier utilisés</h2>
+    <p>Le choix dépend de la tâche. La <a class="lien-texte" href="/formation-chatgpt-immobilier/">formation ChatGPT immobilier</a> travaille notamment les annonces, la prospection et les comptes rendus. La <a class="lien-texte" href="/formation-claude-immobilier/">formation Claude immobilier</a> couvre aussi le travail sur des documents longs, dont les procès-verbaux de copropriété.</p>
+    <p>Selon les exercices, nous utilisons aussi Gemini, Gemini Notebook, Gamma et nos outils métier&nbsp;: dossier d’adresse, localisateur, analyse comparative de marché, profil vendeur et assistant juridique.</p>
   </div>
   <div class="bloc">
-    <h2>Les outils que vous utiliserez</h2>
-    <p>ChatGPT, Claude, Gemini, Gemini Notebook et Gamma, choisis selon la tâche, et nos outils maison&nbsp;: dossier d'adresse, localisateur, analyse comparative de marché, profiling vendeur et assistant juridique. Chaque parcours existe en version débutant et en version avancée.</p>
+    <h2>Nos formateurs et notre expérience immobilière</h2>
+    <p>Les <a class="lien-texte" href="/#equipe">formateurs de Start Academia</a> ont exercé dans la transaction sur la Côte d’Azur. Ils sont basés à Cagnes-sur-Mer et à Antibes et s’appuient sur les dossiers des participants pour travailler les usages qui comptent dans leur agence.</p>
   </div>
   <div class="bloc">
-    <h2>Ils se sont formés près de chez vous</h2>
-    <p>Des agences de la Côte d'Azur nous font confiance, dont Century 21 Albert 1er, Century 21 Azurim, Century 21 Villas d'Azur, Orpi MCH Immobilier, Akorimmo, Riviera King, L'Agence Signature, Octantimmo, Agence Bristol et Marclé Real Estate.</p>
+    <h2>Nos interventions à Nice et dans les Alpes-Maritimes</h2>
+    <p>Nous intervenons dans votre agence partout dans le département. De Nice à Menton, nous nous déplaçons notamment à Villefranche-sur-Mer, Beausoleil et Roquebrune-Cap-Martin. À l’ouest de Nice, nous intervenons à Saint-Laurent-du-Var et à Cagnes-sur-Mer, où se trouve notre siège.</p>
+    <p>Du côté d’Antibes et de Cannes, nous intervenons aussi à Juan-les-Pins, Vallauris et Golfe-Juan, au Cannet et à Mandelieu-la-Napoule. Autour de Sophia Antipolis, nous nous déplaçons à Valbonne, Biot et Mougins. Les équipes de Grasse, Vence, Carros et de l’arrière-pays peuvent également être formées dans leur agence.</p>
   </div>
   <div class="bloc">
-    <h2>Des heures qui comptent pour la loi ALUR</h2>
-    <p>Nos formations sont centrées sur votre activité de transaction&nbsp;: elles donnent lieu à une attestation pour votre formation continue obligatoire. <a class="lien-texte" href="/formation-loi-alur/">Tout savoir sur la formation loi ALUR</a></p>
+    <h2>Références locales et résultats</h2>
+    <p>Parmi les agences de la Côte d’Azur qui nous ont fait confiance figurent Century 21 Albert 1er, Century 21 Azurim, Century 21 Villas d’Azur, Orpi MCH Immobilier, Akorimmo, Riviera King, L’Agence Signature, Octantimmo, Agence Bristol et Marclé Real Estate.</p>
+    <p data-qualiof-bloc="apprenantsFormes">Start Academia a formé <strong data-qualiof="apprenantsFormes">240</strong> professionnels de l’immobilier.</p>
+    <p data-qualiof-bloc="note5">La satisfaction mesurée dans les questionnaires de fin de formation est de <strong data-qualiof="note5">4,9</strong> sur 5.</p>
+    <p>Consultez les <a class="lien-texte" href="/resultats/">résultats et avis clients</a>, ou <a class="lien-texte" href="https://www.google.com/maps?cid=14911917268621468356" rel="noopener">lisez les avis directement sur Google</a>.</p>
   </div>
-''' + GARANTIES,
+  <div class="bloc">
+    <h2>Financement et formation continue ALUR</h2>
+    <p>Start Academia est un organisme certifié <strong>Qualiopi</strong>&nbsp;: <a class="lien-texte" href="/documents/certificat-qualiopi.pdf">voir le certificat</a>. Les formations centrées sur votre activité de transaction donnent lieu à une attestation pour vos heures de formation continue. <a class="lien-texte" href="/formation-loi-alur/">Consulter les modalités de la formation loi ALUR</a>.</p>
+    <p>Le tarif démarre à <strong>42&nbsp;€&nbsp;HT de l’heure</strong>, sur devis après l’appel découverte. Selon votre statut et les conditions du financeur, une prise en charge par votre OPCO ou votre fonds d’assurance formation (<a class="lien-texte" href="/financement-formation-auto-entrepreneur/">AGEFICE, FIF PL</a>) peut être possible. Ces formations ne sont pas éligibles au CPF à ce jour.</p>
+    <p><a class="lien-texte" href="/financement-formation-immobilier/#simulateur-financement">Vérifier mes possibilités de financement</a>.</p>
+  </div>
+''',
  [("Où ont lieu les formations IA immobilier dans les Alpes-Maritimes&nbsp;?", "Dans votre agence, à Nice, Cannes, Antibes, Grasse, Menton ou ailleurs dans le département, ou à distance. Nous adaptons le lieu et les dates à votre équipe."),
-  ("La formation est-elle réservée aux agences&nbsp;?", "Non. Nous formons aussi les mandataires et agents commerciaux indépendants, seuls ou en petit groupe, ainsi que les directeurs d'agence."),
-  ("La formation IA compte-t-elle dans les heures loi ALUR&nbsp;?", "Nos formations portent sur votre activité de transaction et donnent lieu à une attestation de formation continue. Lors de l'appel découverte, nous faisons le point sur vos heures restantes."),
-  ("La formation est-elle finançable&nbsp;?", "Oui, par votre OPCO ou votre fonds d'assurance formation (AGEFICE, FIF PL…). Start Academia est certifié Qualiopi. La formation n'est pas éligible au CPF à ce jour."),
+  ("La formation est-elle réservée aux agences&nbsp;?", "Non. Nous formons aussi les mandataires et agents commerciaux indépendants, seuls ou en petit groupe, ainsi que les directeurs d’agence."),
+  ("La formation IA compte-t-elle dans les heures loi ALUR&nbsp;?", "Nos formations portent sur votre activité de transaction et donnent lieu à une attestation de formation continue. Lors de l’appel découverte, nous faisons le point sur vos heures restantes."),
+  ("La formation est-elle finançable&nbsp;?", "Une prise en charge par votre OPCO ou votre fonds d’assurance formation (AGEFICE, FIF PL) peut être possible selon votre statut et les conditions du financeur. Start Academia est certifié Qualiopi. Ces formations ne sont pas éligibles au CPF à ce jour."),
   ("Faut-il un niveau particulier en informatique&nbsp;?", "Non. Chaque parcours existe en version débutant et en version avancée."),
-  ("Combien coûte une formation IA à Nice&nbsp;?", "À partir de 42 € HT de l'heure. Chaque formation est construite pour votre agence : le devis précis est établi après l'appel découverte, et la formation peut être prise en charge par votre OPCO ou votre fonds d'assurance formation."),
-  ("Intervenez-vous à Antibes, Cannes ou Menton&nbsp;?", "Oui, dans toutes les communes des Alpes-Maritimes : Nice, Antibes, Cannes, Cagnes-sur-Mer, Grasse, Le Cannet, Menton, Saint-Laurent-du-Var, Vallauris, Mandelieu-la-Napoule et l'arrière-pays.")],
- ("Formation IA immobilier à Nice et dans les Alpes-Maritimes", "Formation pratique à l'IA et à ChatGPT pour les professionnels de l'immobilier, dans votre agence à Nice et dans les Alpes-Maritimes ou à distance."))
+  ("Combien coûte une formation IA à Nice&nbsp;?", "À partir de 42 € HT de l’heure. Le devis est établi après l’appel découverte, selon le parcours retenu et les besoins de votre équipe."),
+  ("Intervenez-vous à Antibes, Cannes ou Menton&nbsp;?", "Oui. Nous intervenons dans toutes les communes des Alpes-Maritimes, sur le littoral et dans l’arrière-pays.")],
+ ("Formation IA pour les professionnels de l’immobilier à Nice et dans les Alpes-Maritimes", "Formation à l’IA appliquée à la prospection, à l’estimation et au suivi vendeur, sur les dossiers des participants, dans leur agence ou à distance."),
+ libelle_appel="Préparer une formation IA pour mon agence")
 
 
 # ---------------------------------------------------------------- Formation immobilière continue à Nice et dans le 06
