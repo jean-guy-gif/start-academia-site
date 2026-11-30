@@ -2,6 +2,7 @@
 import re, pathlib
 racine = pathlib.Path(__file__).resolve().parents[1]  # racine du dépôt
 idx = (racine / 'index.html').read_text()
+consentement = re.search(r'<section class="consentement".*?</section>', idx, re.S).group(0)
 symboles = re.search(r'<svg width="0".*?</svg>', idx, re.S).group(0)
 entete = re.search(r'<header class="entete">.*?</header>', idx, re.S).group(0).replace('href="#', 'href="/#')
 pied = re.search(r'<footer class="pied">.*?</footer>', idx, re.S).group(0).replace('href="#', 'href="/#')
@@ -96,10 +97,10 @@ def page(chemin, titre, desc, h1, intro, corps, robots='index, follow', appel=Tr
 <script src="/suivi.js" defer></script>
 {'<script src="/copier.js" defer></script>' if chemin in PILOTES else ''}
 {''.join(f'<script src="/{f}" defer></script>' for f in SCRIPTS_PAGE.get(chemin, []))}
-<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="sous-page">
 <a class="evite" href="#contenu">Aller au contenu</a>
+{consentement}
 {symboles}
 {entete}
 <main id="contenu">
@@ -178,7 +179,11 @@ page('mentions-legales/',
   <div class="bloc" id="donnees">
     <h2>Données personnelles</h2>
     <div>
-    <p>Ce site ne comporte pas de formulaire et ne dépose aucun cookie. Sa fréquentation est mesurée avec Vercel Web Analytics, sans cookie et sans identifier les visiteurs&nbsp;: pages vues et clics sur les boutons, sous forme de totaux anonymes. Si vous choisissez un profil sur l'accueil (agence, réseau, conseiller), ce choix est gardé dans votre navigateur pour régler la page&nbsp;; il ne nous est pas transmis. Les polices de caractères sont chargées depuis le service Google Fonts. La démonstration de l'accueil envoie l'adresse tapée au service de géocodage de l'IGN (Base Adresse Nationale) et ses coordonnées à l'API publique DVF du Cerema, uniquement pour afficher le résultat ; nous ne conservons rien.</p>
+    <p>Le formulaire de démonstration de l’accueil envoie l’adresse saisie au service de géocodage de l’IGN (Base Adresse Nationale), puis les coordonnées à l’API publique DVF du Cerema, pour afficher le résultat. Start Academia ne conserve pas ces saisies. Les réservations sont effectuées sur Brevo Meetings. Les polices de caractères sont hébergées sur ce site.</p>
+    <p>Si vous choisissez un profil ou un niveau sur l’accueil, votre navigateur en conserve la catégorie pour personnaliser le site. Avec votre accord pour la mesure d’audience, certaines interactions, dont le choix d’une catégorie de profil ou de niveau, peuvent aussi être comptabilisées par Vercel Web Analytics.</p>
+    <h3 id="traceurs">Traceurs et mesure d’audience</h3>
+    <p>Avec votre consentement, Google Analytics 4 utilise des cookies pour mesurer les visites, leurs sources, les pages et certaines interactions, comme les clics vers Brevo ou l’utilisation de la démonstration. Vercel Web Analytics mesure les visites et interactions sans cookie. Ces mesures sont facultatives. Nous ne transmettons pas aux outils statistiques les adresses saisies ni les coordonnées de réservation. Les fonctions publicitaires de la balise sont désactivées.</p>
+    <p>Les cookies <code>_ga</code> et <code>_ga_8MP20BDX7Y</code> servent à distinguer les navigateurs et à mesurer les visites. Leur durée est limitée à 180 jours. Votre choix est mémorisé dans ce navigateur pendant la même durée. Vous pouvez le modifier ou retirer votre accord à tout moment depuis « Préférences de mesure d’audience », en bas de chaque page. Un refus ne vous empêche pas d’utiliser le site ou de prendre rendez-vous. La gestion des réservations est distincte de la mesure d’audience du site.</p>
     <p>Responsable du traitement&nbsp;: START ACADEMY (coordonnées ci-dessus). Pour toute question sur vos données&nbsp;: <a href="mailto:info@start-academia.fr">info@start-academia.fr</a>.</p>
     <h3>Pourquoi nous utilisons vos données, et sur quelle base</h3>
     <ul class="points">
@@ -194,7 +199,7 @@ page('mentions-legales/',
       <li>Factures et pièces comptables&nbsp;: 10 ans.</li>
     </ul>
     <h3>Qui les reçoit</h3>
-    <p>Vos données ne sont ni vendues ni cédées. Elles sont traitées par Jean-Guy Ourmières et Laurent Marx, et par nos prestataires, pour les seuls besoins décrits ci-dessus&nbsp;: Brevo Meetings (Sendinblue SAS, Paris) pour la réservation de l'appel découverte et l'envoi des e-mails et SMS de confirmation et de rappel&nbsp;; Google (Google Meet pour le rendez-vous, Google Workspace pour nos e-mails, Google Fonts pour les polices)&nbsp;; Vercel pour l'hébergement du site (journaux techniques, dont votre adresse IP). Pour une formation financée, les pièces du dossier sont transmises à votre financeur.</p>
+    <p>Vos données ne sont ni vendues ni cédées. Elles sont traitées par Jean-Guy Ourmières et Laurent Marx, et par nos prestataires, pour les seuls besoins décrits ci-dessus&nbsp;: Brevo Meetings (Sendinblue SAS, Paris) pour la réservation de l'appel découverte et l'envoi des e-mails et SMS de confirmation et de rappel&nbsp;; Google (Google Meet pour le rendez-vous, Google Workspace pour nos e-mails et Google Analytics pour la mesure d’audience avec votre accord)&nbsp;; Vercel pour l’hébergement du site (journaux techniques, dont votre adresse IP) et la mesure d’audience avec votre accord. Pour une formation financée, les pièces du dossier sont transmises à votre financeur.</p>
     <h3>Transferts hors de l'Union européenne</h3>
     <p>Vercel et Google sont des sociétés américaines&nbsp;: certaines données peuvent être traitées aux États-Unis. Ces transferts sont encadrés par le Data Privacy Framework ou par les clauses contractuelles types de la Commission européenne.</p>
     <h3>Vos droits</h3>
