@@ -3,9 +3,15 @@
 Enchaîne les générateurs dans l'ordre requis (chacun relit ce que le précédent a écrit).
 S'arrête au premier script en erreur, avec son code de sortie."""
 import pathlib, subprocess, sys
+from sync_qualiof import Invalide, lire_export
 
 OUTILS = pathlib.Path(__file__).resolve().parent
 ETAPES = ['pages.py', 'formations.py', 'seo_pages.py', 'fiches_formations.py', 'resultats.py', 'jsonld_pages.py', 'chiffres.py']
+
+try:
+    lire_export()
+except Invalide as erreur:
+    sys.exit(f'build CaliOF : {erreur}. Génération bloquée avant la première étape.')
 
 for script in ETAPES:
     print(f'--- {script}', flush=True)

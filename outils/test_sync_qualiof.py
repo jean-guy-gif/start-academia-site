@@ -1,0 +1,410 @@
+"""Tests hors ligne. Les tests de publication utilisent exclusivement des dépôts Git temporaires."""
+from contextlib import redirect_stderr, redirect_stdout
+import copy
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+from fiches_map import FICHES
+from qualiof_mapping import CODE_VERS_SLUG_SITE
+import urllib.error
+
+import sync_qualiof as sync
+
+
+RACINE = Path(__file__).resolve().parents[1]
+REFERENCE = json.loads(sync.SORTIE.read_text(encoding='utf-8'))
+
+
+def reponses():
+    copie = copy.deepcopy(REFERENCE)
+    return {
+        'programmes': {k: v for k, v in copie.items() if k != 'indicateurs'},
+        'indicateurs': {'version': '1', **copie['indicateurs']},
+    }
+
+
+def git(dossier, *args):
+    return subprocess.check_output(['git', '-C', str(dossier), *args], text=True,
+                                   stderr=subprocess.STDOUT).strip()
+
+
+class Export(unittest.TestCase):
+    def setUp(self):
+        dossier = tempfile.TemporaryDirectory()
+        self.addCleanup(dossier.cleanup)
+        self.dossier = Path(dossier.name)
+        self.sortie = self.dossier / 'candidat.json'
+        self.reference = self.dossier / 'reference.json'
+        self.reference.write_bytes(sync.SORTIE.read_bytes())
+        self.donnees = reponses()
+
+    def lancer(self, urlopen=None, confirmations=''):
+        args = ['sync', '--sortie', str(self.sortie), '--retraits-confirmes', confirmations]
+        if urlopen is None:
+            fixture = self.dossier / 'fixture.json'
+            fixture.write_text(json.dumps(self.donnees), encoding='utf-8')
+            args += ['--fixture', str(fixture)]
+        lire_export = sync.lire_export
+
+        def lire_reference():
+            return lire_export(self.reference)
+
+        with patch.object(sys, 'argv', args), patch.object(sync, 'lire_export', lire_reference), \
+                redirect_stderr(io.StringIO()) as erreurs, redirect_stdout(io.StringIO()), \
+                patch.object(sync.urllib.request, 'urlopen', side_effect=urlopen):
+            code = sync.main()
+        return code, erreurs.getvalue()
+
+    def refus(self, motif, **options):
+        reference = self.reference.read_bytes() if self.reference.exists() else None
+        self.sortie.write_text('candidat précédent', encoding='utf-8')
+        code, message = self.lancer(**options)
+        self.assertEqual(code, 1, message)
+        self.assertIn(motif, message)
+        self.assertIn('programmes reçus', message)
+        self.assertIn('Aucune publication', message)
+        self.assertEqual(self.sortie.read_text(encoding='utf-8'), 'candidat précédent')
+        self.assertEqual(self.reference.read_bytes() if self.reference.exists() else None, reference)
+        return message
+
+    def premier(self):
+        return self.donnees['programmes']['programmes'][0]
+
+    def test_inchange(self):
+        self.assertEqual(self.lancer()[0], 0)
+        self.assertEqual(self.sortie.read_bytes(), self.reference.read_bytes())
+
+    def test_export_absent(self):
+        self.reference.unlink()
+        self.refus('export CaliOF absent')
+
+    def test_export_invalide(self):
+        self.reference.write_text('illisible')
+        self.refus('export CaliOF absent ou illisible')
+
+    def test_statistiques_actualisees(self):
+        self.donnees['indicateurs']['total']['apprenantsFormes'] -= 1
+        self.assertEqual(self.lancer()[0], 0)
+        self.assertEqual(json.loads(self.sortie.read_text())['indicateurs']['total']['apprenantsFormes'],
+                         REFERENCE['indicateurs']['total']['apprenantsFormes'] - 1)
+
+    def test_api_indisponible(self):
+        self.refus('injoignable', urlopen=urllib.error.URLError('information sensible'))
+
+    def test_http(self):
+        erreur = urllib.error.HTTPError('http://local.invalid', 503, 'message sensible', {}, None)
+        message = self.refus('HTTP 503', urlopen=erreur)
+        self.assertNotIn('message sensible', message)
+
+    def test_timeout(self):
+        self.refus('délai dépassé', urlopen=urllib.error.URLError(TimeoutError()))
+
+    def test_json_illisible(self):
+        class Reponse(io.BytesIO):
+            status = 200
+        message = self.refus('JSON illisible', urlopen=lambda *a, **k: Reponse(b'corps sensible'))
+        self.assertNotIn('corps sensible', message)
+
+    def test_vide(self):
+        self.donnees['programmes']['programmes'].clear()
+        self.refus('liste non vide')
+
+    def test_partiel(self):
+        programmes = self.donnees['programmes']['programmes']
+        eligibles = [p for p in programmes if p['indicateurs']['apprenantsFormes']]
+        seuil_test = min(10, len(eligibles) - 1)
+        if seuil_test <= 0:
+            self.skipTest('La référence doit permettre un export partiel contenant encore une formation dispensée.')
+        self.donnees['programmes']['programmes'] = [p for p in programmes if p not in eligibles[:seuil_test]]
+        self.refus('à confirmer')
+
+    def test_version(self):
+        self.donnees['indicateurs']['version'] = 'autre'
+        self.refus('version 1')
+
+    def test_champ_obligatoire(self):
+        del self.premier()['titre']
+        self.refus('.titre')
+
+    def test_doublon(self):
+        self.donnees['programmes']['programmes'].append(copy.deepcopy(self.premier()))
+        self.refus('dupliqué')
+
+    def test_duree_negative(self):
+        self.premier()['dureeHeures'] = -5
+        self.refus('strictement positif')
+
+    def test_objectifs_invalides(self):
+        self.premier()['objectifs'] = [{'texte': 'objectif'}]
+        self.refus('liste non vide de textes')
+
+    def test_modalite_non_reconnue(self):
+        self.premier()['modalite']['code'] = 'INCONNU'
+        self.refus('code v1 reconnu')
+
+    def test_modalites_documentees(self):
+        for modalite in ('DISTANCIEL', 'MIXTE'):
+            with self.subTest(modalite=modalite):
+                self.premier()['modalite']['code'] = modalite
+                self.assertEqual(self.lancer()[0], 0)
+
+    def test_note_hors_bareme(self):
+        self.donnees['indicateurs']['total']['satisfaction']['note5'] = 6
+        self.refus('hors barème')
+
+    def test_taux_hors_bareme(self):
+        self.donnees['indicateurs']['total']['satisfaction']['tauxRecommandation'] = 101
+        self.refus('hors barème')
+
+    def test_note_nulle_sans_questionnaire(self):
+        sat = self.premier()['indicateurs']['satisfaction']
+        sat.update(nbReponses=0, note5=0)
+        self.refus('hors barème')
+        sat['note5'] = 5
+        self.refus('valeur sans réponse')
+
+    def test_indicateurs_incoherents(self):
+        self.premier()['indicateurs']['apprenantsFormes'] = 3
+        self.premier()['indicateurs']['sessionsRealisees'] = 0
+        self.refus('sans session réalisée')
+
+    def test_total_vide(self):
+        self.donnees['indicateurs']['total'] = {}
+        self.refus('indicateurs.total.apprenantsFormes')
+
+    def test_disparition_non_confirmee(self):
+        retiré = self.donnees['programmes']['programmes'].pop()['code']
+        self.refus(f'à confirmer : {retiré}')
+        self.refus('confirmations sans objet', confirmations='AUTRE')
+        self.assertEqual(self.lancer(confirmations=retiré)[0], 0)
+
+    def test_coordonnees(self):
+        self.premier()['programme'] = 'Exercice pratique\nNom fictif — test@example.org'
+        self.donnees['programmes']['organisme'] = {'email': 'autre@example.org'}
+        self.assertEqual(self.lancer()[0], 0)
+        self.assertNotIn('example.org', self.sortie.read_text(encoding='utf-8'))
+        self.premier()['theme'] = 'autre@example.org'
+        self.assertNotIn('example.org', self.refus('coordonnées détectées'))
+
+
+class Publication(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        dossier = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(dossier.cleanup)
+        cls.modele = Path(dossier.name)
+        git(cls.modele, 'init', '-b', 'main')
+        for relatif in ('outils', 'data'):
+            shutil.copytree(RACINE / relatif, cls.modele / relatif,
+                            ignore=shutil.ignore_patterns('__pycache__'))
+        for fichier in (*RACINE.glob('**/index.html'), RACINE / '404.html', RACINE / 'sitemap.xml', RACINE / '.gitignore'):
+            cible = cls.modele / fichier.relative_to(RACINE)
+            cible.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(fichier, cible)
+        (cls.modele / 'outils/indexnow.py').write_text('print("IndexNow simulé")\n', encoding='utf-8')
+        git(cls.modele, 'add', '.')
+        cls.commit(cls.modele, 'référence de test')
+
+    @staticmethod
+    def commit(depot, message):
+        git(depot, '-c', 'user.name=Test', '-c', 'user.email=test@example.test', 'commit', '-m', message)
+        return git(depot, 'rev-parse', 'HEAD')
+
+    def setUp(self):
+        dossier = tempfile.TemporaryDirectory()
+        self.addCleanup(dossier.cleanup)
+        self.dossier = Path(dossier.name)
+        self.distant = self.dossier / 'distant.git'
+        self.clone = self.dossier / 'workflow'
+        git(self.dossier, 'clone', '--bare', str(self.modele), str(self.distant))
+        git(self.dossier, 'clone', str(self.distant), str(self.clone))
+        self.base = self.tete()
+        self.donnees = reponses()
+        self.requetes = []
+        self.evenement = None
+
+    def tete(self):
+        return git(self.distant, 'rev-parse', 'refs/heads/main')
+
+    def edition(self, relatif, contenu):
+        depot = self.dossier / 'edition'
+        if not depot.exists():
+            git(self.dossier, 'clone', str(self.distant), str(depot))
+        fichier = depot / relatif
+        if contenu is None:
+            fichier.unlink()
+        else:
+            fichier.write_text(contenu, encoding='utf-8')
+        git(depot, 'add', '-A')
+        version = self.commit(depot, 'édition concurrente de test')
+        git(depot, 'push', 'origin', 'main')
+        return version
+
+    def lancer(self, confirmations=''):
+        cas = self
+        class API(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                nom = self.path.split('?')[0].rsplit('/', 1)[-1]
+                cas.requetes.append(nom)
+                if cas.evenement:
+                    cas.evenement(nom)
+                if nom not in cas.donnees:
+                    self.send_error(503)
+                    return
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps(cas.donnees[nom]).encode())
+
+        with ThreadingHTTPServer(('127.0.0.1', 0), API) as api:
+            thread = threading.Thread(target=api.serve_forever, daemon=True)
+            thread.start()
+            try:
+                resultat = subprocess.run(
+                    ['bash', 'outils/publier_qualiof.sh'], cwd=self.clone, text=True,
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=40,
+                    env={**os.environ, 'QUALIOF_API_BASE': f'http://127.0.0.1:{api.server_port}',
+                         'NO_PROXY': '127.0.0.1', 'no_proxy': '127.0.0.1',
+                         'GITHUB_STEP_SUMMARY': str(self.dossier / 'resume'),
+                         'CALIOF_RETRAITS_CONFIRMES': confirmations},
+                )
+            finally:
+                api.shutdown()
+                thread.join()
+        self.assertEqual(git(self.clone, 'status', '--porcelain'), '')
+        self.assertEqual(git(self.clone, 'worktree', 'list', '--porcelain').count('worktree '), 1)
+        return resultat.returncode, resultat.stdout
+
+    def test_inchange_sans_push(self):
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.assertIn('Candidat identique', sortie)
+        self.assertEqual(self.tete(), self.base)
+
+    def test_nouveau_programme_et_indexnow(self):
+        nouveau = copy.deepcopy(next(p for p in self.donnees['programmes']['programmes']
+                                      if p['indicateurs']['apprenantsFormes']))
+        nouveau.update(code='TEST-123', slug='test-programme-cali')
+        self.donnees['programmes']['programmes'].append(nouveau)
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.assertNotEqual(self.tete(), self.base)
+        self.assertIn('IndexNow simulé', sortie)
+        self.assertIn('id="test-programme-cali"', git(self.distant, 'show', 'HEAD:formations/index.html'))
+        self.assertIn('TEST-123', git(self.distant, 'show', 'HEAD:data/qualiof.json'))
+
+    def test_statistiques_et_push_unique(self):
+        self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), self.base)
+        nombre = self.donnees['indicateurs']['total']['apprenantsFormes']
+        self.assertIn(f'{nombre} apprenants formés', git(self.distant, 'show', 'HEAD:index.html'))
+
+    def test_api_echec_sans_generation(self):
+        del self.donnees['indicateurs']
+        code, sortie = self.lancer()
+        self.assertNotEqual(code, 0, sortie)
+        self.assertIn('HTTP 503', sortie)
+        self.assertNotIn('--- pages.py', sortie)
+        self.assertEqual(self.tete(), self.base)
+
+    def test_export_partiel_sans_generation(self):
+        self.donnees['programmes']['programmes'].pop()
+        code, sortie = self.lancer()
+        self.assertNotEqual(code, 0, sortie)
+        self.assertNotIn('--- pages.py', sortie)
+        self.assertEqual(self.tete(), self.base)
+
+    def test_echec_generateur_sans_push(self):
+        base = self.edition('outils/fiches_formations.py', 'raise SystemExit(13)\n')
+        code, sortie = self.lancer()
+        self.assertNotEqual(code, 0, sortie)
+        self.assertIn('génération isolée', sortie)
+        self.assertEqual(self.tete(), base)
+
+    def test_concurrence_revalidation(self):
+        edition = []
+        def pendant_extraction(endpoint):
+            if endpoint == 'indicateurs' and not edition:
+                edition.append(self.edition('editorial.txt', 'édition conservée\n'))
+        self.evenement = pendant_extraction
+        self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.assertIn('Main a changé', sortie)
+        self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), edition[0])
+        self.assertEqual(self.requetes, ['programmes', 'indicateurs'] * 2)
+        self.assertEqual(git(self.distant, 'show', 'HEAD:editorial.txt'), 'édition conservée')
+
+    def test_concurrence_pendant_push(self):
+        edition = self.dossier / 'edition'
+        git(self.dossier, 'clone', str(self.distant), str(edition))
+        (edition / 'editorial.txt').write_text('édition pendant le push', encoding='utf-8')
+        git(edition, 'add', 'editorial.txt')
+        version = self.commit(edition, 'édition durant le push')
+        hook = self.clone / '.git/hooks/pre-push'
+        hook.write_text(f'#!/usr/bin/env bash\nrm -- "$0"\ngit -C "{edition}" push origin main\n',
+                        encoding='utf-8')
+        hook.chmod(0o700)
+        self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.assertIn('Main a changé', sortie)
+        self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), version)
+        self.assertEqual(self.requetes, ['programmes', 'indicateurs'] * 2)
+
+    def test_export_absent_et_repli_bloque(self):
+        base = self.edition('data/qualiof.json', None)
+        code, sortie = self.lancer()
+        self.assertNotEqual(code, 0, sortie)
+        self.assertIn('export CaliOF absent', sortie)
+        self.assertEqual(self.requetes, [])
+        self.assertEqual(self.tete(), base)
+        (self.clone / 'data/qualiof.json').unlink()
+        for script in ('build.py', 'formations.py'):
+            resultat = subprocess.run([sys.executable, '-B', f'outils/{script}'], cwd=self.clone,
+                                      text=True, capture_output=True)
+            self.assertNotEqual(resultat.returncode, 0)
+            self.assertIn('Génération bloquée', resultat.stderr)
+        self.assertEqual(git(self.clone, 'status', '--porcelain').strip(), 'D data/qualiof.json')
+
+    def test_verification_post_build_bloque_repli(self):
+        chemin = 'outils/chiffres.py'
+        script = (self.clone / chemin).read_text(encoding='utf-8')
+        base = self.edition(chemin, script + """
+if __name__ == '__main__':
+    catalogue = RACINE / 'formations/index.html'
+    catalogue.write_text(catalogue.read_text() + '<article data-a-valider></article>')
+""")
+        code, sortie = self.lancer()
+        self.assertNotEqual(code, 0, sortie)
+        self.assertIn('entrée de repli détectée', sortie)
+        self.assertEqual(self.tete(), base)
+
+    def test_fiche_residuelle_bloque_meme_si_retrait_confirme(self):
+        programmes = self.donnees['programmes']['programmes']
+        programme = next(p for p in programmes if
+                         p['indicateurs']['apprenantsFormes'] and
+                         (CODE_VERS_SLUG_SITE.get(p['code']) or p['slug']) in FICHES)
+        programmes.remove(programme)
+        code, sortie = self.lancer(confirmations=programme['code'])
+        self.assertNotEqual(code, 0, sortie)
+        self.assertIn('fiche historique', sortie)
+        self.assertEqual(self.tete(), self.base)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

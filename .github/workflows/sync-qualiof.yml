@@ -1,6 +1,3 @@
-# Régénère le catalogue /formations/ et les chiffres de l'accueil depuis l'API publique de QualiOF.
-# Déclenché par QualiOF (repository_dispatch « qualiof-sync »), chaque nuit en filet, ou à la main.
-# Si rien n'a changé, aucun commit. Sinon, le commit sur main est déployé par Vercel.
 name: sync-qualiof
 
 on:
@@ -9,16 +6,22 @@ on:
   schedule:
     - cron: "40 3 * * *"
   workflow_dispatch:
+    inputs:
+      retraits_confirmes:
+        description: "Codes CaliOF des retraits vérifiés, séparés par des virgules"
+        required: false
+        type: string
 
 permissions:
   contents: write
 
 concurrency:
   group: sync-qualiof
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   sync:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -28,26 +31,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Récupérer les données QualiOF
-        run: python3 outils/sync_qualiof.py
-
-      - name: Régénérer le site
-        run: python3 outils/build.py
-
-      - name: Commit et push si quelque chose a changé
+      - name: Valider, générer et publier le candidat CaliOF
         env:
-          RAISON: ${{ github.event.client_payload.raison || github.event_name }}
-        run: |
-          if [ -z "$(git status --porcelain)" ]; then
-            echo "Aucun changement, rien à publier."
-            exit 0
-          fi
-          git status --short
-          AVANT=$(git rev-parse HEAD)
-          git config user.name "qualiof-sync[bot]"
-          git config user.email "qualiof-sync[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "sync: catalogue et indicateurs QualiOF (raison: ${RAISON})"
-          git push || { git pull --rebase && git push; }
-          # Les commits du robot ne déclenchent pas le workflow indexnow : on prévient Bing ici.
-          python3 outils/indexnow.py "$AVANT" HEAD || true
+          CALIOF_RETRAITS_CONFIRMES: ${{ inputs.retraits_confirmes }}
+        run: bash outils/publier_qualiof.sh

@@ -1,25 +1,31 @@
-"""Récupère le catalogue et les indicateurs publics de QualiOF et les écrit dans data/qualiof.json.
-
-    python3 outils/sync_qualiof.py                                     # API (QUALIOF_API_BASE, défaut https://qualiof.vercel.app)
-    python3 outils/sync_qualiof.py --fixture data/qualiof.exemple.json # hors ligne
-
-Le site ne doit jamais casser à cause de QualiOF : en cas d'échec ou de réponse invalide, le message
-part sur stderr, data/qualiof.json n'est pas touché et le script sort quand même avec le code 0.
-
-Ne sont conservés que les champs utilisés par le site. Les champs qui changent à chaque appel
-(calculeLe) sont écartés pour que le fichier ne change que si le contenu change. Par précaution,
-toute ligne de texte contenant un numéro de téléphone ou une adresse e-mail est retirée :
-le site n'affiche aucune coordonnée nominative venant de QualiOF."""
-import argparse, json, os, pathlib, re, sys, time, urllib.request
+"""Prépare un export public CaliOF v1 après validation et comparaison au dernier export valide."""
+import argparse
+from datetime import datetime, timezone
+import json
+import math
+import os
+import pathlib
+import re
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
 
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 SORTIE = RACINE / 'data' / 'qualiof.json'
 BASE = os.environ.get('QUALIOF_API_BASE', 'https://qualiof.vercel.app').rstrip('/')
 TIMEOUT = 20
 
-CHAMPS_PROGRAMME = ['code', 'slug', 'titre', 'theme', 'dureeHeures', 'modalite', 'public', 'prerequis',
-                    'objectifs', 'programme', 'misAJourLe', 'indicateurs']
-TEXTES = ['titre', 'public', 'prerequis', 'programme']
+CHAMPS_PROGRAMME = ('code', 'slug', 'titre', 'theme', 'dureeHeures', 'modalite', 'public',
+                    'prerequis', 'objectifs', 'programme', 'misAJourLe', 'indicateurs')
+TEXTES = ('titre', 'public', 'prerequis', 'programme')
+COMPTEURS = ('apprenantsFormes', 'apprenantsEnCours', 'inscriptions', 'sessionsRealisees')
+HEURES = ('heuresFormation', 'heuresStagiaires')
+SATISFACTION = ('nbReponses', 'note5', 'tauxRecommandation')
+# Modalités attestées par l'export et la fixture v1 versionnée. Aucune autre valeur déduite.
+MODALITES = {'PRESENTIEL', 'DISTANCIEL', 'MIXTE'}
+IDENTIFIANT = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*')
 COORDONNEES = re.compile(r'(?:\+33[\s.]?|\b0)[1-9](?:[\s.-]?\d{2}){4}\b|[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
 
 
@@ -27,108 +33,283 @@ class Invalide(Exception):
     pass
 
 
-def lire_api(chemin, v):
-    url = f'{BASE}{chemin}?v={v}'
-    req = urllib.request.Request(url, headers={'Cache-Control': 'no-cache', 'Accept': 'application/json',
-                                               'User-Agent': 'start-academia-site/sync-qualiof'})
+def horodatage():
+    return datetime.now(timezone.utc).isoformat(timespec='seconds')
+
+
+def lire_api(ressource, version_cache):
+    chemin = f'/api/public/v1/{ressource}'
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            if r.status != 200:
-                raise Invalide(f'{url} : HTTP {r.status}')
-            return json.loads(r.read().decode('utf-8'))
-    except urllib.error.HTTPError as e:
-        raise Invalide(f'{url} : HTTP {e.code}')
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
-        raise Invalide(f'{url} : injoignable ({getattr(e, "reason", e)})')
-    except ValueError as e:
-        raise Invalide(f'{url} : JSON illisible ({e})')
+        req = urllib.request.Request(f'{BASE}{chemin}?v={version_cache}', headers={
+            'Cache-Control': 'no-cache', 'Accept': 'application/json',
+            'User-Agent': 'start-academia-site/sync-qualiof',
+        })
+    except ValueError:
+        raise Invalide(f'API {ressource} : URL de la source invalide') from None
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as reponse:
+            if reponse.status != 200:
+                raise Invalide(f'API {ressource} : HTTP {reponse.status}')
+            return json.load(reponse)
+    except urllib.error.HTTPError as erreur:
+        raise Invalide(f'API {ressource} : HTTP {erreur.code}') from None
+    except (TimeoutError, urllib.error.URLError, OSError) as erreur:
+        raison = getattr(erreur, 'reason', erreur)
+        motif = 'délai dépassé' if isinstance(raison, TimeoutError) else 'injoignable'
+        raise Invalide(f'API {ressource} : {motif}') from None
+    except (ValueError, RecursionError):
+        raise Invalide(f'API {ressource} : JSON illisible') from None
 
 
-def sans_coordonnees(texte, ou, retraits):
-    if not isinstance(texte, str):
-        return texte
-    lignes = texte.split('\n')
-    gardees = [l for l in lignes if not COORDONNEES.search(l)]
-    if len(gardees) != len(lignes):
-        retraits.append(f'{ou} : {len(lignes) - len(gardees)} ligne(s)')
-    return '\n'.join(gardees)
+def lire_json(chemin, nom):
+    try:
+        return json.loads(chemin.read_text(encoding='utf-8'))
+    except (OSError, ValueError, RecursionError):
+        raise Invalide(f'{nom} absent ou illisible') from None
+
+
+def texte(valeur):
+    return isinstance(valeur, str) and bool(valeur.strip())
+
+
+def nombre(valeur):
+    return type(valeur) is int or (type(valeur) is float and math.isfinite(valeur))
+
+
+def entier_positif_ou_nul(valeur):
+    return type(valeur) is int and valeur >= 0
+
+
+def valider_indicateurs(ind, nom):
+    if not isinstance(ind, dict):
+        raise Invalide(f'{nom} : objet indicateurs manquant')
+    for champ in COMPTEURS:
+        if not entier_positif_ou_nul(ind.get(champ)):
+            raise Invalide(f'{nom}.{champ} : entier positif ou nul attendu')
+    for champ in HEURES:
+        valeur = ind.get(champ)
+        if not nombre(valeur) or valeur < 0:
+            raise Invalide(f'{nom}.{champ} : nombre positif ou nul attendu')
+    if ind['apprenantsFormes'] and not ind['sessionsRealisees']:
+        raise Invalide(f'{nom} : apprenants formés sans session réalisée')
+    sat = ind.get('satisfaction')
+    if not isinstance(sat, dict) or not entier_positif_ou_nul(sat.get('nbReponses')):
+        raise Invalide(f'{nom}.satisfaction : objet et nombre de réponses attendus')
+    # L’échelle des questionnaires du référentiel versionné va de 1 à 5.
+    for champ, minimum, maximum in (('note5', 1, 5), ('tauxRecommandation', 0, 100)):
+        if champ not in sat:
+            raise Invalide(f'{nom}.satisfaction.{champ} : champ manquant')
+        valeur = sat[champ]
+        if valeur is not None and (not nombre(valeur) or not minimum <= valeur <= maximum):
+            raise Invalide(f'{nom}.satisfaction.{champ} : valeur hors barème')
+        if valeur is not None and not sat['nbReponses']:
+            raise Invalide(f'{nom}.satisfaction.{champ} : valeur sans réponse')
 
 
 def valider(prog, ind):
-    for nom, rep in (('programmes', prog), ('indicateurs', ind)):
-        if not isinstance(rep, dict):
-            raise Invalide(f'{nom} : la réponse n’est pas un objet JSON')
-        if rep.get('version') != '1':
-            raise Invalide(f'{nom} : version {rep.get("version")!r}, attendu "1"')
+    for nom, reponse in (('programmes', prog), ('indicateurs', ind)):
+        if not isinstance(reponse, dict) or reponse.get('version') != '1':
+            raise Invalide(f'{nom} : objet de version 1 attendu')
     liste = prog.get('programmes')
     if not isinstance(liste, list) or not liste:
-        raise Invalide('programmes : aucun programme')
-    for i, p in enumerate(liste):
+        raise Invalide('programmes : liste non vide attendue')
+    codes = set()
+    for i, p in enumerate(liste, start=1):
+        nom = f'programme #{i}'
         if not isinstance(p, dict):
-            raise Invalide(f'programmes[{i}] : pas un objet')
-        manque = [c for c in ('code', 'titre', 'dureeHeures', 'objectifs') if p.get(c) in (None, '')]
-        if manque:
-            raise Invalide(f'programme {p.get("code") or i} : champ(s) manquant(s) {", ".join(manque)}')
-        if not isinstance(p['objectifs'], list):
-            raise Invalide(f'programme {p["code"]} : objectifs n’est pas une liste')
-    codes = [p['code'] for p in liste]
-    if len(set(codes)) != len(codes):
-        raise Invalide('programmes : codes en double')
-    if not isinstance(ind.get('total'), dict):
-        raise Invalide('indicateurs : total manquant')
+            raise Invalide(f'{nom} : objet attendu')
+        code = p.get('code')
+        if not isinstance(code, str) or not IDENTIFIANT.fullmatch(code):
+            raise Invalide(f'{nom}.code : identifiant technique invalide ou absent')
+        if code in codes:
+            raise Invalide(f'{nom}.code : identifiant dupliqué')
+        codes.add(code)
+        if not texte(p.get('titre')):
+            raise Invalide(f'{nom}.titre : texte non vide attendu')
+        duree = p.get('dureeHeures')
+        if not nombre(duree) or duree <= 0:
+            raise Invalide(f'{nom}.dureeHeures : nombre strictement positif attendu')
+        objectifs = p.get('objectifs')
+        if not isinstance(objectifs, list) or not objectifs or not all(map(texte, objectifs)):
+            raise Invalide(f'{nom}.objectifs : liste non vide de textes attendue')
+        for champ in ('slug', 'theme', 'public', 'prerequis', 'programme', 'misAJourLe'):
+            valeur = p.get(champ)
+            if valeur is not None and not isinstance(valeur, str):
+                raise Invalide(f'{nom}.{champ} : texte ou null attendu')
+        if p.get('slug') and not IDENTIFIANT.fullmatch(p['slug']):
+            raise Invalide(f'{nom}.slug : ancre technique invalide')
+        modalite = p.get('modalite')
+        if (not isinstance(modalite, dict) or not isinstance(modalite.get('code'), str)
+                or modalite['code'] not in MODALITES or not texte(modalite.get('libelle'))):
+            raise Invalide(f'{nom}.modalite : code v1 reconnu et libellé attendus')
+        valider_indicateurs(p.get('indicateurs'), nom)
+
+    valider_indicateurs(ind.get('total'), 'indicateurs.total')
+    annees = ind.get('parAnnee')
+    if not isinstance(annees, list):
+        raise Invalide('indicateurs.parAnnee : liste attendue')
+    vues = set()
+    for i, annee in enumerate(annees, start=1):
+        valider_indicateurs(annee, f'indicateurs.parAnnee #{i}')
+        valeur = annee.get('annee')
+        if type(valeur) is not int or valeur <= 0 or valeur in vues:
+            raise Invalide('indicateurs.parAnnee : année invalide ou dupliquée')
+        vues.add(valeur)
+
+
+def indicateurs_publics(ind):
+    return {
+        **{champ: ind[champ] for champ in (*COMPTEURS, *HEURES)},
+        'satisfaction': {champ: ind['satisfaction'][champ] for champ in SATISFACTION},
+    }
 
 
 def normaliser(prog, ind):
-    retraits, programmes = [], []
+    retraits, programmes = 0, []
     for p in sorted(prog['programmes'], key=lambda p: p['code']):
         q = {c: p.get(c) for c in CHAMPS_PROGRAMME}
         for c in TEXTES:
-            q[c] = sans_coordonnees(q[c], f'{p["code"]}.{c}', retraits)
-        q['objectifs'] = [o for o in p['objectifs'] if not COORDONNEES.search(str(o))]
-        if len(q['objectifs']) != len(p['objectifs']):
-            retraits.append(f'{p["code"]}.objectifs : {len(p["objectifs"]) - len(q["objectifs"])} objectif(s)')
+            if isinstance(q[c], str):
+                lignes = q[c].split('\n')
+                publiques = [ligne for ligne in lignes if not COORDONNEES.search(ligne)]
+                retraits += len(lignes) - len(publiques)
+                q[c] = '\n'.join(publiques)
+        q['objectifs'] = [o for o in p['objectifs'] if not COORDONNEES.search(o)]
+        retraits += len(p['objectifs']) - len(q['objectifs'])
+        q['modalite'] = {champ: p['modalite'][champ] for champ in ('code', 'libelle')}
+        q['indicateurs'] = indicateurs_publics(p['indicateurs'])
         programmes.append(q)
     if retraits:
-        print('sync-qualiof : coordonnées retirées (à corriger dans QualiOF) : ' + ' ; '.join(retraits), file=sys.stderr)
+        print(f'sync CaliOF : {retraits} ligne(s) ou objectif(s) écartés par le filtre de coordonnées.')
     return {
         'source': prog.get('source', 'QualiOF'),
         'version': '1',
         'methodeIndicateurs': prog.get('methodeIndicateurs') or ind.get('methode'),
         'programmes': programmes,
-        'indicateurs': {'total': ind['total'], 'parAnnee': ind.get('parAnnee') or []},
+        'indicateurs': {
+            'total': indicateurs_publics(ind['total']),
+            'parAnnee': [{'annee': a['annee'], **indicateurs_publics(a)} for a in ind['parAnnee']],
+        },
     }
 
 
+def verifier_coordonnees(valeur):
+    if isinstance(valeur, str) and COORDONNEES.search(valeur):
+        raise Invalide('export : coordonnées détectées dans un champ à publier')
+    if isinstance(valeur, dict):
+        for element in valeur.values():
+            verifier_coordonnees(element)
+    elif isinstance(valeur, list):
+        for element in valeur:
+            verifier_coordonnees(element)
+
+
+def valider_export(export):
+    if not isinstance(export, dict) or not isinstance(export.get('indicateurs'), dict):
+        raise Invalide('export : objet programmes et indicateurs attendu')
+    for champ in ('source', 'methodeIndicateurs'):
+        if export.get(champ) is not None and not isinstance(export[champ], str):
+            raise Invalide(f'export.{champ} : texte ou null attendu')
+    valider(export, {**export['indicateurs'], 'version': export.get('version')})
+    verifier_coordonnees(export)
+    if not any(p['indicateurs']['apprenantsFormes'] for p in export['programmes']):
+        raise Invalide('export : aucune formation dispensée, génération publique bloquée')
+
+
+def lire_export(chemin=SORTIE):
+    export = lire_json(chemin, 'export CaliOF')
+    valider_export(export)
+    return export
+
+
+def comparer(avant, apres, retraits_confirmes):
+    anciens = {p['code']: p for p in avant['programmes']}
+    nouveaux = {p['code']: p for p in apres['programmes']}
+    retraits = anciens.keys() - nouveaux.keys()
+    ajouts = nouveaux.keys() - anciens.keys()
+    print(f'sync CaliOF : {len(anciens)} → {len(nouveaux)} programmes, '
+          f'{len(ajouts)} ajout(s), {len(retraits)} retrait(s).')
+    if retraits != retraits_confirmes:
+        non_confirmes = ', '.join(sorted(retraits - retraits_confirmes))
+        sans_objet = ', '.join(sorted(retraits_confirmes - retraits))
+        raise Invalide('écart avec la liste exacte des retraits autorisés'
+                       + (f' ; à confirmer : {non_confirmes}' if non_confirmes else '')
+                       + (f' ; confirmations sans objet : {sans_objet}' if sans_objet else ''))
+    total_avant, total_apres = avant['indicateurs']['total'], apres['indicateurs']['total']
+    for champ in (*COMPTEURS, *HEURES):
+        if total_avant[champ] != total_apres[champ]:
+            print(f'sync CaliOF : total {champ} : {total_avant[champ]} → {total_apres[champ]}.')
+    for champ in SATISFACTION:
+        prec, valeur = total_avant['satisfaction'][champ], total_apres['satisfaction'][champ]
+        if valeur != prec:
+            print(f'sync CaliOF : total satisfaction.{champ} : {prec} → {valeur}.')
+    pertes = reculs = modalites = 0
+    for code in anciens.keys() & nouveaux.keys():
+        prec = anciens[code]['indicateurs']['apprenantsFormes']
+        valeur = nouveaux[code]['indicateurs']['apprenantsFormes']
+        pertes += prec > 0 and valeur == 0
+        reculs += prec > valeur
+        modalites += anciens[code]['modalite']['code'] != nouveaux[code]['modalite']['code']
+    if reculs:
+        print(f'sync CaliOF : effectif formé en baisse pour {reculs} programme(s), '
+              f'dont {pertes} ne passent plus le filtre actuel.')
+    if modalites:
+        print(f'sync CaliOF : changement du code de modalité pour {modalites} programme(s).')
+    annees_avant = {a['annee'] for a in avant['indicateurs']['parAnnee']}
+    annees_apres = {a['annee'] for a in apres['indicateurs']['parAnnee']}
+    if annees_avant - annees_apres:
+        print(f'sync CaliOF : {len(annees_avant - annees_apres)} année(s) ne sont plus renvoyées.')
+
+
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--fixture', help='fichier JSON {"programmes": <réponse>, "indicateurs": <réponse>} à utiliser au lieu de l’API')
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--fixture', type=pathlib.Path, help='Réponses locales, sans appel API')
+    parser.add_argument('--sortie', type=pathlib.Path, default=SORTIE, help='Fichier export candidat')
+    parser.add_argument('--retraits-confirmes', default='', help='Codes exacts des retraits validés, séparés par des virgules')
+    args = parser.parse_args()
+    recus = 'inconnu'
+    etape = 'référence versionnée'
     try:
+        avant = lire_export()
+        etape = 'lecture API'
+        confirme = {c.strip() for c in args.retraits_confirmes.split(',') if c.strip()}
+        if not all(IDENTIFIANT.fullmatch(c) for c in confirme):
+            raise Invalide('liste des retraits : identifiants techniques séparés par des virgules attendus')
         if args.fixture:
-            try:
-                f = json.loads(pathlib.Path(args.fixture).read_text(encoding='utf-8'))
-            except (OSError, ValueError) as e:
-                raise Invalide(f'fixture {args.fixture} illisible ({e})')
-            prog, ind = f.get('programmes'), f.get('indicateurs')
+            fixture = lire_json(args.fixture, 'fixture')
+            if not isinstance(fixture, dict):
+                raise Invalide('fixture : objet attendu')
+            prog, ind = fixture.get('programmes'), fixture.get('indicateurs')
         else:
-            v = int(time.time())  # contourne le cache CDN d'une heure de l'API
-            prog = lire_api('/api/public/v1/programmes', v)
-            ind = lire_api('/api/public/v1/indicateurs', v)
+            version_cache = int(time.time())
+            prog = lire_api('programmes', version_cache)
+        if isinstance(prog, dict) and isinstance(prog.get('programmes'), list):
+            recus = len(prog['programmes'])
+        if not args.fixture:
+            ind = lire_api('indicateurs', version_cache)
+        etape = 'validation et comparaison'
         valider(prog, ind)
-        donnees = normaliser(prog, ind)
-    except Invalide as e:
-        etat = f'{SORTIE.relative_to(RACINE)} conservé' if SORTIE.exists() else f'pas de {SORTIE.relative_to(RACINE)}, le site garde son catalogue intégré'
-        print(f'sync-qualiof : ÉCHEC, {e}. {etat}.', file=sys.stderr)
-        if os.environ.get('GITHUB_ACTIONS'):   # visible dans le résumé du run, qui reste vert
-            print(f'::warning title=sync-qualiof::{e}. {etat}.')
-        return 0
-    texte = json.dumps(donnees, ensure_ascii=False, indent=2, sort_keys=True) + '\n'
-    SORTIE.parent.mkdir(exist_ok=True)
-    tmp = SORTIE.with_suffix('.json.tmp')
-    tmp.write_text(texte, encoding='utf-8')
-    tmp.replace(SORTIE)
-    n = sum(1 for p in donnees['programmes'] if ((p.get('indicateurs') or {}).get('apprenantsFormes') or 0) > 0)
-    print(f'sync-qualiof : {len(donnees["programmes"])} programmes ({n} avec apprenants formés) -> {SORTIE.relative_to(RACINE)}')
+        export = normaliser(prog, ind)
+        valider_export(export)
+        comparer(avant, export, confirme)
+        etape = 'écriture du candidat'
+        contenu = json.dumps(export, ensure_ascii=False, indent=2, sort_keys=True) + '\n'
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=args.sortie.parent,
+                                         delete=False) as fichier:
+            tmp = pathlib.Path(fichier.name)
+            try:
+                fichier.write(contenu)
+                fichier.close()
+                tmp.replace(args.sortie)
+            finally:
+                tmp.unlink(missing_ok=True)
+    except (Invalide, OSError, RecursionError) as erreur:
+        detail = str(erreur) if isinstance(erreur, Invalide) else 'traitement local impossible'
+        print(f'{horodatage()} · sync CaliOF · {etape} · programmes reçus : {recus} · {detail}. '
+              'Aucune publication par cette tentative. Vérifier la source ou la référence, puis relancer.',
+              file=sys.stderr)
+        return 1
+    print(f'{horodatage()} · sync CaliOF · export validé · programmes reçus : {recus}.')
     return 0
 
 

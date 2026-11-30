@@ -4,14 +4,14 @@ Source principale : data/qualiof.json (écrit par sync_qualiof.py). Seuls les pr
 au moins un apprenant formé sont affichés (décision du 06/11/2026), avec leurs indicateurs.
 Catégories et ancres : qualiof_mapping.py.
 
-Repli, si data/qualiof.json est absent ou illisible : la liste F ci-dessous, rendue comme avant
-(start-academy.fr/nos-formations, extraction du 05/11/2026). Elle n'est jamais fusionnée avec QualiOF.
-AV = objectifs rédigés par Claude à partir du titre : à valider par le formateur (repli seulement)."""
-import re, sys, json, pathlib, unicodedata, html as h
+La liste F est conservée à titre historique (extraction du 05/11/2026).
+AV marque ses objectifs à valider. La génération exige un export valide."""
+import re, sys, pathlib, unicodedata, html as h
 OUTILS = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(OUTILS))
 from qualiof_mapping import THEME_VERS_CATEGORIE, CODE_VERS_SLUG_SITE, CODE_VERS_CATEGORIE
 from fiches_map import FICHES
+from sync_qualiof import Invalide, lire_export
 src = (OUTILS / 'pages.py').read_text()
 exec(src[:src.index("\npage('")])          # récupère racine, page(), entete, pied, CAL...
 
@@ -260,16 +260,11 @@ def depuis_repli():
 
 
 def catalogue():
-    """(fiches, source). Repli sur F si data/qualiof.json est absent, illisible ou sans formation dispensée."""
-    if QUALIOF.exists():
-        try:
-            fiches = depuis_qualiof(json.loads(QUALIOF.read_text(encoding='utf-8')))
-            if fiches:
-                return fiches, 'QualiOF'
-            print('formations : aucun programme QualiOF avec apprenants formés, repli sur le catalogue intégré', file=sys.stderr)
-        except (ValueError, KeyError, TypeError) as e:
-            print(f'formations : {QUALIOF.name} illisible ({e!r}), repli sur le catalogue intégré', file=sys.stderr)
-    return depuis_repli(), 'repli'
+    try:
+        fiches = depuis_qualiof(lire_export(QUALIOF))
+    except Invalide as erreur:
+        raise SystemExit(f'formations : {erreur}. Génération bloquée.') from None
+    return fiches, 'QualiOF'
 
 
 # La chaîne de production du métier (même ordre que l'accueil). Une formation couvre une ou plusieurs

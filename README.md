@@ -47,23 +47,21 @@ Le catalogue `/formations/` et les chiffres de l'accueil (apprenants formés, ta
 - chaque nuit à 3 h 40 UTC, en filet ;
 - à la main : onglet Actions → sync-qualiof → Run workflow.
 
-Le workflow lance `python3 outils/sync_qualiof.py` puis `python3 outils/build.py`, et commite sur `main` seulement si une page a changé. Vercel déploie ce commit tout seul.
+Le workflow de publication s’exécute uniquement sur `main`. Il contrôle les deux réponses CaliOF et compare leurs codes au dernier export versionné. Il prépare les nouveaux fichiers dans un worktree éphémère, vérifie le catalogue, les fiches, le sitemap et les compteurs, puis effectue un seul push en avance rapide si le candidat a changé. Si `main` avance, il repart de la nouvelle base, relit la source et régénère les fichiers. Trois tentatives sont prévues pour les conflits de concurrence. Vercel et la notification IndexNow continuent de suivre la publication validée.
 
-**Ce qui est affiché** : seuls les programmes QualiOF qui ont au moins un apprenant formé, avec une ligne d'indicateurs (apprenants formés, note sur 5, taux de recommandation). Les tarifs restent « Sur devis » même si QualiOF a un prix, et le bloc « Valable pour toutes les formations » ne vient pas de QualiOF. Les catégories et les ancres des anciennes fiches se règlent dans `outils/qualiof_mapping.py`. Les avis Google ne viennent pas de l'API et ne bougent pas.
+**Sélection du catalogue** — Les programmes ayant au moins un apprenant formé restent affichés. Les catégories et ancres des fiches relèvent de `outils/qualiof_mapping.py`. Le catalogue de repli est historique. Un export absent, invalide ou inexploitable arrête la génération publique.
 
-**Coordonnées** : `sync_qualiof.py` retire toute ligne contenant un téléphone ou un e-mail avant d'écrire `data/qualiof.json`, et le signale dans le journal. Corriger le texte dans QualiOF.
+**Données publiques** — L’export conserve les champs nécessaires au site. Les lignes contenant un téléphone ou une adresse e-mail sont filtrées des textes pédagogiques. Une coordonnée détectée dans un autre champ exporté bloque le candidat. Les journaux indiquent les nombres et noms de champs, sans imprimer les réponses API.
 
-**Repli** : si l'API est injoignable ou répond mal, `data/qualiof.json` est conservé tel quel et le site ne change pas (le script sort quand même en succès). Sans `data/qualiof.json`, le catalogue reprend la liste intégrée à `outils/formations.py` et `index.html` garde ses chiffres.
+**Récupération après échec** — Dans GitHub Actions → sync-qualiof, ouvrir l’exécution en échec et lire le résumé, l’étape et le diagnostic. La dernière version validée reste en ligne. Vérifier la connexion ou les champs du contrat, puis relancer après correction de la cause. Si l’export versionné manque ou est invalide, rétablir d’abord une copie de référence validée par la procédure de revue du dépôt.
 
-**Tester hors ligne** :
+**Retrait confirmé** — Après confirmation de l’exhaustivité de la réponse et du retrait, lancer le workflow sur `main` avec `retraits_confirmes` contenant exactement les codes concernés, séparés par des virgules. Le retrait d’un programme associé à une fiche existante exige un traitement préalable de la fiche et du sitemap, soumis à validation. Une comparaison en échec ou une fiche résiduelle bloque le push.
 
-```bash
-python3 outils/sync_qualiof.py --fixture data/qualiof.exemple.json && python3 outils/build.py
-```
+**Notifications** — GitHub Actions affiche l’échec, une annotation et le résumé de l’exécution. Les personnes concernées peuvent activer les notifications GitHub Actions dans leurs préférences, selon leur accès et leurs abonnements. Aucun destinataire ni service externe n’est configuré par cette modification.
 
-Variable d'environnement `QUALIOF_API_BASE` pour viser une autre instance de QualiOF (défaut `https://qualiof.vercel.app`).
+**Tests hors ligne** — `python3 -B outils/test_sync_qualiof.py` lance les simulations et les tests Git sur un dépôt temporaire. La petite fixture `data/qualiof.exemple.json` illustre le contrat. Pour simuler un export candidat complet, partir du dernier export validé et modifier uniquement la copie. Le paramètre `--sortie` permet d’écrire le candidat hors du dépôt.
 
-**Le site n'a pas changé après une modification dans QualiOF ?** Onglet Actions → sync-qualiof : vérifier que le run a eu lieu, lire l'avertissement « sync-qualiof » s'il y en a un (API injoignable, réponse invalide), et regarder si l'étape de commit dit « Aucun changement » (programme sans apprenant formé, par exemple). Puis vérifier le déploiement dans Vercel.
+La variable d’environnement `QUALIOF_API_BASE` permet de viser une autre instance de CaliOF (défaut `https://qualiof.vercel.app`). Les modalités v1 connues sont `PRESENTIEL`, `DISTANCIEL` et `MIXTE`, observées dans l’export et la fixture. Un nouveau code exige une confirmation du contrat.
 
 **Réglages à faire une fois** :
 
@@ -86,6 +84,5 @@ npx vercel --prod
 
 ## Points d'attention
 
-- Tarifs : sur devis uniquement. Formations non éligibles au CPF à ce jour.
 - Réglementation : loi Hoguet, RGPD, mentions DPE à respecter dans tout contenu.
-- Les 17 objectifs marqués `data-a-valider` ne concernent que le catalogue de repli (liste intégrée à `outils/formations.py`), pas les fiches venues de QualiOF.
+- Les 17 objectifs marqués `data-a-valider` figurent dans la liste historique de `outils/formations.py`, désormais exclue de la génération.
