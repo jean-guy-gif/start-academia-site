@@ -8,6 +8,7 @@ import pathlib, re, html as h
 
 racine = pathlib.Path(__file__).resolve().parent.parent
 idx = (racine / 'index.html').read_text()
+consentement = re.search(r'<section class="consentement".*?</section>', idx, re.S).group(0)
 symboles = re.search(r'<svg width="0".*?</svg>', idx, re.S).group(0)
 entete = re.search(r'<header class="entete">.*?</header>', idx, re.S).group(0).replace('href="#', 'href="/#')
 pied = re.search(r'<footer class="pied">.*?</footer>', idx, re.S).group(0).replace('href="#', 'href="/#')
@@ -174,10 +175,10 @@ html = f'''<!DOCTYPE html>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <link rel="stylesheet" href="/styles.css">
 <script src="/suivi.js" defer></script>
-<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="sous-page">
 <a class="evite" href="#contenu">Aller au contenu</a>
+{consentement}
 {symboles}
 {entete}
 <main id="contenu">

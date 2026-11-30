@@ -72,6 +72,7 @@
     const q = champ.value.trim();
     if (!dejaTrouve && q.length < 4) { champ.focus(); champ.setAttribute('aria-invalid', 'true'); return; }
     champ.removeAttribute('aria-invalid');
+    window.mesureDemo?.(false);
     bouton.disabled = true; bouton.textContent = 'Préparation…';
     const t0 = performance.now();
     ouvrir();
@@ -117,6 +118,7 @@
         items.push(etape('Arguments pour l\'exclusivité', `<ul>${args.map((a) => `<li>${a}</li>`).join('')}</ul>`));
       }
       items.push(etape('Questions à poser au vendeur', '<ul><li>Qu\'est-ce qui vous amène à vendre, et pour quand&nbsp;?</li><li>Qu\'est-ce qui compte le plus pour vous&nbsp;: le prix, le délai ou la tranquillité&nbsp;?</li><li>Avez-vous déjà rencontré d\'autres agences&nbsp;?</li></ul>'));
+      window.mesureDemo?.(true);
       document.querySelector('.apres-demo').hidden = false;
       document.querySelector('.ou').hidden = true;
       const s = ((performance.now() - t0) / 1000).toFixed(1).replace('.', ',');
