@@ -5,7 +5,6 @@ idx = (racine / 'index.html').read_text()
 symboles = re.search(r'<svg width="0".*?</svg>', idx, re.S).group(0)
 entete = re.search(r'<header class="entete">.*?</header>', idx, re.S).group(0).replace('href="#', 'href="/#')
 pied = re.search(r'<footer class="pied">.*?</footer>', idx, re.S).group(0).replace('href="#', 'href="/#')
-fonts = re.search(r'<link rel="preconnect" href="https://fonts.googleapis.com">.*?display=swap">', idx, re.S).group(0)
 CAL = 'https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte'
 fl = '<svg aria-hidden="true"><use href="#fleche"/></svg>'
 
@@ -93,7 +92,6 @@ def page(chemin, titre, desc, h1, intro, corps, robots='index, follow', appel=Tr
 <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">
 <link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
-{fonts}
 <link rel="stylesheet" href="/styles.css">
 <script src="/suivi.js" defer></script>
 {'<script src="/copier.js" defer></script>' if chemin in PILOTES else ''}
