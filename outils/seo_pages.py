@@ -348,6 +348,9 @@ ecrire('formation-immobilier-nice/',
     <ul class="points">
       <li><strong>Prospection et négociation.</strong> Le <a class="lien-texte" href="/formations/formation-prospection-negociation-immobiliere/">cycle de prospection et négociation immobilière</a> couvre la recherche de contacts vendeurs, la qualification des prospects, la relation client et la négociation d’une offre.</li>
       <li><strong>Estimation et mandat exclusif.</strong> La <a class="lien-texte" href="/formations/formation-mandat-exclusif-pilotage/">formation mandat exclusif et pilotage</a> travaille le rendez-vous d’estimation, la présentation des honoraires, les objections et le suivi de l’activité.</li>
+      <li><strong>Prospection foncière avec Cadastre.com.</strong> La <a class="lien-texte" href="/formations/formation-cadastre-com/">formation de niveau 1</a> couvre la recherche foncière et la prospection ciblée. Le <a class="lien-texte" href="/formations/#formation-logiciel-cadastre-com-level-2-pour-les-professionnels-confirmes">niveau 2</a> approfondit les fonctionnalités de l’outil.</li>
+      <li><strong>Prospection à partir des DPE.</strong> En formation, vous travaillez sur votre secteur pour repérer les biens concernés et préparer un courrier ou un dossier pour le propriétaire. <a class="lien-texte" href="/ia-prospection-immobiliere/">Voir la méthode de prospection immobilière</a>.</li>
+      <li><strong>Investissement locatif.</strong> Le programme de conseil aux investisseurs aborde l’analyse du marché locatif, l’évaluation de la rentabilité, la rénovation énergétique et la sécurisation de la location.</li>
     </ul>
     <p>Pour comparer les durées, les publics et les programmes, <a class="lien-texte" href="/formations/">consultez le catalogue des formations</a>.</p>
   </div>
@@ -367,7 +370,8 @@ ecrire('formation-immobilier-nice/',
   </div>
   <div class="bloc">
     <h2>Formats et zone d’intervention</h2>
-    <p>Nous intervenons dans votre agence à Nice et dans les Alpes-Maritimes, notamment à Antibes, Cannes, Cagnes-sur-Mer, Grasse, au Cannet, à Menton et à Sophia Antipolis. Le siège est à Cagnes-sur-Mer.</p>
+    <p>Nous intervenons dans votre agence à Nice et dans les Alpes-Maritimes. De Nice à Menton, nous nous déplaçons notamment à Villefranche-sur-Mer, Beausoleil et Roquebrune-Cap-Martin. À l’ouest de Nice, nous intervenons à Saint-Laurent-du-Var et à Cagnes-sur-Mer, où se trouve notre siège.</p>
+    <p>Du côté d’Antibes et de Cannes, nous intervenons aussi à Juan-les-Pins, à Vallauris et Golfe-Juan, au Cannet et à Mandelieu-la-Napoule. Autour de Sophia Antipolis, nous nous déplaçons à Biot, Mougins et Valbonne. Les équipes de Grasse, Vence, Carros et de l’arrière-pays peuvent également être formées dans leur agence.</p>
     <p>Les formations se déroulent en groupe ou en individuel, sur des journées ou des séances courtes selon le programme. Une formation à distance est également possible, notamment pour une équipe répartie sur plusieurs sites.</p>
   </div>
   <div class="bloc">
