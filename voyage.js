@@ -20,7 +20,7 @@
   // Trois versions : téléphone (carré 1080), ordinateur (1920), grand écran ou Retina (2560).
   // Même règle que les balises preload de index.html, pour ne télécharger qu'un seul fichier.
   const grand = matchMedia('(min-resolution: 1.41dppx), (min-width: 2200px)').matches;
-  film.src = etroit ? '/img/scrub-1080.mp4' : grand ? '/img/scrub-2560.mp4' : '/img/scrub-1920.mp4';
+  film.src = etroit ? '/img/scrub-720-v1.mp4' : grand ? '/img/scrub-2560.mp4' : '/img/scrub-1920.mp4';
   const debloquer = () => film.play().then(() => film.pause()).catch(() => {});
   film.addEventListener('loadedmetadata', debloquer, { once: true });
   addEventListener('touchstart', debloquer, { once: true, passive: true });
