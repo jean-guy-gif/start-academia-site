@@ -133,12 +133,39 @@ def habiller_guide(chemin, corps):
 
 # ---------------------------------------------------------------- 1. Formation IA immobilier
 ecrire('formation-ia-immobilier/',
- 'Formation IA immobilier : agents et agences | Start Academia',
- "Formation à l'IA et à ChatGPT pour agents immobiliers, mandataires et agences : prospection, estimation, mandat, suivi vendeur. Côte d'Azur ou à distance.",
- "Formation IA pour les professionnels de l'immobilier.",
- "Prospection, estimation, mandat, découverte, visite, négociation, suivi&nbsp;: on part des gestes de votre métier et on les rend plus rapides avec l'IA. Une formation pratique, sur vos propres dossiers, certifiée Qualiopi.",
+ 'Formation IA immobilier pour agents et agences | Start Academia',
+ "Appliquez l’IA à vos dossiers immobiliers : prospection, avis de valeur, mandat et suivi vendeur. Parcours pour agents, mandataires et équipes d’agence.",
+ "Formation IA appliquée aux métiers de l’immobilier",
+ "Apprenez à utiliser l’IA pour préparer vos rendez-vous, suivre vos mandats et organiser votre travail. Les exercices partent de vos dossiers immobiliers.",
  '''  <div class="bloc">
+    <h2>Pourquoi intégrer l’intelligence artificielle dans son activité immobilière&nbsp;?</h2>
+    <p>L’IA peut vous aider à exploiter des données de marché, à préparer une relance ou à structurer un compte rendu. En formation, vous apprenez à choisir les tâches à lui confier et les vérifications à faire avant d’utiliser un résultat dans un dossier ou face à un client.</p>
+    <p><a class="lien-texte" href="#applications-ia">Découvrir les applications métier</a>.</p>
+  </div>
+  <div class="bloc">
+    <h2>À quels professionnels s’adressent nos formations&nbsp;?</h2>
+    <p>Aux agents immobiliers, négociateurs, mandataires et agents commerciaux qui veulent appliquer l’IA à leur pratique. Les collaborateurs, directeurs et managers peuvent aussi travailler sur des méthodes communes à leur agence ou à leur réseau.</p>
+  </div>
+  <div class="bloc" id="applications-ia">
+    <h2>Les compétences métier développées</h2>
+    <ul class="points">
+      <li><strong>Prospection.</strong> Analysez un secteur à partir des ventes DVF et des données DPE, repérez les opportunités et préparez des messages ou des scripts d’appel adaptés aux propriétaires. <a class="lien-texte" href="/ia-prospection-immobiliere/">Prospecter avec l’IA</a>.</li>
+      <li><strong>Estimation.</strong> Constituez un dossier d’adresse, étudiez les ventes et la dynamique des prix autour du bien, puis sélectionnez des comparables pour argumenter votre avis de valeur. <a class="lien-texte" href="/ia-estimation-immobiliere/">Préparer une estimation avec l’IA</a>.</li>
+      <li><strong>Mandat.</strong> Préparez le rendez-vous vendeur, travaillez les réponses aux objections sur les honoraires et l’exclusivité, puis rédigez un compte rendu avec les prochaines étapes. <a class="lien-texte" href="/ia-mandat-exclusif/">Préparer un mandat exclusif</a>.</li>
+      <li><strong>Commercialisation.</strong> Rédigez des annonces en vérifiant les mentions obligatoires, valorisez le bien avec des visuels et des supports adaptés à chaque canal, puis préparez les relances et le bilan de suivi vendeur. <a class="lien-texte" href="/ia-annonce-immobiliere/">Rédiger une annonce immobilière avec l’IA</a>.</li>
+      <li><strong>Acquéreurs.</strong> Qualifiez les critères lors de la <a class="lien-texte" href="/ia-decouverte-acquereur/">découverte acquéreur</a>, sélectionnez les biens, préparez les <a class="lien-texte" href="/ia-visite-immobiliere/">visites et leurs comptes rendus</a>, puis rassemblez les éléments utiles à la <a class="lien-texte" href="/ia-negociation-immobiliere/">négociation</a>.</li>
+      <li><strong>Organisation.</strong> Structurez les communications et le suivi de l’activité avec des dossiers et des tableaux de suivi. Selon le parcours, paramétrez un assistant IA ou automatisez une tâche répétitive, comme une séquence de relance.</li>
+    </ul>
+    <p>Retrouvez les méthodes étape par étape dans nos <a class="lien-texte" href="/guides/">guides pratiques IA et immobilier</a>.</p>
+  </div>
+  <div class="bloc">
+    <h2>La méthode Start Academia appliquée à vos dossiers</h2>
+    <p>Apportez une annonce, une estimation ou un dossier vendeur. Le formateur montre la méthode, puis vous l’appliquez à votre cas. Vous apprenez à donner le contexte utile, à contrôler les réponses avec vos sources et à anonymiser les données personnelles selon les bonnes pratiques RGPD. Les livrets tactiques vous permettent de reprendre la méthode après la session.</p>
+    <p>L’analyse de votre semaine ci-dessous aide à repérer les tâches à travailler en priorité. <a class="lien-texte" href="#parcours-ia">Comparer les parcours</a>.</p>
+  </div>
+  <div class="bloc">
     <h2>Qu'est-ce qui vous mange votre semaine&nbsp;?</h2>
+    <p>Les temps «&nbsp;avec la méthode&nbsp;» sont des repères indicatifs issus des livrets tactiques. Le résultat varie selon les tâches et le temps que vous saisissez.</p>
     <div class="semaine">
       <p class="plan-intro">Cochez vos tâches et indiquez le temps que vous y passez aujourd'hui. La seconde pile, c'est la même semaine avec la méthode.</p>
       <div class="plan-scene">
@@ -191,43 +218,54 @@ ecrire('formation-ia-immobilier/',
     </div>
   </div>
   <div class="bloc">
-    <h2>Ce que vos équipes savent faire en sortant</h2>
+    <h2>Les outils IA utilisés</h2>
     <ul class="points">
-      <li><strong>Préparer un premier rendez-vous vendeur</strong> avec le dossier de marché de l'adresse&nbsp;: ventes réelles autour du bien, dynamique des prix, vie du quartier. Environ 2&nbsp;h de préparation ramenées à quelques minutes.</li>
-      <li><strong>Prospecter avec méthode</strong>&nbsp;: cibler un secteur, repérer les logements concernés par la réforme du DPE, écrire des messages et des scripts d'appel personnalisés.</li>
-      <li><strong>Rédiger annonces, comptes rendus et relances</strong> en respectant les mentions obligatoires (loi Hoguet, DPE) et le RGPD.</li>
-      <li><strong>Défendre un prix</strong> avec une analyse comparative claire, comparable par comparable.</li>
-      <li><strong>Suivre vendeurs et acquéreurs</strong> sans y passer ses soirées&nbsp;: bilans de commercialisation, relances, rapprochements.</li>
+      <li><strong>ChatGPT</strong> pour préparer des annonces, des courriels et des comptes rendus, ou paramétrer un assistant. <a class="lien-texte" href="/formation-chatgpt-immobilier/">Voir la formation ChatGPT immobilier</a>.</li>
+      <li><strong>Claude</strong> pour analyser des documents longs, par exemple des procès-verbaux de copropriété. <a class="lien-texte" href="/formation-claude-immobilier/">Voir la formation Claude immobilier</a>.</li>
+      <li><strong>Gemini et Gemini Notebook</strong> selon le besoin, notamment pour travailler sur un dossier et retrouver les passages sources avec Notebook. <strong>Gamma</strong> sert à mettre en forme une présentation vendeur.</li>
     </ul>
-    <p>En moyenne, nos apprenants déclarent gagner 8&nbsp;heures par semaine.</p>
+    <p>Selon les exercices, vous utilisez aussi les <a class="lien-texte" href="/#outils">outils conçus par Start Academia</a>, dont le dossier d’adresse et ACM Studio pour l’analyse comparative, le suivi vendeur ou le travail côté acquéreur.</p>
+  </div>
+  <div class="bloc" id="parcours-ia">
+    <h2>Quel parcours de formation choisir&nbsp;?</h2>
+    <p>Les trois programmes ci-dessous sont référencés en présentiel dans QualiOF. Le lieu et la possibilité d’un format à distance sont à vérifier pour le parcours retenu.</p>
+    <h3>8 heures pour commencer</h3>
+    <p>Pour les conseillers immobiliers, agents indépendants et responsables d’agence. Aucune connaissance préalable en IA. Vous travaillez les premiers prompts, l’analyse de secteur avec les données DVF et la relation vendeur. Exercices&nbsp;: rédiger un courrier de prospection, un mail de suivi et une annonce. <a class="lien-texte" href="/formations/formation-ia-conseillers-immobiliers-8h/">Voir le programme de 8&nbsp;heures</a>.</p>
+    <h3>16 heures pour structurer la prospection et le suivi vendeur</h3>
+    <p>Pour les conseillers immobiliers, agents indépendants et responsables d’agence. Aucune connaissance préalable en IA. Vous approfondissez les prompts, l’organisation des dossiers et les séquences de prospection. Exercices&nbsp;: créer une présentation vendeur avec Gamma, rédiger un message de suivi et configurer un projet dans ChatGPT. <a class="lien-texte" href="/formations/formation-ia-conseillers-immobiliers-16h/">Voir le programme de 16&nbsp;heures</a>.</p>
+    <h3>72 heures pour intégrer l’IA à sa méthode de travail</h3>
+    <p>Pour les conseillers immobiliers, agents indépendants et managers d’agence. Aucune compétence technique préalable. Des premiers prompts aux automatisations no-code, vous travaillez la prospection, la relation client et la production de contenus. Exercices&nbsp;: préparer un rendez-vous vendeur, automatiser un processus et construire votre assistant IA. <a class="lien-texte" href="/formations/formation-ia-conseillers-immobiliers-72h/">Voir le programme de 72&nbsp;heures</a>.</p>
+    <h3>Un parcours personnalisé selon vos besoins</h3>
+    <p>Conseillers, indépendants et équipes peuvent combiner des modules par outil ou par usage, par exemple sur les prompts, les contenus ou le DPE. Les modules courts durent de 1 à 4&nbsp;heures selon le sujet. Le niveau, les exercices, la durée totale et le format se définissent avec vous. Le <a class="lien-texte" href="/formations/">catalogue de nos <span data-qualiof="nbFormations">27</span> formations</a> présente aussi les autres programmes, dont «&nbsp;Intégrer l’intelligence artificielle pour gagner en productivité&nbsp;».</p>
   </div>
   <div class="bloc">
-    <h2>Les outils utilisés</h2>
-    <p>Nous choisissons l'outil le plus simple pour chaque tâche, et nous disons pourquoi&nbsp;: <strong>ChatGPT, <a class="lien-texte" href="/formation-claude-immobilier/">Claude</a>, Gemini, Gemini Notebook et Gamma</strong>, et nos outils maison conçus par des agents pour des agents. <a class="lien-texte" href="/#outils">Découvrir nos outils</a></p>
+    <h2>Formation des directeurs et des réseaux immobiliers</h2>
+    <p>Pour travailler le pilotage, les entretiens et la mise en pratique de l’IA dans l’équipe, consultez la <a class="lien-texte" href="/formation-ia-directeur-agence-immobiliere/">formation IA pour directeurs d’agence</a>. Pour déployer des pratiques communes auprès de plusieurs équipes de mandataires, découvrez la <a class="lien-texte" href="/formation-ia-reseau-mandataires/">formation IA pour les réseaux immobiliers</a>.</p>
   </div>
   <div class="bloc">
-    <h2>Format, durée et niveau</h2>
-    <ul class="points">
-      <li><strong>Modules courts</strong>, de 1 à 4&nbsp;heures par outil ou par usage (ChatGPT, Claude, Gemini Notebook, rédaction de prompts, génération de contenus, DPE…), combinés selon vos besoins.</li>
-      <li><strong>Parcours complet</strong> «&nbsp;Intégrer l'intelligence artificielle pour gagner en productivité&nbsp;» pour les équipes qui veulent aller plus loin.</li>
-      <li><strong>Version débutant ou avancée</strong>, avec un livret tactique pour chaque méthode.</li>
-      <li><strong>En agence</strong> sur la Côte d'Azur (<a class="lien-texte" href="/formation-ia-nice/">formation IA à Nice</a>), <strong>ou à distance</strong> partout en France, en individuel ou en groupe.</li>
-      <li><strong>À partir de 42&nbsp;€&nbsp;HT de l'heure</strong>, devis précis après l'appel découverte, et finançable par votre OPCO ou votre fonds d'assurance formation.</li>
-    </ul>
-    <p><a class="lien-texte" href="/formations/">Voir le détail des <span data-qualiof="nbFormations">27</span> formations</a></p>
-    <p>Des exemples concrets, étape par étape&nbsp;: <a class="lien-texte" href="/ia-prospection-immobiliere/">prospection</a>, <a class="lien-texte" href="/ia-estimation-immobiliere/">estimation</a>, <a class="lien-texte" href="/ia-mandat-exclusif/">mandat exclusif</a>, <a class="lien-texte" href="/ia-annonce-immobiliere/">annonce</a>, <a class="lien-texte" href="/ia-decouverte-acquereur/">découverte acquéreur</a>, <a class="lien-texte" href="/ia-visite-immobiliere/">visite</a>, <a class="lien-texte" href="/ia-negociation-immobiliere/">négociation</a>.</p>
+    <h2>Modalités d’intervention en France et à distance</h2>
+    <p>Start Academia propose des formations à distance en France, en individuel ou en groupe, selon le parcours. Pour une intervention dans votre agence sur la Côte d’Azur, consultez la page <a class="lien-texte" href="/formation-ia-nice/">Formation IA à Nice et dans les Alpes-Maritimes</a>.</p>
   </div>
   <div class="bloc">
-    <h2>Pour qui</h2>
-    <p>Agents immobiliers, négociateurs, mandataires et agents commerciaux en réseau, collaborateurs, directeurs et managers d'agence. Pour les réseaux, nous déployons la formation auprès de tous vos mandataires.</p>
+    <h2>Les formateurs, références et résultats</h2>
+    <p>Les <a class="lien-texte" href="/#equipe">formateurs de Start Academia</a> ont exercé dans la transaction immobilière. Parmi les références publiées figurent Century 21 Albert 1er, Orpi MCH Immobilier et Akorimmo.</p>
+    <p data-qualiof-bloc="apprenantsFormes">Start Academia a formé <strong data-qualiof="apprenantsFormes">274</strong> professionnels de l’immobilier.</p>
+    <p><a class="lien-texte" href="/resultats/">Découvrir les résultats des formations</a>, avec les indicateurs QualiOF et les avis clients.</p>
   </div>
-''' + GARANTIES,
- [("Faut-il savoir utiliser l'IA avant la formation&nbsp;?", "Non. Chaque parcours existe en version débutant et en version avancée. On part de vos dossiers et de votre niveau, pas d'une liste de fonctionnalités."),
-  ("Combien coûte une formation IA immobilier&nbsp;?", "La formation est construite sur mesure, le tarif est donc établi sur devis après l'appel découverte. Elle peut être prise en charge par votre OPCO, l'AGEFICE ou le FIF PL."),
-  ("Est-ce que la formation compte pour la loi ALUR&nbsp;?", "Oui, les heures suivies comptent dans vos 14 heures annuelles de formation continue, avec une attestation remise à chaque participant."),
-  ("Où se déroule la formation&nbsp;?", "Dans votre agence sur la Côte d'Azur (Nice, Antibes, Cannes, Cagnes-sur-Mer…) ou à distance, partout en France."),
-  ("Les données de mes clients sont-elles protégées&nbsp;?", "Nous enseignons les bonnes pratiques RGPD : ce qu'on peut confier à une IA, ce qu'on anonymise, et quels réglages activer.")],
- ("Formation IA pour les professionnels de l'immobilier", "Utiliser l'IA et ChatGPT à chaque étape de la transaction immobilière : prospection, estimation, mandat, suivi vendeur et acquéreur."))
+  <div class="bloc">
+    <h2>Financement, Qualiopi et formation continue ALUR</h2>
+    <p>Start Academia est certifié <strong>Qualiopi</strong>. <a class="lien-texte" href="/documents/certificat-qualiopi.pdf">Voir le certificat</a>. Les formations liées à votre activité peuvent compter dans vos heures de formation continue, avec une attestation remise à chaque participant. <a class="lien-texte" href="/formation-loi-alur/">Consulter les modalités de la formation loi ALUR</a>.</p>
+    <p>Le tarif démarre à <strong>42&nbsp;€&nbsp;HT de l’heure</strong>, sur devis après l’appel découverte. Selon votre statut et les conditions du financeur, vous pouvez solliciter votre OPCO ou un fonds d’assurance formation (<a class="lien-texte" href="/financement-formation-auto-entrepreneur/">AGEFICE, FIF PL</a>). Ces formations ne sont pas éligibles au CPF à ce jour.</p>
+    <p><a class="lien-texte" href="/financement-formation-immobilier/#simulateur-financement">Vérifier mes possibilités de financement</a>.</p>
+  </div>
+''',
+ [("Faut-il savoir utiliser l’IA avant la formation&nbsp;?", "Aucune connaissance technique préalable n’est exigée pour les trois parcours présentés. Pour un parcours personnalisé, nous adaptons les exercices à votre niveau."),
+  ("Combien coûte une formation IA immobilier&nbsp;?", "À partir de 42 € HT de l’heure. Le devis est établi après l’appel découverte et dépend du parcours choisi. Une prise en charge peut être possible selon votre statut et le financeur."),
+  ("Est-ce que la formation compte pour la loi ALUR&nbsp;?", "Les formations liées à votre activité peuvent compter dans les 14 heures annuelles de formation continue. Une attestation est remise à chaque participant."),
+  ("Où se déroule la formation&nbsp;?", "Selon le parcours, en agence sur la Côte d’Azur ou à distance en France. Nous vérifions avec vous le format possible pour le programme retenu."),
+  ("Comment utiliser l’IA avec des dossiers clients&nbsp;?", "Vous apprenez à choisir les informations utiles, à anonymiser les données personnelles et à régler les outils selon les bonnes pratiques RGPD.")],
+ ("Formation IA appliquée aux métiers de l’immobilier", "Formation à l’IA appliquée à la prospection, à l’estimation, au mandat et à l’organisation du travail des professionnels de l’immobilier."),
+ libelle_appel="Choisir mon parcours de formation IA immobilier")
 
 # ---------------------------------------------------------------- 2. Formation ChatGPT immobilier
 ecrire('formation-chatgpt-immobilier/',
