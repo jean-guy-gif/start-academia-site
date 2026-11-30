@@ -18,10 +18,10 @@
       {
         "annee": 2025,
         "apprenantsEnCours": 0,
-        "apprenantsFormes": 110,
+        "apprenantsFormes": 109,
         "heuresFormation": 1443,
-        "heuresStagiaires": 5623,
-        "inscriptions": 141,
+        "heuresStagiaires": 5551,
+        "inscriptions": 140,
         "satisfaction": {
           "nbReponses": 141,
           "note5": 5,
@@ -32,10 +32,10 @@
       {
         "annee": 2024,
         "apprenantsEnCours": 0,
-        "apprenantsFormes": 14,
+        "apprenantsFormes": 13,
         "heuresFormation": 292,
-        "heuresStagiaires": 1162,
-        "inscriptions": 14,
+        "heuresStagiaires": 1075,
+        "inscriptions": 13,
         "satisfaction": {
           "nbReponses": 14,
           "note5": 5,
@@ -46,10 +46,10 @@
     ],
     "total": {
       "apprenantsEnCours": 0,
-      "apprenantsFormes": 273,
+      "apprenantsFormes": 272,
       "heuresFormation": 3578,
-      "heuresStagiaires": 14269,
-      "inscriptions": 359,
+      "heuresStagiaires": 14110,
+      "inscriptions": 357,
       "satisfaction": {
         "nbReponses": 361,
         "note5": 5,
@@ -750,10 +750,10 @@
       "dureeHeures": 72,
       "indicateurs": {
         "apprenantsEnCours": 0,
-        "apprenantsFormes": 51,
+        "apprenantsFormes": 50,
         "heuresFormation": 936,
-        "heuresStagiaires": 3672,
-        "inscriptions": 51,
+        "heuresStagiaires": 3600,
+        "inscriptions": 50,
         "satisfaction": {
           "nbReponses": 51,
           "note5": 4.9,
@@ -1248,10 +1248,10 @@
       "dureeHeures": 87,
       "indicateurs": {
         "apprenantsEnCours": 0,
-        "apprenantsFormes": 13,
+        "apprenantsFormes": 12,
         "heuresFormation": 174,
-        "heuresStagiaires": 1131,
-        "inscriptions": 13,
+        "heuresStagiaires": 1044,
+        "inscriptions": 12,
         "satisfaction": {
           "nbReponses": 13,
           "note5": 5,
