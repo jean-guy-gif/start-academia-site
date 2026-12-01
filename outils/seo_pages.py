@@ -36,11 +36,7 @@ def jsonld(chemin, titre_page, desc, faq, cours=None):
     if cours:
         graph.append({"@type": "Course", "name": cours[0], "description": cours[1],
                       "provider": {"@id": f"{SITE}/#organisation"}, "inLanguage": "fr",
-                      "hasCourseInstance": [{"@type": "CourseInstance", "courseMode": m,
-                                             "location": "Alpes-Maritimes, France" if m == "Onsite" else None} for m in ("Onsite", "Online")],
                       "offers": {"@type": "Offer", "category": "Paid", "availability": "https://schema.org/InStock"}})
-        for ci in graph[-1]["hasCourseInstance"]:
-            if ci["location"] is None: del ci["location"]
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + '</script>'
 
 PAGES = {}  # chemin -> (titre affiché, description), rempli par ecrire() ; sert à la rubrique Guides
@@ -134,7 +130,7 @@ def habiller_guide(chemin, corps):
 # ---------------------------------------------------------------- 1. Formation IA immobilier
 ecrire('formation-ia-immobilier/',
  'Formation IA immobilier : agents et agences | Start Academia',
- "Formation à l'IA et à ChatGPT pour agents immobiliers, mandataires et agences : prospection, estimation, mandat, suivi vendeur. Côte d'Azur ou à distance.",
+ "Formation à l'IA et à ChatGPT pour agents immobiliers, mandataires et agences : prospection, estimation, mandat, suivi vendeur. Nice et Côte d’Azur.",
  "Formation IA pour les professionnels de l'immobilier.",
  "Prospection, estimation, mandat, découverte, visite, négociation, suivi&nbsp;: on part des gestes de votre métier et on les rend plus rapides avec l'IA. Une formation pratique, sur vos propres dossiers, certifiée Qualiopi.",
  '''  <div class="bloc">
@@ -211,7 +207,7 @@ ecrire('formation-ia-immobilier/',
       <li><strong>Modules courts</strong>, de 1 à 4&nbsp;heures par outil ou par usage (ChatGPT, Claude, Gemini Notebook, rédaction de prompts, génération de contenus, DPE…), combinés selon vos besoins.</li>
       <li><strong>Parcours complet</strong> «&nbsp;Intégrer l'intelligence artificielle pour gagner en productivité&nbsp;» pour les équipes qui veulent aller plus loin.</li>
       <li><strong>Version débutant ou avancée</strong>, avec un livret tactique pour chaque méthode.</li>
-      <li><strong>En agence</strong> sur la Côte d'Azur (<a class="lien-texte" href="/formation-ia-nice/">formation IA à Nice</a>), <strong>ou à distance</strong> partout en France, en individuel ou en groupe.</li>
+      <li>La modalité figure sur la fiche du programme. Sur la Côte d’Azur, consultez aussi la <a class="lien-texte" href="/formation-ia-nice/">formation IA à Nice</a>.</li>
       <li><strong>À partir de 42&nbsp;€&nbsp;HT de l'heure</strong>, devis précis après l'appel découverte, et finançable par votre OPCO ou votre fonds d'assurance formation.</li>
     </ul>
     <p><a class="lien-texte" href="/formations/">Voir le détail des <span data-qualiof="nbFormations">27</span> formations</a></p>
@@ -225,7 +221,7 @@ ecrire('formation-ia-immobilier/',
  [("Faut-il savoir utiliser l'IA avant la formation&nbsp;?", "Non. Chaque parcours existe en version débutant et en version avancée. On part de vos dossiers et de votre niveau, pas d'une liste de fonctionnalités."),
   ("Combien coûte une formation IA immobilier&nbsp;?", "La formation est construite sur mesure, le tarif est donc établi sur devis après l'appel découverte. Elle peut être prise en charge par votre OPCO, l'AGEFICE ou le FIF PL."),
   ("Est-ce que la formation compte pour la loi ALUR&nbsp;?", "Oui, les heures suivies comptent dans vos 14 heures annuelles de formation continue, avec une attestation remise à chaque participant."),
-  ("Où se déroule la formation&nbsp;?", "Dans votre agence sur la Côte d'Azur (Nice, Antibes, Cannes, Cagnes-sur-Mer…) ou à distance, partout en France."),
+  ("Où se déroule la formation&nbsp;?", "La modalité est indiquée dans le catalogue. Le lieu de la session est précisé pour le programme retenu."),
   ("Les données de mes clients sont-elles protégées&nbsp;?", "Nous enseignons les bonnes pratiques RGPD : ce qu'on peut confier à une IA, ce qu'on anonymise, et quels réglages activer.")],
  ("Formation IA pour les professionnels de l'immobilier", "Utiliser l'IA et ChatGPT à chaque étape de la transaction immobilière : prospection, estimation, mandat, suivi vendeur et acquéreur."))
 
@@ -253,7 +249,7 @@ ecrire('formation-chatgpt-immobilier/',
   </div>
   <div class="bloc">
     <h2>Durée et format</h2>
-    <p>Module ChatGPT de 4&nbsp;heures en version débutant, complété par un module avancé (assistants personnalisés, automatisations). En agence sur la Côte d'Azur (<a class="lien-texte" href="/formation-immobilier-nice/">Nice et alentours</a>) ou à distance, en individuel ou en groupe. Le module peut aussi être combiné avec Claude, Gemini ou Gemini Notebook dans un parcours plus complet. <a class="lien-texte" href="/formation-ia-immobilier/">Voir la formation IA immobilier complète</a></p>
+    <p>Module ChatGPT de 4&nbsp;heures en version débutant, complété par un module avancé (assistants personnalisés, automatisations). Consultez la modalité du programme dans le catalogue ou les formations pour les équipes de <a class="lien-texte" href="/formation-immobilier-nice/">Nice et alentours</a>. Le module peut aussi être combiné avec Claude, Gemini ou Gemini Notebook dans un parcours plus complet. <a class="lien-texte" href="/formation-ia-immobilier/">Voir la formation IA immobilier complète</a></p>
   </div>
 ''' + GARANTIES,
  [("ChatGPT gratuit suffit-il pour suivre la formation&nbsp;?", "Oui pour démarrer. Nous montrons aussi ce qu'apportent les versions payantes, pour que vous décidiez en connaissance de cause."),
@@ -265,9 +261,9 @@ ecrire('formation-chatgpt-immobilier/',
 # ---------------------------------------------------------------- 3. Formation IA Nice
 ecrire('formation-ia-nice/',
  "Formation IA immobilier à Nice et dans le 06 | Start Academia",
- "Formez votre équipe immobilière à l’IA à Nice et dans les Alpes-Maritimes. Prospection, estimation et suivi vendeur, dans votre agence ou à distance.",
+ "Formez votre équipe immobilière à l’IA à Nice et dans les Alpes-Maritimes. Prospection, estimation et suivi vendeur sur vos dossiers de transaction.",
  "Formation IA pour les professionnels de l’immobilier à Nice et dans les Alpes-Maritimes",
- "En agence, formez votre équipe à l’IA sur ses dossiers de transaction. Les parcours peuvent aussi se suivre à distance.",
+ "Formez votre équipe à l’IA sur ses dossiers de transaction.",
  '''  <div class="bloc">
     <h2>Une formation IA conçue pour les professionnels de l’immobilier</h2>
     <p>Agents, mandataires, directeurs et équipes d’agence&nbsp;: partez d’une difficulté rencontrée dans votre travail, du premier contact vendeur au suivi d’un mandat. Les exercices tiennent compte de situations du marché azuréen, comme les résidences secondaires, les biens de prestige, la clientèle internationale ou les maisons de l’arrière-pays.</p>
@@ -289,13 +285,13 @@ ecrire('formation-ia-nice/',
     <p>Retrouvez les méthodes et exemples dans les <a class="lien-texte" href="/guides/">guides pratiques IA et immobilier</a>. Pour explorer le programme métier dans son ensemble, consultez la <a class="lien-texte" href="/formation-ia-immobilier/">formation IA pour les professionnels de l’immobilier</a>.</p>
   </div>
   <div class="bloc">
-    <h2>Comment se déroule une formation dans votre agence&nbsp;?</h2>
-    <p>Lors de l’appel découverte, nous faisons le point sur les tâches à travailler et le niveau des participants. En session, les formateurs présentent la méthode, puis vous l’appliquez à vos dossiers. L’intervention se fait dans votre agence ou à distance si vos collaborateurs sont répartis sur plusieurs sites.</p>
+    <h2>Comment se déroule une session de formation&nbsp;?</h2>
+    <p>Lors de l’appel découverte, nous faisons le point sur les tâches à travailler et le niveau des participants. En session, les formateurs présentent la méthode, puis vous l’appliquez à vos dossiers. La modalité figure sur la fiche de chaque programme.</p>
     <p><a class="lien-texte" href="#formats-ia">Comparer les formats de formation IA</a>.</p>
   </div>
   <div class="bloc" id="formats-ia">
     <h2>Les différents formats et niveaux de formation</h2>
-    <p>Les parcours peuvent être adaptés en version débutant ou avancée, en individuel ou en groupe. Le catalogue propose notamment les formats suivants&nbsp;:</p>
+    <p>Les parcours peuvent être adaptés en version débutant ou avancée. Le catalogue propose notamment les formats suivants&nbsp;:</p>
     <ul class="points">
       <li><a class="lien-texte" href="/formations/formation-ia-conseillers-immobiliers-8h/">Formation IA immobilier en 8&nbsp;heures</a>&nbsp;: premiers prompts, prospection avec les données DVF et préparation de la relation vendeur.</li>
       <li><a class="lien-texte" href="/formations/formation-ia-conseillers-immobiliers-16h/">Formation IA immobilier en 16&nbsp;heures</a>&nbsp;: pratiques de prospection et de relation vendeur avec ChatGPT, Gamma et les données DVF.</li>
@@ -314,8 +310,8 @@ ecrire('formation-ia-nice/',
   </div>
   <div class="bloc">
     <h2>Nos interventions à Nice et dans les Alpes-Maritimes</h2>
-    <p>Nous intervenons dans votre agence partout dans le département. De Nice à Menton, nous nous déplaçons notamment à Villefranche-sur-Mer, Beausoleil et Roquebrune-Cap-Martin. À l’ouest de Nice, nous intervenons à Saint-Laurent-du-Var et à Cagnes-sur-Mer, où se trouve notre siège.</p>
-    <p>Du côté d’Antibes et de Cannes, nous intervenons aussi à Juan-les-Pins, Vallauris et Golfe-Juan, au Cannet et à Mandelieu-la-Napoule. Autour de Sophia Antipolis, nous nous déplaçons à Valbonne, Biot et Mougins. Les équipes de Grasse, Vence, Carros et de l’arrière-pays peuvent également être formées dans leur agence.</p>
+    <p>Nous formons les équipes immobilières du département. De Nice à Menton, nous nous déplaçons notamment à Villefranche-sur-Mer, Beausoleil et Roquebrune-Cap-Martin. À l’ouest de Nice, nous intervenons à Saint-Laurent-du-Var et à Cagnes-sur-Mer, où se trouve notre siège.</p>
+    <p>Du côté d’Antibes et de Cannes, nous intervenons aussi à Juan-les-Pins, Vallauris et Golfe-Juan, au Cannet et à Mandelieu-la-Napoule. Autour de Sophia Antipolis, nous nous déplaçons à Valbonne, Biot et Mougins. Nous accompagnons également les équipes de Grasse, Vence, Carros et de l’arrière-pays.</p>
   </div>
   <div class="bloc">
     <h2>Références locales et résultats</h2>
@@ -331,14 +327,14 @@ ecrire('formation-ia-nice/',
     <p><a class="lien-texte" href="/financement-formation-immobilier/#simulateur-financement">Vérifier mes possibilités de financement</a>.</p>
   </div>
 ''',
- [("Où ont lieu les formations IA immobilier dans les Alpes-Maritimes&nbsp;?", "Dans votre agence, à Nice, Cannes, Antibes, Grasse, Menton ou ailleurs dans le département, ou à distance. Nous adaptons le lieu et les dates à votre équipe."),
-  ("La formation est-elle réservée aux agences&nbsp;?", "Non. Nous formons aussi les mandataires et agents commerciaux indépendants, seuls ou en petit groupe, ainsi que les directeurs d’agence."),
+ [("Où ont lieu les formations IA immobilier dans les Alpes-Maritimes&nbsp;?", "Le catalogue précise la modalité de chaque programme. Le lieu et les dates sont précisés lors de l’appel découverte."),
+  ("La formation est-elle réservée aux agences&nbsp;?", "Non. Nous formons aussi les mandataires et agents commerciaux indépendants, ainsi que les directeurs d’agence."),
   ("La formation IA compte-t-elle dans les heures loi ALUR&nbsp;?", "Nos formations portent sur votre activité de transaction et donnent lieu à une attestation de formation continue. Lors de l’appel découverte, nous faisons le point sur vos heures restantes."),
   ("La formation est-elle finançable&nbsp;?", "Une prise en charge par votre OPCO ou votre fonds d’assurance formation (AGEFICE, FIF PL) peut être possible selon votre statut et les conditions du financeur. Start Academia est certifié Qualiopi. Ces formations ne sont pas éligibles au CPF à ce jour."),
   ("Faut-il un niveau particulier en informatique&nbsp;?", "Non. Chaque parcours existe en version débutant et en version avancée."),
   ("Combien coûte une formation IA à Nice&nbsp;?", "À partir de 42 € HT de l’heure. Le devis est établi après l’appel découverte, selon le parcours retenu et les besoins de votre équipe."),
   ("Intervenez-vous à Antibes, Cannes ou Menton&nbsp;?", "Oui. Nous intervenons dans toutes les communes des Alpes-Maritimes, sur le littoral et dans l’arrière-pays.")],
- ("Formation IA pour les professionnels de l’immobilier à Nice et dans les Alpes-Maritimes", "Formation à l’IA appliquée à la prospection, à l’estimation et au suivi vendeur, sur les dossiers des participants, dans leur agence ou à distance."),
+ ("Formation IA pour les professionnels de l’immobilier à Nice et dans les Alpes-Maritimes", "Formation à l’IA appliquée à la prospection, à l’estimation et au suivi vendeur, sur les dossiers des participants."),
  libelle_appel="Préparer une formation IA pour mon agence")
 
 
@@ -347,7 +343,7 @@ ecrire('formation-immobilier-nice/',
  "Formation immobilier à Nice : transaction et ALUR | Start Academia",
  "Formation continue à Nice et dans le 06 pour agents immobiliers, mandataires et agences : prospection, mandat, négociation et loi ALUR.",
  "Formation continue en immobilier à Nice et dans les Alpes-Maritimes",
- "Agents, mandataires, directeurs et équipes d’agence : travaillez la transaction, la loi ALUR et le pilotage, en agence ou à distance.",
+ "Agents, mandataires, directeurs et équipes d’agence : travaillez la transaction, la loi ALUR et le pilotage.",
  '''  <div class="bloc">
     <h2>À qui s’adressent nos formations&nbsp;?</h2>
     <ul class="points">
@@ -389,9 +385,9 @@ ecrire('formation-immobilier-nice/',
   </div>
   <div class="bloc">
     <h2>Formats et zone d’intervention</h2>
-    <p>Nous intervenons dans votre agence à Nice et dans les Alpes-Maritimes. De Nice à Menton, nous nous déplaçons notamment à Villefranche-sur-Mer, Beausoleil et Roquebrune-Cap-Martin. À l’ouest de Nice, nous intervenons à Saint-Laurent-du-Var et à Cagnes-sur-Mer, où se trouve notre siège.</p>
-    <p>Du côté d’Antibes et de Cannes, nous intervenons aussi à Juan-les-Pins, à Vallauris et Golfe-Juan, au Cannet et à Mandelieu-la-Napoule. Autour de Sophia Antipolis, nous nous déplaçons à Biot, Mougins et Valbonne. Les équipes de Grasse, Vence, Carros et de l’arrière-pays peuvent également être formées dans leur agence.</p>
-    <p>Les formations se déroulent en groupe ou en individuel, sur des journées ou des séances courtes selon le programme. Une formation à distance est également possible, notamment pour une équipe répartie sur plusieurs sites.</p>
+    <p>Nous formons les équipes immobilières à Nice et dans les Alpes-Maritimes. De Nice à Menton, nous nous déplaçons notamment à Villefranche-sur-Mer, Beausoleil et Roquebrune-Cap-Martin. À l’ouest de Nice, nous intervenons à Saint-Laurent-du-Var et à Cagnes-sur-Mer, où se trouve notre siège.</p>
+    <p>Du côté d’Antibes et de Cannes, nous intervenons aussi à Juan-les-Pins, à Vallauris et Golfe-Juan, au Cannet et à Mandelieu-la-Napoule. Autour de Sophia Antipolis, nous nous déplaçons à Biot, Mougins et Valbonne. Nous accompagnons également les équipes de Grasse, Vence, Carros et de l’arrière-pays.</p>
+    <p>Le calendrier dépend du programme. La modalité figure sur sa fiche dans le catalogue.</p>
   </div>
   <div class="bloc">
     <h2>Références locales, tarifs et financements</h2>
@@ -403,17 +399,17 @@ ecrire('formation-immobilier-nice/',
 ''',
  [("Par quel parcours commencer quand on est déjà agent immobilier&nbsp;?", "Commencez par l’étape que vous souhaitez améliorer : prospection, estimation, mandat, négociation ou suivi. L’appel découverte permet de choisir le programme et le format selon vos besoins."),
   ("Préparez-vous au BTS ou à un diplôme de l’immobilier&nbsp;?", "Non. Start Academia propose de la formation professionnelle continue pour les agents, mandataires et équipes d’agence. Pour préparer un diplôme, adressez-vous à un établissement d’enseignement."),
-  ("Intervenez-vous en dehors de Nice&nbsp;?", "Oui. Les formations peuvent se dérouler dans votre agence dans les Alpes-Maritimes, par exemple à Antibes, Cannes, Cagnes-sur-Mer, Grasse, au Cannet, à Menton ou à Sophia Antipolis. Elles sont aussi possibles à distance."),
+  ("Intervenez-vous en dehors de Nice&nbsp;?", "Oui, nous accompagnons les équipes des Alpes-Maritimes, par exemple à Antibes, Cannes, Cagnes-sur-Mer, Grasse, au Cannet, à Menton ou à Sophia Antipolis. Le catalogue précise la modalité de chaque programme."),
   ("Combien coûte une formation immobilière&nbsp;?", "À partir de 42 € HT de l’heure. Le devis est établi après l’appel découverte. Une prise en charge peut être possible auprès de votre OPCO ou de votre fonds d’assurance formation, selon votre situation et les conditions du financeur. Ces formations ne sont pas éligibles au CPF à ce jour."),
   ("Comment justifier les heures de formation suivies&nbsp;?", "Une attestation est remise pour les heures suivies. Le choix du parcours tient compte de vos besoins et des heures de formation continue qu’il vous reste à effectuer.")],
  libelle_appel="Définir le parcours de formation de votre agence")
 
 # ---------------------------------------------------------------- 5. Loi ALUR (enrichie, audit du 7 nov. 2026)
 ecrire('formation-loi-alur/',
- 'Formation loi ALUR à Nice et à distance | Start Academia',
- 'Formation loi ALUR à Nice, dans le 06 ou à distance : 14 h par an, déontologie, non-discrimination. Agents et mandataires, dès 42 € HT/h, certifié Qualiopi.',
- 'Formation loi ALUR pour les agents immobiliers, à Nice et à distance.',
- "Validez vos heures de formation continue obligatoires avec des formations utiles dès le lendemain, sur votre métier et vos vrais dossiers. En agence sur la Côte d'Azur ou à distance, partout en France.",
+ 'Formation loi ALUR à Nice | Start Academia',
+ 'Formation loi ALUR à Nice et dans le 06 : 14 h par an, déontologie, non-discrimination. Agents et mandataires, dès 42 € HT/h, certifié Qualiopi.',
+ 'Formation loi ALUR pour les agents immobiliers, à Nice et dans le 06.',
+ "Validez vos heures de formation continue obligatoires avec des formations utiles dès le lendemain, sur votre métier et vos vrais dossiers.",
  '''  <div class="bloc">
     <h2>Où en êtes-vous de vos 42&nbsp;heures&nbsp;?</h2>
     <p class="plan-intro">La loi demande 42 heures de formation continue sur 3 ans, dont 2 heures de déontologie et 2 heures sur la non-discrimination. Réglez ce que vous avez déjà fait&nbsp;: ce qui reste s'affiche.</p>
@@ -454,7 +450,7 @@ ecrire('formation-loi-alur/',
     <ul class="points">
       <li><strong>Des heures qui servent à vendre.</strong> Prospection, estimation, mandat, découverte, visite, négociation, suivi&nbsp;: chaque module travaille une étape de votre métier, avec l'IA et nos outils maison.</li>
       <li><strong>Sur mesure.</strong> Le programme et la durée sont fixés avec vous selon vos besoins et les heures qu'il vous reste à faire.</li>
-      <li><strong>En agence sur la Côte d'Azur ou à distance</strong>, partout en France, en individuel ou en groupe.</li>
+      <li><strong>Modalité du programme.</strong> Consultez la fiche correspondante dans le catalogue.</li>
       <li><strong>Une attestation</strong> de formation remise à chaque participant, à conserver pour le renouvellement de la carte ou de l'attestation.</li>
     </ul>
   </div>
@@ -470,12 +466,12 @@ ecrire('formation-loi-alur/',
   </div>
   <div class="bloc">
     <h2>Votre formation loi ALUR à Nice et dans les Alpes-Maritimes</h2>
-    <p>Nous venons dans votre agence, partout dans le 06, pour former toute l'équipe en une fois&nbsp;: Nice, Antibes, Cannes, Cagnes-sur-Mer, Grasse, Le Cannet, Menton, Saint-Laurent-du-Var, Vallauris, Mandelieu-la-Napoule et l'arrière-pays. Les mandataires et agents indépendants peuvent se regrouper sur une session ou suivre leurs heures à distance.</p>
+    <p>Nous accompagnons les professionnels partout dans le 06&nbsp;: Nice, Antibes, Cannes, Cagnes-sur-Mer, Grasse, Le Cannet, Menton, Saint-Laurent-du-Var, Vallauris, Mandelieu-la-Napoule et l'arrière-pays.</p>
     <p>Dans les Alpes-Maritimes, la carte professionnelle est délivrée et renouvelée par la CCI Nice Côte d'Azur&nbsp;: c'est à elle que vous présenterez vos attestations tous les 3 ans. <a class="lien-texte" href="/formation-immobilier-nice/">Nos formations immobilier à Nice et dans le 06</a></p>
   </div>
   <div class="bloc">
     <h2>À distance ou en présentiel&nbsp;?</h2>
-    <p>Le texte n'impose pas de format&nbsp;: une formation suivie à distance compte autant qu'une formation en salle, si elle remplit les conditions de durée et de contenu. Nous proposons les deux, et beaucoup d'agences combinent une journée en présentiel et des séances courtes à distance.</p>
+    <p>Le texte n'impose pas de format&nbsp;: une formation suivie à distance compte autant qu'une formation en salle, si elle remplit les conditions de durée et de contenu. Pour nos formations, consultez la modalité indiquée sur la fiche du programme.</p>
   </div>
 ''' + GARANTIES,
  [("Combien d'heures de formation loi ALUR faut-il faire&nbsp;?", "14 heures par an, ou 42 heures au cours de 3 années consécutives d'exercice. Sur ces 3 années, au moins 2 heures doivent porter sur la déontologie et au moins 2 heures sur la non-discrimination dans l'accès au logement."),
@@ -483,10 +479,10 @@ ecrire('formation-loi-alur/',
   ("La formation loi ALUR peut-elle se faire à distance&nbsp;?", "Oui. Le texte n'impose pas de format : une formation à distance compte dès lors qu'elle respecte les conditions de durée et de contenu."),
   ("Les agents commerciaux et mandataires sont-ils concernés&nbsp;?", "Oui. Toutes les personnes habilitées à négocier pour le compte du titulaire de la carte, salariées ou non, doivent suivre la formation continue."),
   ("Qui contrôle les heures de formation&nbsp;?", "La CCI, lors du renouvellement de la carte professionnelle tous les 3 ans. Le titulaire de la carte vérifie de son côté les heures de ses collaborateurs."),
-  ("Où suivre sa formation loi ALUR à Nice&nbsp;?", "Directement dans votre agence, partout dans les Alpes-Maritimes, ou à distance. Start Academia est installé à Cagnes-sur-Mer et forme les équipes d'agence comme les mandataires indépendants, avec une attestation pour chaque participant."),
+  ("Où suivre sa formation loi ALUR à Nice&nbsp;?", "La modalité figure dans le catalogue. Start Academia est installé à Cagnes-sur-Mer et forme les équipes d'agence comme les mandataires indépendants, avec une attestation pour chaque participant."),
   ("Combien coûte une formation loi ALUR&nbsp;?", "À partir de 42 € HT de l'heure, soit à partir de 588 € pour 14 heures. Le devis précis est établi après l'appel découverte, et la formation peut être prise en charge par votre OPCO ou votre fonds d'assurance formation."),
   ("Comment financer sa formation loi ALUR&nbsp;?", "Par l'OPCO de l'agence pour les salariés, par le FIF PL ou l'AGEFICE pour les indépendants. Start Academia est certifié Qualiopi. Nos formations ne sont pas éligibles au CPF à ce jour.")],
- ("Formation continue loi ALUR pour agents immobiliers", "Formations immobilier et IA sur mesure validant les heures de formation continue obligatoires des professionnels de l'immobilier, en agence à Nice et dans les Alpes-Maritimes ou à distance."))
+ ("Formation continue loi ALUR pour agents immobiliers", "Formations immobilier et IA sur mesure validant les heures de formation continue obligatoires des professionnels de l'immobilier, à Nice et dans les Alpes-Maritimes."))
 
 
 # ---------------------------------------------------------------- 4. Financement (reprend l'ancienne page OPCO)
@@ -523,7 +519,7 @@ ecrire('financement-formation-immobilier/',
       <li><strong>Appel découverte</strong>&nbsp;: on fait le point sur votre statut, vos besoins et vos heures loi ALUR.</li>
       <li><strong>Devis, programme et convention</strong>&nbsp;: vous recevez les documents exigés par votre financeur.</li>
       <li><strong>Demande de prise en charge</strong>&nbsp;: vous la déposez sur l'espace de votre OPCO ou de votre fonds, avec notre aide. Déposez-la avant le début de la formation&nbsp;: au moins 15&nbsp;jours avant pour l'AGEFICE.</li>
-      <li><strong>Formation</strong>, en agence sur la Côte d'Azur ou à distance.</li>
+      <li><strong>Formation</strong>, selon la modalité indiquée sur la fiche du programme.</li>
       <li><strong>Vous êtes indépendant</strong>&nbsp;: voyez le <a class="lien-texte" href="/financement-formation-auto-entrepreneur/">financement pour auto-entrepreneur et agent commercial</a>.</li>
       <li><strong>Attestation et facture</strong>&nbsp;: vous les transmettez à votre financeur pour le remboursement.</li>
     </ol>
@@ -1237,7 +1233,7 @@ Format : déroulé en 5 étapes, puis un tableau objection / réponse.""") + '''
 # ---------------------------------------------------------------- Formation Claude immobilier
 ecrire('formation-claude-immobilier/',
  "Formation Claude pour agents immobiliers | Start Academia",
- "Formation Claude (Anthropic) pour agents immobiliers : projets, documents longs, annonces. Dans votre agence dans le 06 ou à distance. Dès 42 € HT/h.",
+ "Formation Claude (Anthropic) pour agents immobiliers : projets, documents longs, annonces. Dans le 06. Dès 42 € HT/h.",
  "Formation Claude pour agents immobiliers.",
  "Claude est l'assistant IA d'Anthropic. Il excelle là où un agent perd le plus de temps à l'écrit&nbsp;: lire un dossier de 80 pages, écrire comme vous, garder le contexte d'une agence d'un jour à l'autre. Nous vous apprenons à vous en servir sur vos vrais dossiers.",
  '''  <div class="bloc">
@@ -1415,20 +1411,20 @@ Format : déroulé en 4 temps, puis 5 questions ouvertes à poser au conseiller.
 ''' + formation_bloc("Pour les directeurs et managers, la formation s'appuie sur nos outils maison Academia Pilotage et Academia Parcours, et peut se compléter d'un <a class=\"lien-texte\" href=\"/coaching-pour-directeur-dagence-immobiliere-dans-le-06/\">coaching de direction et d'un audit d'agence</a>.") + '\n' + AUTRES + '\n' + GARANTIES,
  [("Cette formation est-elle réservée aux directeurs&nbsp;?", "Elle s'adresse aux directeurs, managers, responsables d'équipe et animateurs de réseau de mandataires, c'est-à-dire à toute personne qui accompagne des conseillers."),
   ("Faut-il déjà utiliser l'IA&nbsp;?", "Non. La formation existe en version débutant et en version avancée. Le but est de piloter l'agence et d'encadrer les usages, pas de devenir technicien."),
-  ("Peut-on former toute l'équipe ensuite&nbsp;?", "Oui. Nous construisons un plan de formation par poste et formons vos conseillers dans l'agence ou à distance."),
+  ("Peut-on former toute l'équipe ensuite&nbsp;?", "Oui. Nous construisons un plan de formation par poste. Les fiches du catalogue précisent les modalités des programmes."),
   ("Combien coûte la formation&nbsp;?", "À partir de 42 € HT de l'heure, finançable par l'OPCO de l'agence ou par le fonds d'assurance formation du dirigeant (AGEFICE, FIF PL). Le devis précis est établi après l'appel découverte.")],
  ("Formation IA pour directeurs et managers d'agence immobilière", "Piloter une agence immobilière avec l'IA : indicateurs, entretiens individuels, recrutement et déploiement de l'IA dans l'équipe."))
 
 # ---------------------------------------------------------------- Formation IA réseaux de mandataires
 ecrire('formation-ia-reseau-mandataires/',
  "Formation IA réseau de mandataires | Start Academia",
- "Formation IA pour réseaux de mandataires immobiliers : diagnostic par mandataire, groupes de niveau, à distance ou sur place, outils inclus. Certifié Qualiopi.",
+ "Formation IA pour réseaux de mandataires immobiliers : diagnostic par mandataire, outils inclus. Certifié Qualiopi.",
  "Formation IA pour réseaux de mandataires immobiliers.",
  "Vos mandataires testent déjà l'IA, chacun dans son coin et avec des résultats inégaux. Nous déployons une formation concrète dans tout le réseau&nbsp;: mêmes méthodes, mêmes outils, un cadre conforme, et un parcours adapté au niveau de chacun.",
  '''  <div class="bloc">
     <h2>Construisez votre plan de déploiement</h2>
     <div class="plan-reseau">
-      <p class="plan-intro">Réglez les quatre curseurs&nbsp;: votre réseau se répartit en groupes de niveau et votre plan s'écrit en dessous.</p>
+      <p class="plan-intro">Réglez les quatre curseurs&nbsp;: votre réseau se répartit en groupes de niveau et votre plan s'écrit en dessous. Les formats du simulateur sont des hypothèses. Le catalogue indique les modalités des formations proposées.</p>
       <div class="plan-scene">
         <form class="plan-reglages" onsubmit="return false">
           <div class="plan-champ">
@@ -1447,7 +1443,7 @@ ecrire('formation-ia-reseau-mandataires/',
             <input id="plan-h" type="range" min="4" max="32" step="4" value="16">
           </div>
           <div class="plan-champ">
-            <span class="plan-label" id="plan-format-l">Format des sessions</span>
+            <span class="plan-label" id="plan-format-l">Format du scénario</span>
             <div class="plan-format" role="group" aria-labelledby="plan-format-l">
               <button type="button" data-format="visio" aria-pressed="true">Visio</button>
               <button type="button" data-format="presentiel" aria-pressed="false">Présentiel</button>
@@ -1464,7 +1460,7 @@ ecrire('formation-ia-reseau-mandataires/',
         <div class="plan-chiffres">
           <p><strong id="pt-groupes">3</strong><span id="pt-groupes-l">groupes de niveau</span></p>
           <p><strong id="pt-h">16&nbsp;h</strong><span>par mandataire</span></p>
-          <p><strong id="pt-format">Visio</strong><span>format des sessions</span></p>
+          <p><strong id="pt-format">Visio</strong><span>format du scénario</span></p>
         </div>
         <ol class="plan-etapes">
           <li><strong>Diagnostic</strong><span id="pe-1">Les 120 mandataires font leur diagnostic avec Academia Parcours&nbsp;: vous savez qui débute et qui est avancé.</span></li>
@@ -1489,7 +1485,7 @@ ecrire('formation-ia-reseau-mandataires/',
     <ol class="points numerotes">
       <li><strong>Situer chaque mandataire.</strong> Avec <strong>Academia Parcours</strong>, notre outil maison gratuit, chacun fait son diagnostic de performance immobilière. Vous savez qui est débutant, qui est avancé, et sur quelle étape du métier chacun perd du temps.</li>
       <li><strong>Un programme calé sur la chaîne du métier.</strong> Prospection, découverte vendeur, estimation, mandat, acquéreurs, visites et offres, organisation, administratif&nbsp;: on part des fondamentaux que vos mandataires connaissent, puis on les accélère avec l'IA. Le programme reprend vos process et vos outils réseau.</li>
-      <li><strong>Des groupes de niveau.</strong> Version débutant et version avancée, à distance ou en présentiel, sur des dossiers réels apportés par les participants.</li>
+      <li><strong>Des exercices adaptés au niveau.</strong> Version débutant et version avancée, sur des dossiers réels apportés par les participants.</li>
       <li><strong>Les outils pour chaque mandataire.</strong> Nos outils maison (Academia Secteur, Localisateur, Profiling, ACM) sont utilisés pendant la formation et restent accessibles ensuite.</li>
       <li><strong>Un cadre commun.</strong> Une charte d'usage de l'IA pour le réseau&nbsp;: données clients et RGPD, mentions obligatoires des annonces, relecture systématique de ce que l'IA produit.</li>
     </ol>
@@ -1524,8 +1520,8 @@ Format : un tableau par parcours, puis 5 règles d'usage de l'IA à faire respec
     </ul>
   </div>
 ''' + formation_bloc("Pour un réseau, le programme est construit avec vous à partir de nos formations existantes. Les animateurs et managers de réseau peuvent suivre en complément la <a class=\"lien-texte\" href=\"/formation-ia-directeur-agence-immobiliere/\">formation IA pour directeurs et managers</a>.") + '\n' + GARANTIES,
- [("La formation peut-elle se faire entièrement à distance&nbsp;?", "Oui. Les sessions peuvent avoir lieu en visio, en présentiel, ou en combinant les deux, selon l'implantation de vos mandataires."),
-  ("Nos mandataires n'ont pas tous le même niveau. Comment faites-vous&nbsp;?", "Chacun fait d'abord son diagnostic avec Academia Parcours. Nous constituons ensuite des groupes de niveau, avec une version débutant et une version avancée du programme."),
+ [("Comment connaître la modalité proposée pour mon réseau&nbsp;?", "La modalité est indiquée sur la fiche du programme. Les choix du simulateur servent à explorer des scénarios."),
+  ("Nos mandataires n'ont pas tous le même niveau. Comment faites-vous&nbsp;?", "Chacun fait d'abord son diagnostic avec Academia Parcours. Le diagnostic sert à adapter les exercices, avec une version débutant et une version avancée du programme."),
   ("Qui finance la formation&nbsp;?", "Soit le réseau, dans le cadre d'un partenariat, soit chaque mandataire par son fonds d'assurance formation (AGEFICE, FIF PL selon son statut). Nous montons les dossiers avec vous. La formation n'est pas éligible au CPF à ce jour."),
   ("Les outils restent-ils accessibles après la formation&nbsp;?", "Oui. Les outils maison utilisés pendant la formation restent accessibles ensuite. Les conditions sont précisées dans le devis."),
   ("Combien coûte la formation&nbsp;?", "À partir de 42 € HT de l'heure. Le devis dépend du nombre de mandataires, du format et de la durée&nbsp;: il est établi après l'appel découverte.")],
@@ -1581,8 +1577,8 @@ ecrire('financement-formation-auto-entrepreneur/',
     <h2>Ce que financent les 3&nbsp;000&nbsp;€ en pratique</h2>
     <p>L'AGEFICE paie les frais de formation dans la limite d'un <strong>coût horaire maximum</strong>&nbsp;: <strong>42&nbsp;€&nbsp;HT de l'heure en présentiel</strong>, 35&nbsp;€ en classe virtuelle et 20&nbsp;€ en e-learning. Nos formations sont à 42&nbsp;€&nbsp;HT de l'heure&nbsp;: en présentiel, le taux est donc couvert en entier.</p>
     <ul class="points">
-      <li><strong>Formation IA de 21&nbsp;heures en présentiel</strong>&nbsp;: 882&nbsp;€, pris en charge en totalité.</li>
-      <li><strong>Parcours IA complet de 72&nbsp;heures en présentiel</strong>&nbsp;: 3&nbsp;024&nbsp;€. L'AGEFICE couvre 3&nbsp;000&nbsp;€, il reste <strong>24&nbsp;€</strong> à votre charge.</li>
+      <li><strong>Exemple pour une formation IA de 21&nbsp;heures en présentiel</strong>&nbsp;: 882&nbsp;€, pris en charge en totalité.</li>
+      <li><strong>Exemple pour un parcours IA de 72&nbsp;heures en présentiel</strong>&nbsp;: 3&nbsp;024&nbsp;€. L'AGEFICE couvre 3&nbsp;000&nbsp;€, il reste <strong>24&nbsp;€</strong> à votre charge.</li>
       <li><strong>La même formation de 21&nbsp;heures en classe virtuelle</strong>&nbsp;: plafond de 35&nbsp;€ de l'heure, soit 735&nbsp;€ pris en charge et 147&nbsp;€ à votre charge.</li>
     </ul>
     <p>En plus, l'AGEFICE prévoit une <strong>indemnité pour perte de ressources</strong> de 8&nbsp;€ par heure de formation en présentiel ou en classe virtuelle, proportionnelle à la CFP versée. Elle ne s'impute pas sur l'enveloppe de 3&nbsp;000&nbsp;€.</p>

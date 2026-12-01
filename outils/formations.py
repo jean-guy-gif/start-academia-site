@@ -12,6 +12,7 @@ sys.path.insert(0, str(OUTILS))
 from qualiof_mapping import THEME_VERS_CATEGORIE, CODE_VERS_SLUG_SITE, CODE_VERS_CATEGORIE
 from fiches_map import FICHES
 from sync_qualiof import Invalide, lire_export
+from modalites_qualiof import libelle_modalite
 src = (OUTILS / 'pages.py').read_text()
 exec(src[:src.index("\npage('")])          # récupère racine, page(), entete, pied, CAL...
 
@@ -243,7 +244,7 @@ def depuis_qualiof(d):
         if ancre in vus or ancre in NOMS_CATS:
             ancre = f'{ancre}-{cle(p["code"]).replace(" ", "-")}'
         vus.add(ancre)
-        fiches.append({'cat': categorie(p), 'id': ancre, 'titre': p['titre'], 'heures': p['dureeHeures'],
+        fiches.append({'cat': categorie(p), 'id': ancre, 'titre': p['titre'], 'heures': p['dureeHeures'], 'modalite': p['modalite'],
                        'public': texte(p.get('public')), 'prereq': texte(p.get('prerequis')) or 'Aucun',
                        'obj': [o for o in p['objectifs'] if str(o).strip()], 'av': False,
                        'programme': markdown(p.get('programme')), 'indicateurs': ligne_indicateurs(ind), 'ind': ind,
@@ -296,7 +297,6 @@ VISUELS = {
 COMMUNS = '''  <aside class="communs" aria-labelledby="titre-communs">
     <h2 id="titre-communs">Valable pour toutes les formations</h2>
     <dl>
-      <div><dt>Modalités</dt><dd>En agence (Alpes-Maritimes et alentours) ou à distance, en individuel ou en groupe.</dd></div>
       <div><dt>Méthodes</dt><dd>Apports courts, mises en situation professionnelles, exercices sur vos propres dossiers et échanges de pratiques.</dd></div>
       <div><dt>Évaluation</dt><dd>Positionnement de départ, évaluation des acquis en fin de formation, questionnaire de satisfaction, attestation remise.</dd></div>
       <div><dt>Tarif</dt><dd>Sur devis après l’appel découverte. Prise en charge possible par votre OPCO ou votre fonds d’assurance formation (AGEFICE, FIF PL…). Non éligible au CPF à ce jour.</dd></div>
@@ -411,6 +411,7 @@ def carte(f, noms):
             <div><dt>Public</dt><dd>{f['public']}</dd></div>
             <div><dt>Prérequis</dt><dd>{f['prereq']}</dd></div>
             <div><dt>Durée</dt><dd>{duree(f['heures'])}</dd></div>
+            <div><dt>Modalité</dt><dd>{libelle_modalite(f['modalite'], 'catalogue')}</dd></div>
             <div><dt>Tarif</dt><dd>À partir de {prix(f['heures'])[4:]} ({TAUX_HORAIRE}&nbsp;€&nbsp;HT de l'heure), finançable OPCO, AGEFICE ou FIF PL</dd></div>
           </dl>
         </div>

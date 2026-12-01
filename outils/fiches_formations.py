@@ -9,7 +9,8 @@ OUTILS = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(OUTILS))
 with contextlib.redirect_stdout(io.StringIO()):
     import formations as fo                       # catalogue(), duree(), prix(), TAUX_HORAIRE
-from fiches_map import FICHES
+from fiches_map import FICHES, FICHES_FAQ_MODALITE, QUESTION_MODALITE
+from modalites_qualiof import instances_cours, libelle_modalite
 
 _src = (OUTILS / 'seo_pages.py').read_text()
 exec(_src[:_src.index("\necrire('")])            # page(), racine, CAL, GARANTIES, faq_html...
@@ -23,7 +24,7 @@ TEXTES = {
   intro="Notre parcours le plus complet. En 9 jours, vous passez des bases de ChatGPT aux automatisations et à votre propre assistant IA, toujours sur vos dossiers.",
   pourquoi='''<p>Une journée d'initiation donne des idées&nbsp;; elle change rarement les habitudes. Ce parcours est construit pour que l'IA entre <strong>dans chaque étape de votre semaine</strong>&nbsp;: prospection, préparation du rendez-vous vendeur, suivi, annonces et marketing, puis automatisation des tâches répétitives.</p>
     <p>Chaque journée se termine par un atelier sur vos propres dossiers. À la fin, chaque conseiller repart avec ses prompts, ses modèles, son assistant IA et un plan d'action individuel.</p>
-    <p><strong>Financement&nbsp;:</strong> à 42&nbsp;€&nbsp;HT de l'heure en présentiel, l'enveloppe AGEFICE de 3&nbsp;000&nbsp;€ couvre presque tout le parcours (3&nbsp;024&nbsp;€)&nbsp;: il reste 24&nbsp;€ à votre charge. <a class="lien-texte" href="/financement-formation-auto-entrepreneur/">Vérifier vos droits</a></p>''',
+    <p><strong>Financement&nbsp;:</strong> pour une formation en présentiel à 42&nbsp;€&nbsp;HT de l'heure, l'enveloppe AGEFICE de 3&nbsp;000&nbsp;€ couvre presque tout le parcours (3&nbsp;024&nbsp;€)&nbsp;: il reste 24&nbsp;€ à votre charge. <a class="lien-texte" href="/financement-formation-auto-entrepreneur/">Vérifier vos droits</a></p>''',
   liens=[('/formation-ia-immobilier/', "Toutes nos formations IA pour l'immobilier"),
          ('/formation-chatgpt-immobilier/', 'Formation ChatGPT immobilier'),
          ('/prospection-immobiliere-sans-pige/', 'Guide : prospecter sans pige'),
@@ -31,7 +32,7 @@ TEXTES = {
          ('/financement-formation-auto-entrepreneur/', 'Auto-entrepreneur : 3 000 € de formation')],
   faq=[("Faut-il des connaissances techniques&nbsp;?", "Non. Aucune compétence technique n'est nécessaire : le parcours commence par la création et le réglage de votre compte ChatGPT."),
        ("Combien coûte la formation de 72 heures&nbsp;?", "À partir de 3 024 € HT (42 € HT de l'heure). Elle est finançable par l'OPCO de l'agence, par l'AGEFICE (jusqu'à 3 000 € par an) ou par le FIF PL."),
-       ("Où se déroule-t-elle&nbsp;?", "Dans votre agence, dans les Alpes-Maritimes et alentours, ou à distance, en individuel ou en groupe."),
+       (QUESTION_MODALITE, None),
        ("Existe-t-il une version plus courte&nbsp;?", "Oui. La même formation existe en 16 heures et en 8 heures, pour découvrir les usages essentiels avant d'aller plus loin.")]),
 
  'formation-tracfin-immobilier': dict(
@@ -76,7 +77,7 @@ TEXTES.update({
          ('/formation-ia-immobilier/', "Toutes nos formations IA pour l'immobilier")],
   faq=[("Une journée suffit-elle pour utiliser l'IA&nbsp;?", "Pour démarrer, oui : vous repartez avec vos premiers prompts et un plan d'action. Pour ancrer les usages dans toute votre activité, la version de 16 heures ou le parcours de 72 heures vont plus loin."),
        ("Combien coûte la formation d'une journée&nbsp;?", "À partir de 336 € HT (42 € HT de l'heure), finançable par l'OPCO de l'agence, l'AGEFICE ou le FIF PL."),
-       ("Peut-on la faire dans l'agence&nbsp;?", "Oui. Nous venons dans votre agence, dans les Alpes-Maritimes et alentours, ou nous la faisons à distance.")]),
+       (QUESTION_MODALITE, None)]),
 
  'formation-non-discrimination-deontologie-tracfin': dict(
   titre='Formation déontologie et non-discrimination immobilier',
@@ -89,7 +90,7 @@ TEXTES.update({
          ('/financement-formation-immobilier/', 'Financement : calculer mes droits')],
   faq=[("Cette formation compte-t-elle pour la loi ALUR&nbsp;?", "Oui. Elle couvre la déontologie et la non-discrimination exigées dans la formation continue des professionnels de l'immobilier, avec attestation."),
        ("Combien coûte-t-elle&nbsp;?", "À partir de 336 € HT (42 € HT de l'heure), finançable par l'OPCO de l'agence, l'AGEFICE ou le FIF PL."),
-       ("Peut-on former toute l'agence le même jour&nbsp;?", "Oui. La formation se fait en groupe dans votre agence ou à distance, et chacun reçoit son attestation.")]),
+       (QUESTION_MODALITE, None)]),
 
  'formation-cadastre-com': dict(
   titre='Formation Cadastre.com niveau 1 | Start Academia',
@@ -187,8 +188,7 @@ def jsonld(chemin, f, t, faq):
         {"@type": "Course", "name": f['titre'], "description": desc, "url": url, "inLanguage": "fr",
          "provider": {"@id": f"{SITE}/#organisation"}, "timeRequired": heures,
          "teaches": [o.rstrip('.;') for o in objectifs_propres(f['obj'])],
-         "hasCourseInstance": [{"@type": "CourseInstance", "courseMode": "Onsite", "courseWorkload": heures, "location": "Alpes-Maritimes, France"},
-                               {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": heures}],
+         "hasCourseInstance": instances_cours(f["modalite"], heures),
          "offers": {"@type": "Offer", "category": "Paid", "price": round(f['heures'] * fo.TAUX_HORAIRE), "priceCurrency": "EUR",
                     "availability": "https://schema.org/InStock"}},
         {"@type": "FAQPage", "mainEntity": [
@@ -219,13 +219,21 @@ def generer():
   </div>''' if f['programme'] else ''
         satisfaction = f'<li><strong>Résultats&nbsp;:</strong> {f["indicateurs"]}</li>' if f['indicateurs'] else ''
         liens = ''.join(f'<li><a class="lien-texte" href="{u}">{x}</a></li>' for u, x in t['liens'])
+        faq_visible = t['faq']
+        faq_structuree = t['faq']
+        if slug in FICHES_FAQ_MODALITE:
+            suffixe = FICHES_FAQ_MODALITE[slug]
+            format_html = libelle_modalite(f['modalite'], 'faq')
+            format_texte = h.escape(f['modalite']['libelle'])
+            faq_visible = [(q, f'{format_html}.{suffixe}' if q == QUESTION_MODALITE else r) for q, r in t['faq']]
+            faq_structuree = [(q, f'{format_texte}.{suffixe}' if q == QUESTION_MODALITE else r) for q, r in t['faq']]
         corps = f'''  <div class="bloc">
     <h2>En bref</h2>
     <ul class="points">
       <li><strong>Durée&nbsp;:</strong> {fo.duree(f['heures'])}</li>
       <li><strong>Public&nbsp;:</strong> {f['public']}</li>
       <li><strong>Prérequis&nbsp;:</strong> {f['prereq']}</li>
-      <li><strong>Format&nbsp;:</strong> dans votre agence (Alpes-Maritimes et alentours, <a class="lien-texte" href="/formation-immobilier-nice/">formation immobilier à Nice</a>) ou à distance, en individuel ou en groupe.</li>
+      <li><strong>Format&nbsp;:</strong> {libelle_modalite(f['modalite'], 'fiche')}</li>
       <li><strong>Tarif&nbsp;:</strong> à partir de {euros(f['heures'])}&nbsp;HT ({fo.TAUX_HORAIRE}&nbsp;€&nbsp;HT de l'heure), finançable OPCO, AGEFICE ou FIF PL. Non éligible au CPF à ce jour.</li>
       {satisfaction}
     </ul>
@@ -240,15 +248,15 @@ def generer():
   </div>{programme}
   <div class="bloc">
     <h2>Pour aller plus loin</h2>
-    <ul class="points">{liens}</ul>
+    <ul class="points">{liens}<li><a class="lien-texte" href="/formation-immobilier-nice/">Formation immobilier à Nice</a></li></ul>
   </div>
-''' + GARANTIES + '\n' + faq_html(t['faq'])
+''' + GARANTIES + '\n' + faq_html(faq_visible)
         page(chemin, t['titre'], t['desc'], h.escape(f['titre']) + '.', t['intro'], corps)
         p = racine / chemin / 'index.html'
         html = p.read_text()
         html = html.replace('<a href="/">Accueil</a> <span aria-hidden="true">/</span> ',
                             '<a href="/">Accueil</a> <span aria-hidden="true">/</span> <a href="/formations/">Formations</a> <span aria-hidden="true">/</span> ', 1)
-        html = html.replace('</head>', jsonld(chemin, f, t, t['faq']) + '\n</head>', 1)
+        html = html.replace('</head>', jsonld(chemin, f, t, faq_structuree) + '\n</head>', 1)
         p.write_text(html)
         faites.append(chemin)
         print(chemin, len(t['titre']), 'car. titre /', len(t['desc']), 'car. description')

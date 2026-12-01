@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -304,6 +305,14 @@ class Publication(unittest.TestCase):
         self.assertIn('IndexNow simulé', sortie)
         self.assertIn('id="test-programme-cali"', git(self.distant, 'show', 'HEAD:formations/index.html'))
         self.assertIn('TEST-123', git(self.distant, 'show', 'HEAD:data/qualiof.json'))
+        catalogue = git(self.distant, 'show', 'HEAD:formations/index.html')
+        carte = catalogue.split('id="test-programme-cali"', 1)[1].split('</article>', 1)[0]
+        self.assertIn('data-qualiof-modalite="catalogue">Présentiel (en agence ou dans nos locaux)', carte)
+        bloc = re.search(r'<script type="application/ld\+json">(.*?)</script>', catalogue, re.S)
+        items = next(obj['itemListElement'] for obj in json.loads(bloc[1])['@graph'] if obj['@type'] == 'ItemList')
+        nouveau_item = next(e['item'] for e in items if e['item']['url'].endswith('#test-programme-cali'))
+        self.assertEqual(nouveau_item['hasCourseInstance'], [{'@type': 'CourseInstance', 'courseMode': 'onsite'}])
+
 
     def test_statistiques_et_push_unique(self):
         self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
@@ -393,6 +402,95 @@ if __name__ == '__main__':
         self.assertNotEqual(code, 0, sortie)
         self.assertIn('entrée de repli détectée', sortie)
         self.assertEqual(self.tete(), base)
+
+    def test_presentiel_visible_et_structure(self):
+        for chemin, marqueur in (
+            ('formations/index.html', 'catalogue'),
+            ('formations/formation-ia-conseillers-immobiliers-8h/index.html', 'fiche'),
+        ):
+            html = git(self.distant, 'show', f'HEAD:{chemin}')
+            self.assertIn(f'data-qualiof-modalite="{marqueur}">Présentiel (en agence ou dans nos locaux)', html)
+            self.assertIn('"courseMode": "onsite"', html)
+            self.assertNotIn('"courseMode": "online"', html)
+            self.assertNotIn('"location": "Alpes-Maritimes, France"', html)
+
+    def test_changement_distanciel_et_mixte(self):
+        editions = (
+            ('PROD-0058', 'formation-ia-conseillers-immobiliers-8h', 'DISTANCIEL', 'À distance', 'online'),
+            ('PROD-0042', 'formation-ia-conseillers-immobiliers-72h', 'MIXTE', 'Modalité mixte', 'blended'),
+        )
+        programmes = {p['code']: p for p in self.donnees['programmes']['programmes']}
+        for code, _, modalite, libelle, _ in editions:
+            programmes[code]['modalite'] = {'code': modalite, 'libelle': libelle}
+        retour, sortie = self.lancer()
+        self.assertEqual(retour, 0, sortie)
+        self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), self.base)
+        catalogue = git(self.distant, 'show', 'HEAD:formations/index.html')
+        for _, slug, _, libelle, mode in editions:
+            fiche = git(self.distant, 'show', f'HEAD:formations/{slug}/index.html')
+            self.assertIn(f'data-qualiof-modalite="catalogue">{libelle}', catalogue)
+            self.assertIn(f'data-qualiof-modalite="fiche">{libelle}', fiche)
+            self.assertIn(f'data-qualiof-modalite="faq">{libelle}', fiche)
+            self.assertIn(f'"text": "{libelle}."', fiche)
+            self.assertIn(f'"courseMode": "{mode}"', catalogue)
+            self.assertIn(f'"courseMode": "{mode}"', fiche)
+
+    def test_modalite_absente_conserve_la_reference(self):
+        del self.donnees['programmes']['programmes'][0]['modalite']
+        retour, sortie = self.lancer()
+        self.assertNotEqual(retour, 0, sortie)
+        self.assertIn('.modalite', sortie)
+        self.assertNotIn('--- pages.py', sortie)
+        self.assertEqual(self.tete(), self.base)
+
+    def test_modalite_inconnue_conserve_la_reference(self):
+        self.donnees['programmes']['programmes'][0]['modalite']['code'] = 'INCONNU'
+        retour, sortie = self.lancer()
+        self.assertNotEqual(retour, 0, sortie)
+        self.assertIn('.modalite', sortie)
+        self.assertEqual(self.tete(), self.base)
+
+    def verifier_corruption_modalites(self, cible, avant, apres, erreur):
+        chemin = 'outils/chiffres.py'
+        script = (self.clone / chemin).read_text(encoding='utf-8')
+        base = self.edition(chemin, script + f"""
+if __name__ == '__main__':
+    chemin = RACINE / {cible!r}
+    original = chemin.read_text()
+    assert {avant!r} in original
+    chemin.write_text(original.replace({avant!r}, {apres!r}, 1))
+""")
+        retour, sortie = self.lancer()
+        self.assertNotEqual(retour, 0, sortie)
+        self.assertIn(erreur, sortie)
+        self.assertEqual(self.tete(), base)
+
+    def test_catalogue_jsonld_contradictoire(self):
+        self.verifier_corruption_modalites(
+            'formations/index.html', '"courseMode": "onsite"', '"courseMode": "online"', 'CourseInstance',
+        )
+
+    def test_fiche_visible_contradictoire(self):
+        self.verifier_corruption_modalites(
+            'formations/formation-ia-conseillers-immobiliers-8h/index.html',
+            'data-qualiof-modalite="fiche">Présentiel',
+            'data-qualiof-modalite="fiche">Distanciel', 'libellé visible',
+        )
+
+    def test_faq_jsonld_contradictoire(self):
+        self.verifier_corruption_modalites(
+            'formations/formation-ia-conseillers-immobiliers-8h/index.html',
+            '"text": "Présentiel (en agence ou dans nos locaux)."',
+            '"text": "Possible en visio."', 'réponse sur les modalités absente ou divergente',
+        )
+
+    def test_programme_et_modalite_contradictoires(self):
+        programme = next(p for p in self.donnees['programmes']['programmes'] if p['code'] == 'PROD-0058')
+        programme['programme'] += '\nLa formation se déroule en distanciel.'
+        retour, sortie = self.lancer()
+        self.assertNotEqual(retour, 0, sortie)
+        self.assertIn('mode annoncé dans le texte différent', sortie)
+        self.assertEqual(self.tete(), self.base)
 
     def test_fiche_residuelle_bloque_meme_si_retrait_confirme(self):
         programmes = self.donnees['programmes']['programmes']
