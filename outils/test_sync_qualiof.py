@@ -1,6 +1,7 @@
 """Tests hors ligne. Les tests de publication utilisent exclusivement des dépôts Git temporaires."""
 from contextlib import redirect_stderr, redirect_stdout
 import copy
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
@@ -15,6 +16,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
+from approbations_qualiof import REGISTRE, empreinte
 from fiches_map import FICHES
 from qualiof_mapping import CODE_VERS_SLUG_SITE
 import urllib.error
@@ -24,14 +26,45 @@ import sync_qualiof as sync
 
 RACINE = Path(__file__).resolve().parents[1]
 REFERENCE = json.loads(sync.SORTIE.read_text(encoding='utf-8'))
+REFERENCE.pop(sync.PEDAGOGIE_VERSION, None)
+for programme in REFERENCE['programmes']:
+    for champ in sync.CHAMPS_PEDAGOGIQUES:
+        programme.pop(champ, None)
+
+
+PEDAGOGIE_FICTIVE = {
+    'methodesPedagogiques': 'Méthode fictive pour les tests.',
+    'modalitesEvaluation': 'Évaluation fictive pour les tests.',
+    'delaiAcces': 'Délai fictif pour les tests.',
+}
 
 
 def reponses():
     copie = copy.deepcopy(REFERENCE)
+    for programme in copie['programmes']:
+        for champ, valeur in PEDAGOGIE_FICTIVE.items():
+            programme.setdefault(champ, valeur)
     return {
         'programmes': {k: v for k, v in copie.items() if k != 'indicateurs'},
         'indicateurs': {'version': '1', **copie['indicateurs']},
     }
+
+
+def registre_fictif(donnees):
+    export = sync.normaliser(donnees['programmes'], donnees['indicateurs'])
+    reference = sha256(json.dumps(export, sort_keys=True).encode()).hexdigest()
+    registre = {
+        'version': 1,
+        'programmes': {
+            p['code']: {
+                champ: {'sha256': empreinte(p['code'], champ, p[champ]),
+                        'dateApprobation': '2026-01-01', 'exportSha256': reference}
+                for champ in sync.CHAMPS_PEDAGOGIQUES
+            }
+            for p in export['programmes']
+        },
+    }
+    return json.dumps(registre, indent=2) + '\n'
 
 
 def git(dossier, *args):
@@ -46,7 +79,7 @@ class Export(unittest.TestCase):
         self.dossier = Path(dossier.name)
         self.sortie = self.dossier / 'candidat.json'
         self.reference = self.dossier / 'reference.json'
-        self.reference.write_bytes(sync.SORTIE.read_bytes())
+        self.reference.write_text(json.dumps(REFERENCE), encoding='utf-8')
         self.donnees = reponses()
 
     def lancer(self, urlopen=None, confirmations=''):
@@ -83,7 +116,75 @@ class Export(unittest.TestCase):
 
     def test_inchange(self):
         self.assertEqual(self.lancer()[0], 0)
+        self.reference.write_bytes(self.sortie.read_bytes())
+        self.assertEqual(self.lancer()[0], 0)
         self.assertEqual(self.sortie.read_bytes(), self.reference.read_bytes())
+
+    def test_export_historique_compatible(self):
+        historique = copy.deepcopy(REFERENCE)
+        historique.pop(sync.PEDAGOGIE_VERSION, None)
+        for programme in historique['programmes']:
+            for champ in sync.CHAMPS_PEDAGOGIQUES:
+                programme.pop(champ, None)
+        self.reference.write_text(json.dumps(historique), encoding='utf-8')
+        self.assertEqual(sync.lire_export(self.reference), historique)
+
+    def test_export_enrichi_conserve_les_formulations(self):
+        programme = self.premier()
+        programme.update(methodesPedagogiques='Démonstration <exemple> & retour.\nExercice.',
+                         profilFormateur='Profil fictif.', supportsPedagogiques=None)
+        self.assertEqual(self.lancer()[0], 0)
+        export = sync.lire_export(self.sortie)
+        self.assertEqual(export[sync.PEDAGOGIE_VERSION], 1)
+        p = next(p for p in export['programmes'] if p['code'] == programme['code'])
+        self.assertEqual(p['methodesPedagogiques'], programme['methodesPedagogiques'])
+        self.assertEqual(p['profilFormateur'], 'Profil fictif.')
+        self.assertIsNone(p['supportsPedagogiques'])
+
+    def test_champ_requis_absent_apres_migration(self):
+        self.assertEqual(self.lancer()[0], 0)
+        self.reference.write_bytes(self.sortie.read_bytes())
+        del self.premier()['delaiAcces']
+        self.refus('delaiAcces : texte pédagogique requis')
+
+    def test_champ_requis_absent_des_la_premiere_synchronisation(self):
+        del self.premier()['methodesPedagogiques']
+        self.refus('methodesPedagogiques : texte pédagogique requis')
+
+    def test_champ_pedagogique_type_incorrect(self):
+        self.premier()['supportsPedagogiques'] = {'texte': 'Exemple'}
+        self.refus('supportsPedagogiques : texte ou null attendu')
+
+    def test_texte_pedagogique_vide(self):
+        self.premier()['profilFormateur'] = '   '
+        self.assertEqual(self.lancer()[0], 0)
+        self.assertIsNone(sync.lire_export(self.sortie)['programmes'][0]['profilFormateur'])
+        self.premier()['modalitesEvaluation'] = '\n '
+        self.refus('modalitesEvaluation : texte pédagogique requis')
+
+    def test_coordonnees_nouveau_champ_ne_quittent_pas_la_source(self):
+        self.premier()['profilFormateur'] = 'Contact : confidentiel&#64;exemple.test'
+        diagnostic = self.refus('profilFormateur : contenu potentiellement sensible')
+        self.assertNotIn('confidentiel', diagnostic)
+
+    def test_projection_ignore_les_champs_hors_lot(self):
+        exclus = dict(prixHT=99, capacite={'min': 1, 'max': 2},
+                      accessibilite='Contact : test@example.org', conditionsAcces='Texte exclu',
+                      modules=[{'titre': 'Module exclu'}])
+        self.premier().update(exclus)
+        self.donnees['programmes']['organisme'] = {'email': 'test@example.org'}
+        self.assertEqual(self.lancer()[0], 0)
+        export = sync.lire_export(self.sortie)
+        self.assertNotIn('organisme', export)
+        self.assertTrue(all(not (set(exclus) & p.keys()) for p in export['programmes']))
+
+    def test_export_enrichi_ne_peut_pas_redevenir_historique(self):
+        self.assertEqual(self.lancer()[0], 0)
+        export = sync.lire_export(self.sortie)
+        historique = copy.deepcopy(REFERENCE)
+        historique.pop(sync.PEDAGOGIE_VERSION, None)
+        with self.assertRaisesRegex(sync.Invalide, 'régression'):
+            sync.comparer(export, historique, set())
 
     def test_export_absent(self):
         self.reference.unlink()
@@ -212,6 +313,8 @@ class Publication(unittest.TestCase):
             cible = cls.modele / fichier.relative_to(RACINE)
             cible.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(fichier, cible)
+        (cls.modele / 'data/qualiof.json').write_text(json.dumps(REFERENCE), encoding='utf-8')
+        (cls.modele / REGISTRE.relative_to(RACINE)).write_text(registre_fictif(reponses()), encoding='utf-8')
         (cls.modele / 'outils/indexnow.py').write_text('print("IndexNow simulé")\n', encoding='utf-8')
         git(cls.modele, 'add', '.')
         cls.commit(cls.modele, 'référence de test')
@@ -288,20 +391,72 @@ class Publication(unittest.TestCase):
         self.assertEqual(git(self.clone, 'worktree', 'list', '--porcelain').count('worktree '), 1)
         return resultat.returncode, resultat.stdout
 
+    def refuser_publication(self, attendu, base=None):
+        code, sortie = self.lancer()
+        self.assertNotEqual(code, 0, sortie)
+        self.assertIn(attendu, sortie)
+        self.assertNotIn('--- pages.py', sortie)
+        self.assertEqual(self.tete(), base or self.base)
+        return sortie
+
+    def test_nouveau_texte_non_approuve(self):
+        p = self.donnees['programmes']['programmes'][0]
+        p['profilFormateur'] = 'Texte inédit fictif.'
+        sortie = self.refuser_publication(f"valeur non approuvée pour {p['code']}.profilFormateur")
+        self.assertNotIn(p['profilFormateur'], sortie)
+
+    def test_texte_approuve_modifie(self):
+        p = self.donnees['programmes']['programmes'][0]
+        p['methodesPedagogiques'] += ' '
+        self.refuser_publication(f"valeur non approuvée pour {p['code']}.methodesPedagogiques")
+
+    def test_nouveau_programme_non_approuve(self):
+        programmes = self.donnees['programmes']['programmes']
+        programmes.append(dict(programmes[0], code='TEST-456', slug='test-non-approuve'))
+        self.refuser_publication('périmètre à approuver (ajouts : TEST-456')
+
+    def test_approbation_non_transferable(self):
+        premier, second, *_ = self.donnees['programmes']['programmes']
+        registre = json.loads(registre_fictif(self.donnees))
+        champs = registre['programmes']
+        champs[second['code']]['methodesPedagogiques'] = champs[premier['code']]['methodesPedagogiques']
+        base = self.edition(REGISTRE.relative_to(RACINE), json.dumps(registre))
+        self.refuser_publication(f"valeur non approuvée pour {second['code']}.methodesPedagogiques", base)
+
+    def test_registre_absent_bloque_publication(self):
+        base = self.edition(REGISTRE.relative_to(RACINE), None)
+        self.refuser_publication('registre des approbations QualiOF absent', base)
+
+    def test_export_historique_refuse_a_la_publication(self):
+        chemin = 'outils/sync_qualiof.py'
+        script = (self.clone / chemin).read_text(encoding='utf-8')
+        script = script[:script.index("if __name__ == '__main__':")] + (
+            "if __name__ == '__main__':\n"
+            "    pathlib.Path(sys.argv[2]).write_bytes(SORTIE.read_bytes())\n"
+        )
+        base = self.edition(chemin, script)
+        self.refuser_publication('export enrichi requis', base)
+
     def test_inchange_sans_push(self):
         code, sortie = self.lancer()
         self.assertEqual(code, 0, sortie)
+        reference_enrichie = self.tete()
+        if sync.PEDAGOGIE_VERSION not in REFERENCE:
+            self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), self.base)
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
         self.assertIn('Candidat identique', sortie)
-        self.assertEqual(self.tete(), self.base)
+        self.assertEqual(self.tete(), reference_enrichie)
 
     def test_nouveau_programme_et_indexnow(self):
         nouveau = copy.deepcopy(next(p for p in self.donnees['programmes']['programmes']
                                       if p['indicateurs']['apprenantsFormes']))
         nouveau.update(code='TEST-123', slug='test-programme-cali')
         self.donnees['programmes']['programmes'].append(nouveau)
+        base_approuvee = self.edition(REGISTRE.relative_to(RACINE), registre_fictif(self.donnees))
         code, sortie = self.lancer()
         self.assertEqual(code, 0, sortie)
-        self.assertNotEqual(self.tete(), self.base)
+        self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), base_approuvee)
         self.assertIn('IndexNow simulé', sortie)
         self.assertIn('id="test-programme-cali"', git(self.distant, 'show', 'HEAD:formations/index.html'))
         self.assertIn('TEST-123', git(self.distant, 'show', 'HEAD:data/qualiof.json'))
@@ -492,16 +647,62 @@ if __name__ == '__main__':
         self.assertIn('mode annoncé dans le texte différent', sortie)
         self.assertEqual(self.tete(), self.base)
 
+    def test_modifications_pedagogiques_visibles_et_persistees(self):
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        p = next(p for p in self.donnees['programmes']['programmes'] if p['code'] == 'PROD-0058')
+        modifications = {
+            'methodesPedagogiques': 'Exemple <fictif> & exercice.\nRetour.',
+            'modalitesEvaluation': 'Nouvelle évaluation fictive.',
+            'delaiAcces': 'Nouveau délai fictif.',
+        }
+        p.update(modifications, profilFormateur=None, supportsPedagogiques=None)
+        depart = self.edition(REGISTRE.relative_to(RACINE), registre_fictif(self.donnees))
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), depart)
+        d = json.loads(git(self.distant, 'show', 'HEAD:data/qualiof.json'))
+        p = next(p for p in d['programmes'] if p['code'] == 'PROD-0058')
+        self.assertEqual({k:p[k] for k in modifications}, modifications)
+        for chemin, zone in (
+            ('formations/index.html', 'catalogue'),
+            ('formations/formation-ia-conseillers-immobiliers-8h/index.html', 'fiche'),
+        ):
+            page = git(self.distant, 'show', f'HEAD:{chemin}')
+            if zone == 'catalogue':
+                page = page.split('id="l-ia-au-service-des-conseillers-immobiliers-8h"', 1)[1].split('</article>', 1)[0]
+            self.assertIn('Exemple &lt;fictif&gt; &amp; exercice.<br>Retour.', page)
+            self.assertIn('Nouvelle évaluation fictive.', page)
+            self.assertIn('Nouveau délai fictif.', page)
+            self.assertNotIn(f'data-qualiof-pedagogie="{zone}:profilFormateur"', page)
+            self.assertNotIn(f'data-qualiof-pedagogie="{zone}:supportsPedagogiques"', page)
+
+    def test_reponse_pedagogique_incomplete_sans_publication(self):
+        del self.donnees['programmes']['programmes'][0]['modalitesEvaluation']
+        code, sortie = self.lancer()
+        self.assertNotEqual(code, 0, sortie)
+        self.assertIn('texte pédagogique requis', sortie)
+        self.assertNotIn('--- pages.py', sortie)
+        self.assertEqual(self.tete(), self.base)
+
+    def test_restitution_pedagogique_incoherente_sans_publication(self):
+        self.verifier_corruption_modalites(
+            'formations/formation-ia-conseillers-immobiliers-8h/index.html',
+            PEDAGOGIE_FICTIVE['methodesPedagogiques'], 'Texte inventé.',
+            'données pédagogiques visibles différentes de QualiOF',
+        )
+
     def test_fiche_residuelle_bloque_meme_si_retrait_confirme(self):
         programmes = self.donnees['programmes']['programmes']
         programme = next(p for p in programmes if
                          p['indicateurs']['apprenantsFormes'] and
                          (CODE_VERS_SLUG_SITE.get(p['code']) or p['slug']) in FICHES)
         programmes.remove(programme)
+        base_approuvee = self.edition(REGISTRE.relative_to(RACINE), registre_fictif(self.donnees))
         code, sortie = self.lancer(confirmations=programme['code'])
         self.assertNotEqual(code, 0, sortie)
         self.assertIn('fiche historique', sortie)
-        self.assertEqual(self.tete(), self.base)
+        self.assertEqual(self.tete(), base_approuvee)
 
 
 if __name__ == '__main__':

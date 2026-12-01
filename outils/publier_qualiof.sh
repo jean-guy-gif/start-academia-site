@@ -54,6 +54,8 @@ for tentative in 1 2 3; do
     etape='lecture et validation de l’export'
     python3 -B "$candidat/outils/sync_qualiof.py" --sortie "$temporaire/qualiof.json" \
         --retraits-confirmes="${CALIOF_RETRAITS_CONFIRMES:-}"
+    etape='vérification des approbations pédagogiques'
+    python3 -B "$candidat/outils/approbations_qualiof.py" "$temporaire/qualiof.json"
     mv -- "$temporaire/qualiof.json" "$candidat/data/qualiof.json"
 
     etape='génération isolée'

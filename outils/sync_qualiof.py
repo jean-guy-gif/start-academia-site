@@ -1,6 +1,7 @@
 """Prépare un export public CaliOF v1 après validation et comparaison au dernier export valide."""
 import argparse
 from datetime import datetime, timezone
+from html import unescape
 import json
 import math
 import os
@@ -9,16 +10,23 @@ import re
 import sys
 import tempfile
 import time
+import unicodedata
 import urllib.error
 import urllib.request
+from urllib.parse import unquote
 
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 SORTIE = RACINE / 'data' / 'qualiof.json'
 BASE = os.environ.get('QUALIOF_API_BASE', 'https://qualiof.vercel.app').rstrip('/')
 TIMEOUT = 20
 
+PEDAGOGIE_REQUISE = ('methodesPedagogiques', 'modalitesEvaluation', 'delaiAcces')
+PEDAGOGIE_FACULTATIVE = ('profilFormateur', 'supportsPedagogiques')
+CHAMPS_PEDAGOGIQUES = PEDAGOGIE_REQUISE + PEDAGOGIE_FACULTATIVE
+PEDAGOGIE_VERSION = 'pedagogieVersion'
+
 CHAMPS_PROGRAMME = ('code', 'slug', 'titre', 'theme', 'dureeHeures', 'modalite', 'public',
-                    'prerequis', 'objectifs', 'programme', 'misAJourLe', 'indicateurs')
+                    'prerequis', 'objectifs', 'programme', 'misAJourLe', 'indicateurs', *CHAMPS_PEDAGOGIQUES)
 TEXTES = ('titre', 'public', 'prerequis', 'programme')
 COMPTEURS = ('apprenantsFormes', 'apprenantsEnCours', 'inscriptions', 'sessionsRealisees')
 HEURES = ('heuresFormation', 'heuresStagiaires')
@@ -27,6 +35,11 @@ SATISFACTION = ('nbReponses', 'note5', 'tauxRecommandation')
 MODALITES = {'PRESENTIEL', 'DISTANCIEL', 'MIXTE'}
 IDENTIFIANT = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*')
 COORDONNEES = re.compile(r'(?:\+33[\s.]?|\b0)[1-9](?:[\s.-]?\d{2}){4}\b|[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
+
+MARQUEURS_SENSIBLES = re.compile(
+    r'\b(?:mot de passe|password|token|clé (?:privée|api)|contact nominatif|nom et prénom)\s*[:=]'
+    r'|\bbearer\s+\S+', re.I,
+)
 
 
 class Invalide(Exception):
@@ -164,10 +177,31 @@ def indicateurs_publics(ind):
     }
 
 
+def donnees_pedagogiques(programme, nom):
+    champs = {}
+    for champ in CHAMPS_PEDAGOGIQUES:
+        valeur = programme.get(champ)
+        if valeur is None or isinstance(valeur, str) and not valeur.strip():
+            if champ in PEDAGOGIE_REQUISE:
+                raise Invalide(f'{nom}.{champ} : texte pédagogique requis')
+            champs[champ] = None
+            continue
+        if not isinstance(valeur, str):
+            raise Invalide(f'{nom}.{champ} : texte ou null attendu')
+        lisible = unicodedata.normalize('NFKC', unescape(unquote(valeur)))
+        sans_balises = re.sub(r'<[^>]+>', '', lisible)
+        if any(COORDONNEES.search(t) or MARQUEURS_SENSIBLES.search(t)
+               for t in (lisible, sans_balises)):
+            raise Invalide(f'{nom}.{champ} : contenu potentiellement sensible, vérification nécessaire')
+        champs[champ] = valeur
+    return champs
+
+
 def normaliser(prog, ind):
     retraits, programmes = 0, []
-    for p in sorted(prog['programmes'], key=lambda p: p['code']):
+    for i, p in enumerate(sorted(prog['programmes'], key=lambda p: p['code']), start=1):
         q = {c: p.get(c) for c in CHAMPS_PROGRAMME}
+        q.update(donnees_pedagogiques(p, f'programme #{i}'))
         for c in TEXTES:
             if isinstance(q[c], str):
                 lignes = q[c].split('\n')
@@ -184,6 +218,7 @@ def normaliser(prog, ind):
     return {
         'source': prog.get('source', 'QualiOF'),
         'version': '1',
+        PEDAGOGIE_VERSION: 1,
         'methodeIndicateurs': prog.get('methodeIndicateurs') or ind.get('methode'),
         'programmes': programmes,
         'indicateurs': {
@@ -211,6 +246,15 @@ def valider_export(export):
         if export.get(champ) is not None and not isinstance(export[champ], str):
             raise Invalide(f'export.{champ} : texte ou null attendu')
     valider(export, {**export['indicateurs'], 'version': export.get('version')})
+    if PEDAGOGIE_VERSION in export:
+        if type(export[PEDAGOGIE_VERSION]) is not int or export[PEDAGOGIE_VERSION] != 1:
+            raise Invalide('export : version des champs pédagogiques inconnue')
+        for i, programme in enumerate(export['programmes'], start=1):
+            attendu = donnees_pedagogiques(programme, f'programme #{i}')
+            if any(programme.get(champ) != valeur for champ, valeur in attendu.items()):
+                raise Invalide(f'programme #{i} : champs pédagogiques non normalisés')
+    elif any(set(p) & set(CHAMPS_PEDAGOGIQUES) for p in export['programmes']):
+        raise Invalide('export : champs pédagogiques sans version de projection')
     verifier_coordonnees(export)
     if not any(p['indicateurs']['apprenantsFormes'] for p in export['programmes']):
         raise Invalide('export : aucune formation dispensée, génération publique bloquée')
@@ -223,6 +267,8 @@ def lire_export(chemin=SORTIE):
 
 
 def comparer(avant, apres, retraits_confirmes):
+    if PEDAGOGIE_VERSION in avant and PEDAGOGIE_VERSION not in apres:
+        raise Invalide('export : régression vers un export sans données pédagogiques')
     anciens = {p['code']: p for p in avant['programmes']}
     nouveaux = {p['code']: p for p in apres['programmes']}
     retraits = anciens.keys() - nouveaux.keys()
@@ -291,6 +337,11 @@ def main():
         valider(prog, ind)
         export = normaliser(prog, ind)
         valider_export(export)
+        sources = {p['code']: p for p in prog['programmes']}
+        for i, programme in enumerate(export['programmes'], start=1):
+            attendu = donnees_pedagogiques(sources[programme['code']], f'programme #{i}')
+            if {champ: programme.get(champ) for champ in CHAMPS_PEDAGOGIQUES} != attendu:
+                raise Invalide(f'programme #{i} : discordance pédagogique entre API et export')
         comparer(avant, export, confirme)
         etape = 'écriture du candidat'
         contenu = json.dumps(export, ensure_ascii=False, indent=2, sort_keys=True) + '\n'

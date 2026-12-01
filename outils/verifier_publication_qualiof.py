@@ -7,10 +7,12 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
+from approbations_qualiof import verifier_approbations
 from chiffres import appliquer, valeurs
 from fiches_map import FICHES, FICHES_FAQ_MODALITE, QUESTION_MODALITE
 from formations import catalogue
 from modalites_qualiof import instances_cours
+from pedagogie_qualiof import LIBELLES
 from sync_qualiof import Invalide, horodatage, lire_export
 
 
@@ -95,7 +97,23 @@ def verifier_faq(contenu, objets, question, reponse_attendue=None):
         raise Invalide('FAQ commerciale : modalité affirmée sans programme QualiOF')
 
 
-def verifier_fiche(contenu, slug, modalite):
+def verifier_pedagogie(contenu, donnees, emplacement):
+    champs = re.findall(r'<div data-qualiof-pedagogie="([^"]+)"><dt>(.*?)</dt><dd>(.*?)</dd></div>',
+                        contenu, re.S)
+    attends = [(f'{emplacement}:{champ}', LIBELLES[champ], valeur)
+               for champ, valeur in donnees.items() if valeur]
+    visibles = [
+        (marqueur, unescape(libelle), unescape(texte.replace('<br>', '\n')))
+        for marqueur, libelle, texte in champs
+    ]
+    if visibles != attends or len(champs) != contenu.count('data-qualiof-pedagogie='):
+        raise Invalide(f'{emplacement} : données pédagogiques visibles différentes de QualiOF')
+    if any(re.search(r'<[^>]*>', texte.replace('<br>', '')) for _, _, texte in champs):
+        raise Invalide(f'{emplacement} : balise inattendue dans le texte pédagogique')
+
+
+def verifier_fiche(contenu, slug, modalite, pedagogie):
+    verifier_pedagogie(contenu, pedagogie, 'fiche')
     verifier_libelle(contenu, 'fiche', modalite['libelle'])
     (format_visible,) = re.findall(r'<li><strong>Format&nbsp;:</strong>(.*?)</li>', contenu, re.S)
     if texte(format_visible) != ' '.join(modalite['libelle'].split()):
@@ -112,6 +130,7 @@ def verifier_fiche(contenu, slug, modalite):
 
 def verifier():
     export = lire_export()
+    verifier_approbations(export)
     fiches, _ = catalogue()
     attendu = {f['id']: (f['heures'], f['ind']['apprenantsFormes']) for f in fiches}
     if len(attendu) != len(fiches):
@@ -128,10 +147,12 @@ def verifier():
         if any(m.upper().replace('É', 'E') != code for m in MODE_PROGRAMME.findall(fiche['corps'])):
             raise Invalide('programme : mode annoncé dans le texte différent de la modalité QualiOF')
     modalites = {f['id']: f['modalite'] for f in fiches}
+    pedagogies = {f['id']: f['pedagogie'] for f in fiches}
     blocs_cartes = dict(re.findall(r'<article class="carte-f" id="([^"]+)"[^>]*>(.*?)</article>', html, re.S))
     if blocs_cartes.keys() != modalites.keys():
         raise Invalide('catalogue : cartes de modalités manquantes')
     for ident, corps in blocs_cartes.items():
+        verifier_pedagogie(corps, pedagogies[ident], 'catalogue')
         libelle = modalites[ident]['libelle']
         verifier_libelle(corps, 'catalogue', libelle)
         (modalite_visible,) = re.findall(r'<dt>Modalité</dt><dd>(.*?)</dd>', corps, re.S)
@@ -139,6 +160,10 @@ def verifier():
             raise Invalide('catalogue : modalité visible différente de QualiOF')
     if re.search(r'<dt>Modalités</dt>', html):
         raise Invalide('catalogue : modalité commune hors des fiches QualiOF')
+    (communs,) = re.findall(r'<aside class="communs"[^>]*>(.*?)</aside>', html, re.S)
+    if any(texte(t) in {'Méthodes', 'Évaluation', 'Délai d’accès', 'Formateurs', *LIBELLES.values()}
+           for t in re.findall(r'<dt>(.*?)</dt>', communs, re.S)):
+        raise Invalide('catalogue : données pédagogiques génériques dans le bloc commun')
     (liste,) = [x for x in objets_jsonld(html) if x.get('@type') == 'ItemList']
     cours_attendus = {f'{SITE}/formations/#{ident}': instances_cours(modalite)
                       for ident, modalite in modalites.items()}
@@ -159,7 +184,7 @@ def verifier():
             contenu_fiche = chemin.read_text(encoding='utf-8')
             if urls_sitemap.count(url) != 1 or f'<link rel="canonical" href="{url}">' not in contenu_fiche:
                 raise Invalide(f'fiche {slug} : canonical ou sitemap incohérent')
-            verifier_fiche(contenu_fiche, slug, modalites[ident])
+            verifier_fiche(contenu_fiche, slug, modalites[ident], pedagogies[ident])
 
     fiches_publics = {f'formations/{slug}/index.html' for slug in FICHES.values()}
 
