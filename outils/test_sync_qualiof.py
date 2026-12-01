@@ -26,8 +26,18 @@ RACINE = Path(__file__).resolve().parents[1]
 REFERENCE = json.loads(sync.SORTIE.read_text(encoding='utf-8'))
 
 
+PEDAGOGIE_FICTIVE = {
+    'methodesPedagogiques': 'Méthode fictive pour les tests.',
+    'modalitesEvaluation': 'Évaluation fictive pour les tests.',
+    'delaiAcces': 'Délai fictif pour les tests.',
+}
+
+
 def reponses():
     copie = copy.deepcopy(REFERENCE)
+    for programme in copie['programmes']:
+        for champ, valeur in PEDAGOGIE_FICTIVE.items():
+            programme.setdefault(champ, valeur)
     return {
         'programmes': {k: v for k, v in copie.items() if k != 'indicateurs'},
         'indicateurs': {'version': '1', **copie['indicateurs']},
@@ -83,7 +93,75 @@ class Export(unittest.TestCase):
 
     def test_inchange(self):
         self.assertEqual(self.lancer()[0], 0)
+        self.reference.write_bytes(self.sortie.read_bytes())
+        self.assertEqual(self.lancer()[0], 0)
         self.assertEqual(self.sortie.read_bytes(), self.reference.read_bytes())
+
+    def test_export_historique_compatible(self):
+        historique = copy.deepcopy(REFERENCE)
+        historique.pop(sync.PEDAGOGIE_VERSION, None)
+        for programme in historique['programmes']:
+            for champ in sync.CHAMPS_PEDAGOGIQUES:
+                programme.pop(champ, None)
+        self.reference.write_text(json.dumps(historique), encoding='utf-8')
+        self.assertEqual(sync.lire_export(self.reference), historique)
+
+    def test_export_enrichi_conserve_les_formulations(self):
+        programme = self.premier()
+        programme.update(methodesPedagogiques='Démonstration <exemple> & retour.\nExercice.',
+                         profilFormateur='Profil fictif.', supportsPedagogiques=None)
+        self.assertEqual(self.lancer()[0], 0)
+        export = sync.lire_export(self.sortie)
+        self.assertEqual(export[sync.PEDAGOGIE_VERSION], 1)
+        p = next(p for p in export['programmes'] if p['code'] == programme['code'])
+        self.assertEqual(p['methodesPedagogiques'], programme['methodesPedagogiques'])
+        self.assertEqual(p['profilFormateur'], 'Profil fictif.')
+        self.assertIsNone(p['supportsPedagogiques'])
+
+    def test_champ_requis_absent_apres_migration(self):
+        self.assertEqual(self.lancer()[0], 0)
+        self.reference.write_bytes(self.sortie.read_bytes())
+        del self.premier()['delaiAcces']
+        self.refus('delaiAcces : texte pédagogique requis')
+
+    def test_champ_requis_absent_des_la_premiere_synchronisation(self):
+        del self.premier()['methodesPedagogiques']
+        self.refus('methodesPedagogiques : texte pédagogique requis')
+
+    def test_champ_pedagogique_type_incorrect(self):
+        self.premier()['supportsPedagogiques'] = {'texte': 'Exemple'}
+        self.refus('supportsPedagogiques : texte ou null attendu')
+
+    def test_texte_pedagogique_vide(self):
+        self.premier()['profilFormateur'] = '   '
+        self.assertEqual(self.lancer()[0], 0)
+        self.assertIsNone(sync.lire_export(self.sortie)['programmes'][0]['profilFormateur'])
+        self.premier()['modalitesEvaluation'] = '\n '
+        self.refus('modalitesEvaluation : texte pédagogique requis')
+
+    def test_coordonnees_nouveau_champ_ne_quittent_pas_la_source(self):
+        self.premier()['profilFormateur'] = 'Contact : confidentiel&#64;exemple.test'
+        diagnostic = self.refus('profilFormateur : contenu potentiellement sensible')
+        self.assertNotIn('confidentiel', diagnostic)
+
+    def test_projection_ignore_les_champs_hors_lot(self):
+        exclus = dict(prixHT=99, capacite={'min': 1, 'max': 2},
+                      accessibilite='Contact : test@example.org', conditionsAcces='Texte exclu',
+                      modules=[{'titre': 'Module exclu'}])
+        self.premier().update(exclus)
+        self.donnees['programmes']['organisme'] = {'email': 'test@example.org'}
+        self.assertEqual(self.lancer()[0], 0)
+        export = sync.lire_export(self.sortie)
+        self.assertNotIn('organisme', export)
+        self.assertTrue(all(not (set(exclus) & p.keys()) for p in export['programmes']))
+
+    def test_export_enrichi_ne_peut_pas_redevenir_historique(self):
+        self.assertEqual(self.lancer()[0], 0)
+        export = sync.lire_export(self.sortie)
+        historique = copy.deepcopy(REFERENCE)
+        historique.pop(sync.PEDAGOGIE_VERSION, None)
+        with self.assertRaisesRegex(sync.Invalide, 'régression'):
+            sync.comparer(export, historique, set())
 
     def test_export_absent(self):
         self.reference.unlink()
@@ -291,8 +369,13 @@ class Publication(unittest.TestCase):
     def test_inchange_sans_push(self):
         code, sortie = self.lancer()
         self.assertEqual(code, 0, sortie)
+        reference_enrichie = self.tete()
+        if sync.PEDAGOGIE_VERSION not in REFERENCE:
+            self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), self.base)
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
         self.assertIn('Candidat identique', sortie)
-        self.assertEqual(self.tete(), self.base)
+        self.assertEqual(self.tete(), reference_enrichie)
 
     def test_nouveau_programme_et_indexnow(self):
         nouveau = copy.deepcopy(next(p for p in self.donnees['programmes']['programmes']
@@ -491,6 +574,51 @@ if __name__ == '__main__':
         self.assertNotEqual(retour, 0, sortie)
         self.assertIn('mode annoncé dans le texte différent', sortie)
         self.assertEqual(self.tete(), self.base)
+
+    def test_modifications_pedagogiques_visibles_et_persistees(self):
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        depart = self.tete()
+        p = next(p for p in self.donnees['programmes']['programmes'] if p['code'] == 'PROD-0058')
+        modifications = {
+            'methodesPedagogiques': 'Exemple <fictif> & exercice.\nRetour.',
+            'modalitesEvaluation': 'Nouvelle évaluation fictive.',
+            'delaiAcces': 'Nouveau délai fictif.',
+        }
+        p.update(modifications, profilFormateur=None, supportsPedagogiques=None)
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), depart)
+        d = json.loads(git(self.distant, 'show', 'HEAD:data/qualiof.json'))
+        p = next(p for p in d['programmes'] if p['code'] == 'PROD-0058')
+        self.assertEqual({k:p[k] for k in modifications}, modifications)
+        for chemin, zone in (
+            ('formations/index.html', 'catalogue'),
+            ('formations/formation-ia-conseillers-immobiliers-8h/index.html', 'fiche'),
+        ):
+            page = git(self.distant, 'show', f'HEAD:{chemin}')
+            if zone == 'catalogue':
+                page = page.split('id="l-ia-au-service-des-conseillers-immobiliers-8h"', 1)[1].split('</article>', 1)[0]
+            self.assertIn('Exemple &lt;fictif&gt; &amp; exercice.<br>Retour.', page)
+            self.assertIn('Nouvelle évaluation fictive.', page)
+            self.assertIn('Nouveau délai fictif.', page)
+            self.assertNotIn(f'data-qualiof-pedagogie="{zone}:profilFormateur"', page)
+            self.assertNotIn(f'data-qualiof-pedagogie="{zone}:supportsPedagogiques"', page)
+
+    def test_reponse_pedagogique_incomplete_sans_publication(self):
+        del self.donnees['programmes']['programmes'][0]['modalitesEvaluation']
+        code, sortie = self.lancer()
+        self.assertNotEqual(code, 0, sortie)
+        self.assertIn('texte pédagogique requis', sortie)
+        self.assertNotIn('--- pages.py', sortie)
+        self.assertEqual(self.tete(), self.base)
+
+    def test_restitution_pedagogique_incoherente_sans_publication(self):
+        self.verifier_corruption_modalites(
+            'formations/formation-ia-conseillers-immobiliers-8h/index.html',
+            PEDAGOGIE_FICTIVE['methodesPedagogiques'], 'Texte inventé.',
+            'données pédagogiques visibles différentes de QualiOF',
+        )
 
     def test_fiche_residuelle_bloque_meme_si_retrait_confirme(self):
         programmes = self.donnees['programmes']['programmes']

@@ -11,6 +11,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     import formations as fo                       # catalogue(), duree(), prix(), TAUX_HORAIRE
 from fiches_map import FICHES, FICHES_FAQ_MODALITE, QUESTION_MODALITE
 from modalites_qualiof import instances_cours, libelle_modalite
+from pedagogie_qualiof import blocs_pedagogiques
 
 _src = (OUTILS / 'seo_pages.py').read_text()
 exec(_src[:_src.index("\necrire('")])            # page(), racine, CAL, GARANTIES, faq_html...
@@ -217,6 +218,12 @@ def generer():
     <h2>Programme détaillé</h2>
     <div class="programme">{f['programme']}</div>
   </div>''' if f['programme'] else ''
+        details = blocs_pedagogiques(f['pedagogie'], 'fiche')
+        pedagogie = f'''
+  <div class="bloc">
+    <h2>Informations pédagogiques</h2>
+    <div class="cf-detail"><dl>{details}</dl></div>
+  </div>''' if details else ''
         satisfaction = f'<li><strong>Résultats&nbsp;:</strong> {f["indicateurs"]}</li>' if f['indicateurs'] else ''
         liens = ''.join(f'<li><a class="lien-texte" href="{u}">{x}</a></li>' for u, x in t['liens'])
         faq_visible = t['faq']
@@ -245,7 +252,7 @@ def generer():
   <div class="bloc">
     <h2>Objectifs</h2>
     <ul class="points">{objectifs}</ul>
-  </div>{programme}
+  </div>{programme}{pedagogie}
   <div class="bloc">
     <h2>Pour aller plus loin</h2>
     <ul class="points">{liens}<li><a class="lien-texte" href="/formation-immobilier-nice/">Formation immobilier à Nice</a></li></ul>
