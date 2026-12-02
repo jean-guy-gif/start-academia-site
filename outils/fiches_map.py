@@ -14,3 +14,11 @@ FICHES = {
     'anglais-professionnel-booste-par-l-ia': 'formation-anglais-immobilier-ia',
     'du-surfeur-au-pilote-etape-2-consolider-le-pilotage-maitriser-la-route-de-l-exclusivite': 'formation-mandat-exclusif-pilotage',
 }
+
+
+QUESTION_MODALITE = "Quelle est la modalité de cette formation&nbsp;?"
+FICHES_FAQ_MODALITE = {
+    'formation-ia-conseillers-immobiliers-8h': '',
+    'formation-ia-conseillers-immobiliers-72h': '',
+    'formation-non-discrimination-deontologie-tracfin': ' Une attestation est remise à chaque participant.',
+}

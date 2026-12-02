@@ -4,14 +4,16 @@ Source principale : data/qualiof.json (écrit par sync_qualiof.py). Seuls les pr
 au moins un apprenant formé sont affichés (décision du 06/11/2026), avec leurs indicateurs.
 Catégories et ancres : qualiof_mapping.py.
 
-Repli, si data/qualiof.json est absent ou illisible : la liste F ci-dessous, rendue comme avant
-(start-academy.fr/nos-formations, extraction du 05/11/2026). Elle n'est jamais fusionnée avec QualiOF.
-AV = objectifs rédigés par Claude à partir du titre : à valider par le formateur (repli seulement)."""
-import re, sys, json, pathlib, unicodedata, html as h
+La liste F est conservée à titre historique (extraction du 05/11/2026).
+AV marque ses objectifs à valider. La génération exige un export valide."""
+import re, sys, pathlib, unicodedata, html as h
 OUTILS = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(OUTILS))
 from qualiof_mapping import THEME_VERS_CATEGORIE, CODE_VERS_SLUG_SITE, CODE_VERS_CATEGORIE
 from fiches_map import FICHES
+from sync_qualiof import CHAMPS_PEDAGOGIQUES, Invalide, lire_export
+from pedagogie_qualiof import blocs_pedagogiques
+from modalites_qualiof import libelle_modalite
 src = (OUTILS / 'pages.py').read_text()
 exec(src[:src.index("\npage('")])          # récupère racine, page(), entete, pied, CAL...
 
@@ -243,7 +245,8 @@ def depuis_qualiof(d):
         if ancre in vus or ancre in NOMS_CATS:
             ancre = f'{ancre}-{cle(p["code"]).replace(" ", "-")}'
         vus.add(ancre)
-        fiches.append({'cat': categorie(p), 'id': ancre, 'titre': p['titre'], 'heures': p['dureeHeures'],
+        fiches.append({'cat': categorie(p), 'id': ancre, 'titre': p['titre'], 'heures': p['dureeHeures'], 'modalite': p['modalite'],
+                       'pedagogie': {champ: p.get(champ) for champ in CHAMPS_PEDAGOGIQUES},
                        'public': texte(p.get('public')), 'prereq': texte(p.get('prerequis')) or 'Aucun',
                        'obj': [o for o in p['objectifs'] if str(o).strip()], 'av': False,
                        'programme': markdown(p.get('programme')), 'indicateurs': ligne_indicateurs(ind), 'ind': ind,
@@ -260,16 +263,11 @@ def depuis_repli():
 
 
 def catalogue():
-    """(fiches, source). Repli sur F si data/qualiof.json est absent, illisible ou sans formation dispensée."""
-    if QUALIOF.exists():
-        try:
-            fiches = depuis_qualiof(json.loads(QUALIOF.read_text(encoding='utf-8')))
-            if fiches:
-                return fiches, 'QualiOF'
-            print('formations : aucun programme QualiOF avec apprenants formés, repli sur le catalogue intégré', file=sys.stderr)
-        except (ValueError, KeyError, TypeError) as e:
-            print(f'formations : {QUALIOF.name} illisible ({e!r}), repli sur le catalogue intégré', file=sys.stderr)
-    return depuis_repli(), 'repli'
+    try:
+        fiches = depuis_qualiof(lire_export(QUALIOF))
+    except Invalide as erreur:
+        raise SystemExit(f'formations : {erreur}. Génération bloquée.') from None
+    return fiches, 'QualiOF'
 
 
 # La chaîne de production du métier (même ordre que l'accueil). Une formation couvre une ou plusieurs
@@ -301,13 +299,8 @@ VISUELS = {
 COMMUNS = '''  <aside class="communs" aria-labelledby="titre-communs">
     <h2 id="titre-communs">Valable pour toutes les formations</h2>
     <dl>
-      <div><dt>Modalités</dt><dd>En agence (Alpes-Maritimes et alentours) ou à distance, en individuel ou en groupe.</dd></div>
-      <div><dt>Méthodes</dt><dd>Apports courts, mises en situation professionnelles, exercices sur vos propres dossiers et échanges de pratiques.</dd></div>
-      <div><dt>Évaluation</dt><dd>Positionnement de départ, évaluation des acquis en fin de formation, questionnaire de satisfaction, attestation remise.</dd></div>
       <div><dt>Tarif</dt><dd>Sur devis après l’appel découverte. Prise en charge possible par votre OPCO ou votre fonds d’assurance formation (AGEFICE, FIF PL…). Non éligible au CPF à ce jour.</dd></div>
-      <div><dt>Délai d’accès</dt><dd>Démarrage selon vos disponibilités et le délai de prise en charge de votre financeur.</dd></div>
       <div><dt>Accessibilité</dt><dd>Référent handicap : Jean-Guy Ourmières, <a href="tel:+33610230060">06 10 23 00 60</a>. <a href="/documents/charte-accueil-handicap.pdf">Charte d’accueil</a></dd></div>
-      <div><dt>Formateurs</dt><dd>Laurent Marx et Jean-Guy Ourmières, plus de 10 ans de transaction.</dd></div>
     </dl>
   </aside>
 '''
@@ -396,6 +389,9 @@ def carte(f, noms):
     lis = ''.join(f'<li>{h.escape(o)}</li>' for o in f['obj'])
     puces = ''.join(f'<li>{noms[k]}</li>' for k in f['etapes'])
     prog = f'<h4>Programme</h4><div class="programme">{f["programme"]}</div>' if f['programme'] else ''
+    pedagogie = blocs_pedagogiques(f['pedagogie'], 'catalogue')
+    if pedagogie:
+        pedagogie = '\n            ' + pedagogie
     stats = chiffres(f['ind'])
     stats = f'<div class="cf-chiffres">{stats}</div>' if stats else ''
     av = ' data-a-valider' if f['av'] else ''
@@ -416,7 +412,8 @@ def carte(f, noms):
             <div><dt>Public</dt><dd>{f['public']}</dd></div>
             <div><dt>Prérequis</dt><dd>{f['prereq']}</dd></div>
             <div><dt>Durée</dt><dd>{duree(f['heures'])}</dd></div>
-            <div><dt>Tarif</dt><dd>À partir de {prix(f['heures'])[4:]} ({TAUX_HORAIRE}&nbsp;€&nbsp;HT de l'heure), finançable OPCO, AGEFICE ou FIF PL</dd></div>
+            <div><dt>Modalité</dt><dd>{libelle_modalite(f['modalite'], 'catalogue')}</dd></div>
+            <div><dt>Tarif</dt><dd>À partir de {prix(f['heures'])[4:]} ({TAUX_HORAIRE}&nbsp;€&nbsp;HT de l'heure), finançable OPCO, AGEFICE ou FIF PL</dd></div>{pedagogie}
           </dl>
         </div>
       </details>

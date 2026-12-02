@@ -1,7 +1,8 @@
 """Données structurées des pages secondaires (catalogue, loi ALUR, coaching, mentions légales).
 À lancer après pages.py, formations.py et seo_pages.py."""
 import pathlib, json, re
-from formations import catalogue   # même liste que la page : QualiOF ou repli
+from formations import catalogue
+from modalites_qualiof import instances_cours
 
 SITE = 'https://www.start-academia.fr'
 ORG = {"@id": f"{SITE}/#organisation"}
@@ -19,10 +20,9 @@ def base(chemin, nom, desc):
     ]
 
 
-def cours(nom, desc, heures=None):
+def cours(nom, desc, modalite, heures):
     c = {"@type": "Course", "name": nom, "description": desc, "provider": ORG, "inLanguage": "fr",
-         "hasCourseInstance": [{"@type": "CourseInstance", "courseMode": "Onsite", "location": "Alpes-Maritimes, France"},
-                               {"@type": "CourseInstance", "courseMode": "Online"}],
+         "hasCourseInstance": instances_cours(modalite),
          "offers": {"@type": "Offer", "category": "Paid", "availability": "https://schema.org/InStock"}}
     if heures:
         c["timeRequired"] = f"PT{int(round(heures))}H"
@@ -54,7 +54,7 @@ d = desc_de('formations/')
 liste = {"@type": "ItemList", "name": "Catalogue des formations Start Academia", "numberOfItems": len(F),
          "itemListElement": [
              {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/formations/#{f['id']}",
-              "item": cours(f['titre'], resume(f), f['heures'])} for i, f in enumerate(F)]}
+              "item": cours(f['titre'], resume(f), f['modalite'], f['heures'])} for i, f in enumerate(F)]}
 for el in liste["itemListElement"]:
     el["item"]["url"] = el.pop("url")
 injecter('formations/', base('formations/', 'Catalogue des formations', d) + [liste])

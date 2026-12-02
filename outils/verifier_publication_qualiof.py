@@ -1,0 +1,216 @@
+"""Contrôle la concordance des sorties QualiOF avant publication."""
+from html import unescape
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+from approbations_qualiof import verifier_approbations
+from chiffres import appliquer, valeurs
+from fiches_map import FICHES, FICHES_FAQ_MODALITE, QUESTION_MODALITE
+from formations import catalogue
+from modalites_qualiof import instances_cours
+from pedagogie_qualiof import LIBELLES
+from sync_qualiof import Invalide, horodatage, lire_export
+
+
+RACINE = Path(__file__).resolve().parents[1]
+SITE = 'https://www.start-academia.fr'
+
+
+# Les FAQ d’offre renvoient à la fiche, tandis que les questions réglementaires
+# et les démonstrations restent libres de parler d’autres formats.
+FAQS_OFFRE = {
+    'index.html': 'Où ont lieu les formations ?',
+    'formation-ia-immobilier/index.html': 'Où se déroule la formation ?',
+    'formation-ia-nice/index.html': 'Où ont lieu les formations IA immobilier dans les Alpes-Maritimes ?',
+    'formation-immobilier-nice/index.html': 'Intervenez-vous en dehors de Nice ?',
+    'formation-loi-alur/index.html': 'Où suivre sa formation loi ALUR à Nice ?',
+    'formation-ia-directeur-agence-immobiliere/index.html': "Peut-on former toute l'équipe ensuite ?",
+    'formation-ia-reseau-mandataires/index.html': 'Comment connaître la modalité proposée pour mon réseau ?',
+}
+MODE_AFFIRME = re.compile(
+    r'\b(?:à distance|en (?:présentiel|distanciel|visio|individuel|groupe|format mixte)|'
+    r'formation en ligne|formation collective|dans (?:votre agence|nos locaux))\b', re.I,
+)
+
+
+# Formulations explicites de la modalité générale dans un programme libre.
+# Les mentions de visio, de groupe ou d'outils dans les exercices ne sont pas interprétées.
+MODE_PROGRAMME = re.compile(
+    r'(?:^|\n)\s*(?:[-*]\s+)?(?:\*\*)?'
+    r'(?:Modalité\s*:\s*(?:\*\*)?|(?:La formation se déroule|Formation) en )'
+    r'(présentiel|distanciel|mixte)(?=\s*(?:[.·*]|$))',
+    re.I,
+)
+
+
+class CatalogueHTML(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.cartes = {}
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if 'data-a-valider' in attrs:
+            raise Invalide('catalogue : entrée de repli détectée')
+        if tag == 'article' and 'carte-f' in attrs.get('class', '').split():
+            ident = attrs.get('id')
+            if not ident or ident in self.cartes:
+                raise Invalide('catalogue : identité de carte absente ou dupliquée')
+            self.cartes[ident] = (float(attrs['data-heures']), int(attrs['data-appr']))
+
+
+def objets_jsonld(contenu):
+    for bloc in re.findall(r'<script type="application/ld\+json">(.*?)</script>', contenu, re.S):
+        doc = json.loads(bloc)
+        yield from doc.get('@graph', [doc])
+
+
+def texte(fragment):
+    return ' '.join(unescape(re.sub(r'<[^>]+>', '', fragment)).split())
+
+
+def verifier_libelle(contenu, emplacement, libelle):
+    balises = re.findall(rf'<span data-qualiof-modalite="{emplacement}">(.*?)</span>', contenu, re.S)
+    if len(balises) != 1 or unescape(balises[0]) != libelle:
+        raise Invalide(f'{emplacement} : libellé visible différent de QualiOF')
+
+
+def verifier_faq(contenu, objets, question, reponse_attendue=None):
+    visibles = [texte(r) for q, r in re.findall(
+        r'<details><summary>(.*?)</summary><p>(.*?)</p></details>', contenu, re.S,
+    ) if texte(q) == question]
+    structurees = [
+        ' '.join(q['acceptedAnswer']['text'].split())
+        for obj in objets if obj.get('@type') == 'FAQPage'
+        for q in obj['mainEntity'] if ' '.join(q['name'].split()) == question
+    ]
+    if len(visibles) != 1 or visibles != structurees:
+        raise Invalide('FAQ : réponse sur les modalités absente ou divergente du JSON-LD')
+    reponse = visibles[0]
+    if reponse_attendue is not None and reponse != reponse_attendue:
+        raise Invalide('FAQ : réponse sur les modalités différente de QualiOF')
+    if reponse_attendue is None and (not re.search(r'\bmodalités?\b', reponse, re.I) or MODE_AFFIRME.search(reponse)):
+        raise Invalide('FAQ commerciale : modalité affirmée sans programme QualiOF')
+
+
+def verifier_pedagogie(contenu, donnees, emplacement):
+    champs = re.findall(r'<div data-qualiof-pedagogie="([^"]+)"><dt>(.*?)</dt><dd>(.*?)</dd></div>',
+                        contenu, re.S)
+    attends = [(f'{emplacement}:{champ}', LIBELLES[champ], valeur)
+               for champ, valeur in donnees.items() if valeur]
+    visibles = [
+        (marqueur, unescape(libelle), unescape(texte.replace('<br>', '\n')))
+        for marqueur, libelle, texte in champs
+    ]
+    if visibles != attends or len(champs) != contenu.count('data-qualiof-pedagogie='):
+        raise Invalide(f'{emplacement} : données pédagogiques visibles différentes de QualiOF')
+    if any(re.search(r'<[^>]*>', texte.replace('<br>', '')) for _, _, texte in champs):
+        raise Invalide(f'{emplacement} : balise inattendue dans le texte pédagogique')
+
+
+def verifier_fiche(contenu, slug, modalite, pedagogie):
+    verifier_pedagogie(contenu, pedagogie, 'fiche')
+    verifier_libelle(contenu, 'fiche', modalite['libelle'])
+    (format_visible,) = re.findall(r'<li><strong>Format&nbsp;:</strong>(.*?)</li>', contenu, re.S)
+    if texte(format_visible) != ' '.join(modalite['libelle'].split()):
+        raise Invalide(f'fiche {slug} : format visible différent de QualiOF')
+    objets = list(objets_jsonld(contenu))
+    (cours,) = [obj for obj in objets if obj.get('@type') == 'Course']
+    if cours.get('hasCourseInstance') != instances_cours(modalite, cours['timeRequired']):
+        raise Invalide(f'fiche {slug} : CourseInstance différent de QualiOF')
+    if slug in FICHES_FAQ_MODALITE:
+        verifier_libelle(contenu, 'faq', modalite['libelle'])
+        attendu = ' '.join(f'{modalite["libelle"]}.{FICHES_FAQ_MODALITE[slug]}'.split())
+        verifier_faq(contenu, objets, texte(QUESTION_MODALITE), attendu)
+
+
+def verifier():
+    export = lire_export()
+    verifier_approbations(export)
+    fiches, _ = catalogue()
+    attendu = {f['id']: (f['heures'], f['ind']['apprenantsFormes']) for f in fiches}
+    if len(attendu) != len(fiches):
+        raise Invalide('catalogue : collision entre ancres calculées')
+    html = (RACINE / 'formations/index.html').read_text(encoding='utf-8')
+    pages = CatalogueHTML()
+    pages.feed(html)
+    if pages.cartes != attendu:
+        raise Invalide('catalogue : cartes, durées ou effectifs différents du candidat')
+    if not re.search(r'>Toutes<span class="ch-nb">' + str(len(fiches)) + r'</span>', html):
+        raise Invalide('catalogue : compteur visible différent du candidat')
+    for fiche in fiches:
+        code = fiche['modalite']['code']
+        if any(m.upper().replace('É', 'E') != code for m in MODE_PROGRAMME.findall(fiche['corps'])):
+            raise Invalide('programme : mode annoncé dans le texte différent de la modalité QualiOF')
+    modalites = {f['id']: f['modalite'] for f in fiches}
+    pedagogies = {f['id']: f['pedagogie'] for f in fiches}
+    blocs_cartes = dict(re.findall(r'<article class="carte-f" id="([^"]+)"[^>]*>(.*?)</article>', html, re.S))
+    if blocs_cartes.keys() != modalites.keys():
+        raise Invalide('catalogue : cartes de modalités manquantes')
+    for ident, corps in blocs_cartes.items():
+        verifier_pedagogie(corps, pedagogies[ident], 'catalogue')
+        libelle = modalites[ident]['libelle']
+        verifier_libelle(corps, 'catalogue', libelle)
+        (modalite_visible,) = re.findall(r'<dt>Modalité</dt><dd>(.*?)</dd>', corps, re.S)
+        if texte(modalite_visible) != ' '.join(libelle.split()):
+            raise Invalide('catalogue : modalité visible différente de QualiOF')
+    if re.search(r'<dt>Modalités</dt>', html):
+        raise Invalide('catalogue : modalité commune hors des fiches QualiOF')
+    (communs,) = re.findall(r'<aside class="communs"[^>]*>(.*?)</aside>', html, re.S)
+    if any(texte(t) in {'Méthodes', 'Évaluation', 'Délai d’accès', 'Formateurs', *LIBELLES.values()}
+           for t in re.findall(r'<dt>(.*?)</dt>', communs, re.S)):
+        raise Invalide('catalogue : données pédagogiques génériques dans le bloc commun')
+    (liste,) = [x for x in objets_jsonld(html) if x.get('@type') == 'ItemList']
+    cours_attendus = {f'{SITE}/formations/#{ident}': instances_cours(modalite)
+                      for ident, modalite in modalites.items()}
+    cours = {e['item']['url']: e['item'].get('hasCourseInstance') for e in liste['itemListElement']}
+    if (liste['numberOfItems'] != len(fiches) or len(liste['itemListElement']) != len(fiches)
+            or cours != cours_attendus):
+        raise Invalide('catalogue : ItemList ou CourseInstance différent de QualiOF')
+
+    sitemap = ET.parse(RACINE / 'sitemap.xml')
+    urls_sitemap = [e.text for e in sitemap.findall('.//{*}loc')]
+    for ident, slug in FICHES.items():
+        url = f'{SITE}/formations/{slug}/'
+        chemin = RACINE / 'formations' / slug / 'index.html'
+        if ident not in attendu:
+            if chemin.exists() or url in urls_sitemap:
+                raise Invalide(f'fiche historique {slug} : retrait du catalogue à traiter explicitement')
+        else:
+            contenu_fiche = chemin.read_text(encoding='utf-8')
+            if urls_sitemap.count(url) != 1 or f'<link rel="canonical" href="{url}">' not in contenu_fiche:
+                raise Invalide(f'fiche {slug} : canonical ou sitemap incohérent')
+            verifier_fiche(contenu_fiche, slug, modalites[ident], pedagogies[ident])
+
+    fiches_publics = {f'formations/{slug}/index.html' for slug in FICHES.values()}
+
+    compteurs = {**valeurs(export['indicateurs']['total']), 'nbFormations': str(len(fiches))}
+    for page in RACINE.rglob('index.html'):
+        if '.git' in page.relative_to(RACINE).parts:
+            continue
+        contenu = page.read_text(encoding='utf-8')
+        chemin = page.relative_to(RACINE).as_posix()
+        if chemin not in fiches_publics and chemin != 'formations/index.html':
+            objets = list(objets_jsonld(contenu))
+            if any(obj.get('@type') == 'Course' and 'hasCourseInstance' in obj for obj in objets):
+                raise Invalide('page sans programme QualiOF : CourseInstance non justifié')
+            if chemin in FAQS_OFFRE:
+                verifier_faq(contenu, objets, FAQS_OFFRE[chemin])
+        for champ, valeur in compteurs.items():
+            if appliquer(contenu, champ, valeur)[0] != contenu:
+                raise Invalide(f'statistiques : valeur {champ} non synchronisée')
+    print(f'{horodatage()} · contrôle du candidat · {len(export["programmes"])} programmes, '
+          f'{len(fiches)} cartes, modalités, FAQ, fiches, sitemap et compteurs concordants.')
+
+
+if __name__ == '__main__':
+    try:
+        verifier()
+    except Invalide as erreur:
+        sys.exit(f'{horodatage()} · contrôle du candidat · {erreur}.')
+    except (OSError, ValueError, KeyError, TypeError, ET.ParseError):
+        sys.exit(f'{horodatage()} · contrôle du candidat · fichier absent, illisible ou incomplet.')
