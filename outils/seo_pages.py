@@ -153,10 +153,13 @@ def parcours_ia_immobilier():
     return '\n    '.join(articles)
 
 
+# Les groupes partagent les mêmes coupures avec Exo 2 et la police de secours.
+titre_ia_groupes = (('Formation', 'IA appliquée'), ('aux métiers', 'de l’immobilier'))
+titre_ia = ' '.join(partie for groupe in titre_ia_groupes for partie in groupe)
 ecrire('formation-ia-immobilier/',
  'Formation IA immobilier pour agents et agences | Start Academia',
  "Appliquez l’IA à vos dossiers immobiliers : prospection, avis de valeur, mandat et suivi vendeur. Parcours pour agents, mandataires et équipes d’agence.",
- "Formation IA appliquée aux métiers de l’immobilier",
+ titre_ia,
  "Apprenez à utiliser l’IA pour préparer vos rendez-vous, suivre vos mandats et organiser votre travail. Comparez les parcours et découvrez des applications sur des dossiers immobiliers.",
  '''  <div class="bloc">
     <h2>Pourquoi intégrer l’intelligence artificielle dans son activité immobilière&nbsp;?</h2>
@@ -280,6 +283,25 @@ ecrire('formation-ia-immobilier/',
   ("Où se déroule la formation&nbsp;?", "La modalité est indiquée dans le catalogue. Le lieu de la session est précisé pour le programme retenu."),
   ("Comment utiliser l’IA avec des dossiers clients&nbsp;?", "Vous apprenez à choisir les informations utiles, à anonymiser les données personnelles et à régler les outils selon les bonnes pratiques RGPD.")],
  libelle_appel="Choisir mon parcours de formation IA immobilier")
+
+page_ia = racine / 'formation-ia-immobilier' / 'index.html'
+groupes_ia = ' '.join(
+    '<span>' + ' '.join(f'<span>{h.escape(partie)}</span>' for partie in groupe) + '</span>'
+    for groupe in titre_ia_groupes
+)
+style_titre_ia = '''<style>
+.page-tete .titre-ia-immobilier { text-wrap: wrap; }
+.titre-ia-immobilier > span { display: block; }
+@media (max-width: 640px), (min-width: 1060px) {
+  .titre-ia-immobilier > span > span { display: block; }
+}
+</style>
+'''
+html_ia = page_ia.read_text()
+html_ia = html_ia.replace('<link rel="stylesheet" href="/styles.css">\n',
+                          '<link rel="stylesheet" href="/styles.css">\n' + style_titre_ia, 1)
+html_ia = html_ia.replace(f'<h1>{titre_ia}</h1>', f'<h1 class="titre-ia-immobilier">{groupes_ia}</h1>', 1)
+page_ia.write_text(html_ia)
 
 # ---------------------------------------------------------------- 2. Formation ChatGPT immobilier
 ecrire('formation-chatgpt-immobilier/',

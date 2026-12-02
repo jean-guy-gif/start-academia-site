@@ -20,6 +20,13 @@
 <link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <link rel="stylesheet" href="/styles.css">
+<style>
+.page-tete .titre-ia-immobilier { text-wrap: wrap; }
+.titre-ia-immobilier > span { display: block; }
+@media (max-width: 640px), (min-width: 1060px) {
+  .titre-ia-immobilier > span > span { display: block; }
+}
+</style>
 <script src="/suivi.js" defer></script>
 <script src="/copier.js" defer></script>
 <script src="/semaine.js" defer></script>
@@ -63,7 +70,7 @@
 <section class="page-tete">
   <div class="contenu">
     <nav class="fil" aria-label="Fil d'Ariane"><a href="/">Accueil</a> <span aria-hidden="true">/</span> Formation IA appliquée aux métiers de l’immobilier</nav>
-    <h1>Formation IA appliquée aux métiers de l’immobilier</h1>
+    <h1 class="titre-ia-immobilier"><span><span>Formation</span> <span>IA appliquée</span></span> <span><span>aux métiers</span> <span>de l’immobilier</span></span></h1>
     <p class="promesse">Apprenez à utiliser l’IA pour préparer vos rendez-vous, suivre vos mandats et organiser votre travail. Comparez les parcours et découvrez des applications sur des dossiers immobiliers.</p>
     <a class="action" href="https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte" rel="noopener">Choisir mon parcours de formation IA immobilier<svg aria-hidden="true"><use href="#fleche"/></svg></a>
   </div>
