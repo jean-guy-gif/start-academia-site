@@ -2320,43 +2320,205 @@ p { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) { .eq-vue, .eq-vue figcaption { transition: none; } }
 
 /* === Décor de fin d'année (du 1er décembre au 6 janvier, classe « noel » posée par logo.js) ===
-   Discret : une guirlande fine en haut du site, quelques lumières dans le film, un sapin de nœuds avant le pied de page.
+   Version du 03/12/2026, rendue plus visible à la demande de Jean-Guy : guirlande à vraies ampoules en haut de
+   toutes les pages, bonnet sur le logo, neige légère et vœux dans le film, grand sapin de nœuds avant le pied de page.
    Aucune couleur de marque modifiée, aucun son, aucune bibliothèque. Tout est masqué hors période. */
-.noel-lueurs, .noel-voeux { display: none; }
-.noel .entete::before, .noel .entete::after { content: ""; position: absolute; inset: 0 0 auto; height: 18px; pointer-events: none; background-repeat: repeat-x; background-size: 232px 18px; }
-.noel .entete::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='232' height='18' viewBox='0 0 232 18'%3E%3Cpath d='M0 1Q58 12 116 1T232 1' fill='none' stroke='%23b9cdff' stroke-opacity='.5' stroke-width='.8'/%3E%3Cg%3E%3Ccircle cx='29' cy='8.6' r='2.1' fill='%23b9cdff'/%3E%3Ccircle cx='58' cy='9.7' r='2.1' fill='%23fff'/%3E%3Ccircle cx='87' cy='8.6' r='2.1' fill='%236988ee'/%3E%3Ccircle cx='145' cy='8.6' r='2.1' fill='%23fff'/%3E%3Ccircle cx='174' cy='9.7' r='2.1' fill='%23fe5500'/%3E%3Ccircle cx='203' cy='8.6' r='2.1' fill='%23b9cdff'/%3E%3C/g%3E%3C/svg%3E"); }
-.noel .entete::before { filter: blur(3px); opacity: .55; animation: noel-guirlande 4.6s ease-in-out infinite alternate; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='232' height='18' viewBox='0 0 232 18'%3E%3Ccircle cx='29' cy='8.6' r='4.6' fill='%23b9cdff'/%3E%3Ccircle cx='58' cy='9.7' r='4.6' fill='%23fff'/%3E%3Ccircle cx='87' cy='8.6' r='4.6' fill='%236988ee'/%3E%3Ccircle cx='145' cy='8.6' r='4.6' fill='%23fff'/%3E%3Ccircle cx='174' cy='9.7' r='4.6' fill='%23fe5500'/%3E%3Ccircle cx='203' cy='8.6' r='4.6' fill='%23b9cdff'/%3E%3C/svg%3E"); }
-@keyframes noel-guirlande { from { opacity: .3; } to { opacity: .9; } }
-.noel .noel-lueurs { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-.noel-lueurs i { position: absolute; width: var(--t, 5px); height: var(--t, 5px); border-radius: 50%; background: var(--c, #fff); box-shadow: 0 0 10px 2px var(--c, #fff); opacity: .5; animation: noel-lueur var(--d, 8s) ease-in-out var(--r, 0s) infinite alternate; }
-.noel-lueurs i:nth-child(1) { left: 8%; top: 22%; --t: 4px; --d: 9s; }
-.noel-lueurs i:nth-child(2) { left: 19%; top: 78%; --c: #b9cdff; --d: 7s; --r: -2s; }
-.noel-lueurs i:nth-child(3) { left: 31%; top: 14%; --c: #b9cdff; --t: 3px; --d: 11s; --r: -5s; }
-.noel-lueurs i:nth-child(4) { left: 44%; top: 88%; --t: 4px; --d: 8s; --r: -1s; }
-.noel-lueurs i:nth-child(5) { left: 52%; top: 19%; --c: #fe5500; --t: 4px; --d: 10s; --r: -3s; }
-.noel-lueurs i:nth-child(6) { left: 61%; top: 13%; --t: 3px; --d: 7.5s; --r: -4s; }
-.noel-lueurs i:nth-child(7) { left: 69%; top: 84%; --c: #b9cdff; --d: 9.5s; --r: -6s; }
-.noel-lueurs i:nth-child(8) { left: 77%; top: 15%; --c: #b9cdff; --t: 6px; --d: 12s; --r: -2.5s; }
-.noel-lueurs i:nth-child(9) { left: 86%; top: 30%; --t: 3px; --d: 8.5s; --r: -7s; }
-.noel-lueurs i:nth-child(10) { left: 93%; top: 68%; --c: #fe5500; --t: 3px; --d: 10.5s; --r: -1.5s; }
-.noel-lueurs i:nth-child(11) { left: 4%; top: 58%; --c: #b9cdff; --t: 3px; --d: 9s; --r: -3.5s; }
-.noel-lueurs i:nth-child(12) { left: 38%; top: 94%; --t: 4px; --d: 7s; --r: -5.5s; }
-.noel-lueurs i:nth-child(13) { left: 96%; top: 16%; --t: 4px; --d: 11.5s; --r: -4.5s; }
-.noel-lueurs i:nth-child(14) { left: 58%; top: 92%; --c: #b9cdff; --t: 3px; --d: 8s; --r: -6.5s; }
-@keyframes noel-lueur { from { opacity: .12; transform: translateY(6px) scale(.85); } to { opacity: .8; transform: translateY(-12px) scale(1.1); } }
-.noel .noel-voeux { display: flex; align-items: center; gap: 14px; margin-top: 30px; padding: 10px 20px 10px 14px; border-radius: 999px; border: 1px solid rgb(185 205 255 / .28); background: rgb(11 16 51 / .45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font: .8125rem var(--mono); text-align: left; }
-.noel-voeux svg { flex: none; overflow: visible; }
-.nv-fils path { fill: none; stroke: rgb(185 205 255 / .55); stroke-width: 1.2; stroke-linejoin: round; }
-.nv-noeuds circle { fill: #b9cdff; animation: noel-noeud 3.4s ease-in-out infinite alternate; }
-.nv-noeuds circle:nth-child(3n) { fill: #fff; animation-delay: -1.2s; }
-.nv-noeuds circle:nth-child(4n) { animation-delay: -2.3s; }
-.nv-cime { fill: var(--orange); filter: drop-shadow(0 0 5px rgb(254 85 0 / .9)); }
-@keyframes noel-noeud { from { opacity: .45; } to { opacity: 1; } }
+.noel-neige, .noel-voeux, .noel-mot { display: none; }
+/* Guirlande : le fil et les ampoules (::after de l'en-tête), deux halos qui scintillent en alternance */
+.noel .entete::after, .noel .entete::before, .noel .entete .barre::before { content: ""; position: absolute; inset: 0 0 auto; height: 30px; pointer-events: none; background-repeat: repeat-x; background-size: 264px 30px; }
+.noel .entete::after { z-index: 1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='264' height='30' viewBox='0 0 264 30'%3E%3Cpath d='M0 2Q66 20 132 2T264 2' fill='none' stroke='%23dfe7ff' stroke-opacity='.75' stroke-width='1.2'/%3E%3Cg fill='%23dfe7ff' fill-opacity='.8'%3E%3Crect x='20.500' y='7.500' width='3' height='4' rx='1'/%3E%3Crect x='42.500' y='10.200' width='3' height='4' rx='1'/%3E%3Crect x='64.500' y='11' width='3' height='4' rx='1'/%3E%3Crect x='86.500' y='10.200' width='3' height='4' rx='1'/%3E%3Crect x='108.500' y='7.500' width='3' height='4' rx='1'/%3E%3Crect x='152.500' y='7.500' width='3' height='4' rx='1'/%3E%3Crect x='174.500' y='10.200' width='3' height='4' rx='1'/%3E%3Crect x='196.500' y='11' width='3' height='4' rx='1'/%3E%3Crect x='218.500' y='10.200' width='3' height='4' rx='1'/%3E%3Crect x='240.500' y='7.500' width='3' height='4' rx='1'/%3E%3C/g%3E%3Cellipse cx='22' cy='15.500' rx='4' ry='5' fill='%23fe5500'/%3E%3Cellipse cx='44' cy='18.200' rx='4' ry='5' fill='%23ffffff'/%3E%3Cellipse cx='66' cy='19' rx='4' ry='5' fill='%236988ee'/%3E%3Cellipse cx='88' cy='18.200' rx='4' ry='5' fill='%23ffd166'/%3E%3Cellipse cx='110' cy='15.500' rx='4' ry='5' fill='%23b9cdff'/%3E%3Cellipse cx='154' cy='15.500' rx='4' ry='5' fill='%23ffffff'/%3E%3Cellipse cx='176' cy='18.200' rx='4' ry='5' fill='%23fe5500'/%3E%3Cellipse cx='198' cy='19' rx='4' ry='5' fill='%23b9cdff'/%3E%3Cellipse cx='220' cy='18.200' rx='4' ry='5' fill='%236988ee'/%3E%3Cellipse cx='242' cy='15.500' rx='4' ry='5' fill='%23ffd166'/%3E%3C/svg%3E"); }
+.noel .entete::before, .noel .entete .barre::before { filter: blur(5px); animation: noel-guirlande 1.9s ease-in-out infinite alternate; }
+.noel .entete::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='264' height='30' viewBox='0 0 264 30'%3E%3Ccircle cx='22' cy='15.500' r='9' fill='%23fe5500'/%3E%3Ccircle cx='66' cy='19' r='9' fill='%236988ee'/%3E%3Ccircle cx='110' cy='15.500' r='9' fill='%23b9cdff'/%3E%3Ccircle cx='176' cy='18.200' r='9' fill='%23fe5500'/%3E%3Ccircle cx='220' cy='18.200' r='9' fill='%236988ee'/%3E%3C/svg%3E"); }
+.noel .entete .barre::before { animation-delay: -1.9s; animation-direction: alternate-reverse; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='264' height='30' viewBox='0 0 264 30'%3E%3Ccircle cx='44' cy='18.200' r='9' fill='%23ffffff'/%3E%3Ccircle cx='88' cy='18.200' r='9' fill='%23ffd166'/%3E%3Ccircle cx='154' cy='15.500' r='9' fill='%23ffffff'/%3E%3Ccircle cx='198' cy='19' r='9' fill='%23b9cdff'/%3E%3Ccircle cx='242' cy='15.500' r='9' fill='%23ffd166'/%3E%3C/svg%3E"); }
+@keyframes noel-guirlande { from { opacity: .15; } to { opacity: 1; } }
+/* Bonnet posé sur le logo de l'en-tête */
+.noel .entete .marque { position: relative; }
+.noel .entete .marque::before { content: ""; position: absolute; left: 13px; top: -12px; z-index: 2; width: 30px; height: 24px; transform: rotate(14deg); pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 25C6 11 19 3 32 7c-5 3-6 9-2 18z' fill='%23fe5500'/%3E%3Cpath d='M5 25C6 11 19 3 32 7c-9 0-17 6-19 18z' fill='%23ff7a33'/%3E%3Crect x='2' y='22' width='31' height='8.500' rx='4.250' fill='%23fff'/%3E%3Ccircle cx='33.500' cy='7' r='5' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); }
+/* Neige légère : dans le film d'ouverture et sur le dernier écran */
+.noel .noel-neige { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.noel-neige i { position: absolute; top: -12px; left: calc(var(--x) * 1%); width: var(--t, 5px); height: var(--t, 5px); border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px rgb(255 255 255 / .6); opacity: var(--o, .8); animation: noel-neige var(--d, 11s) linear var(--r, 0s) infinite; }
+@keyframes noel-neige { from { transform: translate3d(0, -4vh, 0); } to { transform: translate3d(var(--v, 4vw), 106vh, 0); } }
+.noel-neige i:nth-child(6n+1) { --t: 7px; --o: .9; }
+.noel-neige i:nth-child(6n+2) { --t: 3px; --o: .6; }
+.noel-neige i:nth-child(6n+3) { --t: 5px; --o: .75; }
+.noel-neige i:nth-child(6n+4) { --t: 4px; --o: .55; }
+.noel-neige i:nth-child(6n+5) { --t: 6px; --o: .85; }
+.noel-neige i:nth-child(6n) { --t: 9px; --o: .45; filter: blur(1.5px); }
+.noel-neige i:nth-child(1) { --x: 3; --d: 12s; --r: -1s; --v: 5vw; }
+.noel-neige i:nth-child(2) { --x: 9; --d: 15s; --r: -7s; --v: -3vw; }
+.noel-neige i:nth-child(3) { --x: 14; --d: 10s; --r: -4s; --v: 4vw; }
+.noel-neige i:nth-child(4) { --x: 19; --d: 17s; --r: -11s; --v: 2vw; }
+.noel-neige i:nth-child(5) { --x: 24; --d: 11s; --r: -2s; --v: -4vw; }
+.noel-neige i:nth-child(6) { --x: 29; --d: 19s; --r: -9s; --v: 6vw; }
+.noel-neige i:nth-child(7) { --x: 33; --d: 13s; --r: -6s; --v: 3vw; }
+.noel-neige i:nth-child(8) { --x: 38; --d: 16s; --r: -13s; --v: -2vw; }
+.noel-neige i:nth-child(9) { --x: 42; --d: 9s; --r: -3s; --v: 5vw; }
+.noel-neige i:nth-child(10) { --x: 47; --d: 14s; --r: -8s; --v: -5vw; }
+.noel-neige i:nth-child(11) { --x: 51; --d: 12s; --r: -5s; --v: 2vw; }
+.noel-neige i:nth-child(12) { --x: 56; --d: 18s; --r: -15s; --v: 4vw; }
+.noel-neige i:nth-child(13) { --x: 60; --d: 10s; --r: -1.5s; --v: -3vw; }
+.noel-neige i:nth-child(14) { --x: 64; --d: 15s; --r: -10s; --v: 6vw; }
+.noel-neige i:nth-child(15) { --x: 68; --d: 11s; --r: -6.5s; --v: 3vw; }
+.noel-neige i:nth-child(16) { --x: 72; --d: 17s; --r: -12s; --v: -4vw; }
+.noel-neige i:nth-child(17) { --x: 76; --d: 13s; --r: -2.5s; --v: 5vw; }
+.noel-neige i:nth-child(18) { --x: 80; --d: 20s; --r: -16s; --v: -2vw; }
+.noel-neige i:nth-child(19) { --x: 84; --d: 9.5s; --r: -4.5s; --v: 4vw; }
+.noel-neige i:nth-child(20) { --x: 88; --d: 14s; --r: -9.5s; --v: -5vw; }
+.noel-neige i:nth-child(21) { --x: 92; --d: 12s; --r: -7.5s; --v: 2vw; }
+.noel-neige i:nth-child(22) { --x: 96; --d: 16s; --r: -14s; --v: -3vw; }
+.noel-neige i:nth-child(23) { --x: 6; --d: 18s; --r: -17s; --v: 3vw; }
+.noel-neige i:nth-child(24) { --x: 17; --d: 13s; --r: -8.5s; --v: -4vw; }
+.noel-neige i:nth-child(25) { --x: 27; --d: 10.5s; --r: -5.5s; --v: 6vw; }
+.noel-neige i:nth-child(26) { --x: 36; --d: 21s; --r: -19s; --v: 2vw; }
+.noel-neige i:nth-child(27) { --x: 45; --d: 11.5s; --r: -0.5s; --v: -2vw; }
+.noel-neige i:nth-child(28) { --x: 54; --d: 16.5s; --r: -11.5s; --v: 5vw; }
+.noel-neige i:nth-child(29) { --x: 63; --d: 12.5s; --r: -3.5s; --v: -5vw; }
+.noel-neige i:nth-child(30) { --x: 71; --d: 19.5s; --r: -18s; --v: 4vw; }
+.noel-neige i:nth-child(31) { --x: 79; --d: 10s; --r: -6s; --v: 3vw; }
+.noel-neige i:nth-child(32) { --x: 86; --d: 15.5s; --r: -12.5s; --v: -3vw; }
+.noel-neige i:nth-child(33) { --x: 91; --d: 13.5s; --r: -10.5s; --v: 5vw; }
+.noel-neige i:nth-child(34) { --x: 98; --d: 17.5s; --r: -14.5s; --v: -4vw; }
+/* Vœux dans le film d'ouverture */
+.noel .noel-mot { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 16px; padding: 8px 15px 8px 12px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .35); background: linear-gradient(90deg, rgb(254 85 0 / .32), rgb(47 68 206 / .38)); color: #fff; font: .8125rem var(--mono); width: fit-content; }
+.noel-mot svg { color: #ffd166; animation: noel-flocon 9s linear infinite; }
+@keyframes noel-flocon { to { transform: rotate(360deg); } }
+/* Grand sapin de nœuds avant le pied de page */
+.noel .noel-voeux { display: grid; justify-items: center; gap: 14px; margin-top: 38px; color: #fff; }
+.noel-voeux svg { width: clamp(120px, 14vw, 170px); height: auto; overflow: visible; filter: drop-shadow(0 0 22px rgb(105 136 238 / .55)); }
+.noel-voeux p { max-width: 30ch; font: 500 1.15rem/1.35 var(--titre); }
+.nv-fils path { fill: none; stroke: rgb(185 205 255 / .75); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.nv-noeuds circle { fill: #fff; animation: noel-noeud 1.7s ease-in-out infinite alternate; filter: drop-shadow(0 0 4px #fff); }
+.nv-noeuds circle:nth-child(3n) { fill: var(--orange); filter: drop-shadow(0 0 6px rgb(254 85 0 / .95)); animation-delay: -.6s; }
+.nv-noeuds circle:nth-child(3n+1) { fill: #ffd166; filter: drop-shadow(0 0 6px rgb(255 209 102 / .9)); animation-delay: -1.2s; }
+.nv-noeuds circle:nth-child(4n) { fill: var(--bleu-p); animation-delay: -1.5s; }
+.nv-cime { fill: #ffd166; filter: drop-shadow(0 0 9px rgb(255 209 102 / 1)); animation: noel-noeud 2.4s ease-in-out infinite alternate; }
+@keyframes noel-noeud { from { opacity: .3; } to { opacity: 1; } }
 @media (max-width: 640px) {
-  .noel .entete::before, .noel .entete::after { height: 14px; background-size: 180px 14px; }
-  .noel-lueurs i:nth-child(n+9) { display: none; }
-  .noel .noel-voeux { border-radius: 20px; }
+  .noel .entete::after, .noel .entete::before, .noel .entete .barre::before { height: 24px; background-size: 211px 24px; }
+  .noel .entete .marque::before { left: 9px; top: -11px; width: 26px; height: 21px; }
+  .noel-neige i:nth-child(n+19) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .noel .entete::before, .noel-lueurs i, .nv-noeuds circle { animation: none; }
+  .noel .entete::before, .noel .entete .barre::before, .nv-noeuds circle, .nv-cime, .noel-mot svg { animation: none; opacity: .8; }
+  .noel-neige i { animation: none; top: calc(var(--x) * 0.9%); }
 }
+
+/* === Accueil : les 8 étapes, curseur « Sans IA / Avec l'IA » (03/12/2026, allumage.js) ===
+   Par défaut (sans script) tout est allumé et les deux textes se lisent l'un sous l'autre.
+   Avec le script (.al-js), une étape éteinte est grise et en pointillés ; allumée, sa carte se retourne. */
+.allumage { --ia: 1; position: relative; isolation: isolate; overflow: clip; padding: clamp(90px, 10vw, 150px) var(--bord) clamp(80px, 9vw, 130px); background: var(--nuit); color: #fff; }
+.allumage::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: calc(.05 + var(--ia) * .95); transition: opacity .8s; background: radial-gradient(55% 45% at 86% 6%, rgb(254 85 0 / .38), transparent 70%), radial-gradient(70% 55% at 8% 28%, rgb(47 68 206 / .8), transparent 72%), radial-gradient(60% 45% at 62% 100%, rgb(105 136 238 / .45), transparent 70%); }
+.allumage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(rgb(185 205 255 / .16) 1px, transparent 1.3px); background-size: 24px 24px; }
+.al-tete { max-width: 920px; margin-bottom: 36px; }
+.al-tete .surtitre { color: var(--bleu-p); }
+.al-tete h2 { font-size: clamp(2.4rem, 5vw, 4.4rem); }
+.al-tete h2 span { background: linear-gradient(90deg, var(--bleu-p), #ffb08a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.al-chapo { margin-top: 18px; max-width: 62ch; font-size: 1.15rem; line-height: 1.5; color: rgb(255 255 255 / .82); }
+/* La commande : elle reste en vue pendant que l'on parcourt les étapes */
+.al-commande { position: sticky; top: 92px; z-index: 5; display: grid; grid-template-columns: auto minmax(180px, 1fr) auto auto; align-items: center; gap: 4px 18px; margin-bottom: 68px; padding: 12px 22px; border-radius: 26px; background: rgb(11 16 51 / .82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgb(185 205 255 / .28); box-shadow: 0 24px 50px -24px rgb(0 0 0 / .85); }
+.al-commande[hidden] { display: none; }
+.al-bouton { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .32); background: transparent; color: #fff; font: 600 .95rem var(--texte); cursor: pointer; transition: background .3s, color .3s, border-color .3s, box-shadow .3s; }
+.al-bouton:hover { border-color: #fff; }
+.al-bouton:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+.allumage[data-cran="0"] .al-b-sans { background: #fff; border-color: #fff; color: var(--nuit); }
+.allumage[data-cran="8"] .al-b-avec { background: var(--orange); border-color: var(--orange); color: var(--nuit); box-shadow: 0 0 26px rgb(254 85 0 / .6); }
+.al-piste { display: grid; align-items: center; height: 48px; }
+#al-curseur { -webkit-appearance: none; appearance: none; width: 100%; height: 48px; margin: 0; background: transparent; cursor: grab; touch-action: pan-y; }
+#al-curseur:active { cursor: grabbing; }
+#al-curseur::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--bleu-m), var(--orange)) 0 0 / calc(var(--ia) * 100%) 100% no-repeat, rgb(255 255 255 / .18); }
+#al-curseur::-moz-range-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--bleu-m), var(--orange)) 0 0 / calc(var(--ia) * 100%) 100% no-repeat, rgb(255 255 255 / .18); }
+#al-curseur::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 46px; height: 46px; margin-top: -18px; border-radius: 50%; border: 3px solid #fff; background: var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5' fill='none' stroke='%230b1033' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 24px no-repeat; box-shadow: 0 0 0 8px rgb(254 85 0 / .22), 0 0 30px rgb(254 85 0 / .75); }
+#al-curseur::-moz-range-thumb { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; background: var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5' fill='none' stroke='%230b1033' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 24px no-repeat; box-shadow: 0 0 0 8px rgb(254 85 0 / .22), 0 0 30px rgb(254 85 0 / .75); }
+#al-curseur:focus-visible { outline: none; }
+#al-curseur:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--nuit), 0 0 0 8px #fff, 0 0 30px rgb(254 85 0 / .75); }
+#al-curseur:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--nuit), 0 0 0 8px #fff, 0 0 30px rgb(254 85 0 / .75); }
+.al-compte { display: flex; gap: 20px; margin: 0; font: .8rem var(--mono); color: rgb(255 255 255 / .8); white-space: nowrap; }
+.al-compte strong { margin-right: 2px; font: 500 1.6rem var(--titre); color: #fff; font-variant-numeric: tabular-nums; }
+.al-aide { grid-column: 1 / -1; margin: 0; text-align: center; font: .76rem var(--mono); color: var(--bleu-p); }
+.al-touche .al-aide { display: none; }
+/* Les huit cartes, reliées par un fil comme une guirlande */
+.al-etapes { --ecart: 22px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 50px var(--ecart); margin: 0; padding: 0; list-style: none; }
+.al-etape { position: relative; display: flex; flex-direction: column; padding: 36px 20px 22px; border-radius: 22px; scroll-margin-top: 200px; background: linear-gradient(165deg, rgb(47 68 206 / .55), rgb(20 28 88 / .85)); border: 1px solid rgb(185 205 255 / .45); box-shadow: 0 30px 60px -34px rgb(47 68 206 / .95), inset 0 1px 0 rgb(255 255 255 / .14); transition: background .7s, border-color .7s, box-shadow .7s; }
+.al-num { position: absolute; top: -21px; left: 20px; z-index: 2; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--orange); color: var(--nuit); font: 500 1.1rem var(--titre); box-shadow: 0 0 0 6px rgb(254 85 0 / .22), 0 0 30px 5px rgb(254 85 0 / .8); transition: background .5s, color .5s, box-shadow .5s; }
+.al-etape::before { content: ""; position: absolute; top: -2px; left: calc(-100% + 62px - var(--ecart)); z-index: 1; width: calc(100% - 42px + var(--ecart)); height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--orange), var(--bleu-p), var(--orange)); box-shadow: 0 0 14px rgb(254 85 0 / .75); transition: background .5s, box-shadow .5s, opacity .5s; }
+.al-etape:nth-child(4n+1)::before { display: none; }
+.al-rang { font: .74rem var(--mono); color: var(--bleu-p); }
+.al-etape h3 { margin: 4px 0 8px; font-size: 1.65rem; transition: color .5s; }
+.al-geste { font-size: .95rem; line-height: 1.45; color: rgb(255 255 255 / .78); }
+.al-faces { display: grid; align-content: start; flex: 1; margin-top: 16px; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / .16); }
+.al-face { font-size: .95rem; line-height: 1.5; }
+.al-face-sans { margin-bottom: 16px; color: rgb(255 255 255 / .7); }
+.al-cote { display: inline-block; margin-bottom: 8px; padding: 4px 10px; border-radius: 999px; font: .7rem var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+.al-face-sans .al-cote { background: rgb(255 255 255 / .12); color: rgb(255 255 255 / .75); }
+.al-face-avec .al-cote { background: var(--orange); color: var(--nuit); }
+.al-outils { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.al-outils li { padding: 5px 10px; border-radius: 8px; border: 1px solid rgb(255 255 255 / .26); background: rgb(255 255 255 / .15); color: #fff; font: .74rem var(--mono); }
+.al-outils li.process { background: transparent; border-style: dashed; }
+.al-gain { position: relative; margin-top: 12px; padding-left: 18px; font: 500 1rem/1.35 var(--titre); color: #fff; text-wrap: pretty; }
+.al-gain::before { content: ""; position: absolute; left: 0; top: .45em; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 10px rgb(254 85 0 / .9); }
+.al-gain strong { font-weight: 500; font-size: 1.12em; color: #ffb48f; }
+.al-guides { margin-top: 12px; font: .74rem/1.7 var(--mono); color: var(--bleu-p); }
+.al-guides a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / .45); margin-right: 8px; }
+.al-guides a:hover { text-decoration-color: var(--orange); }
+/* Avec le script : cartes qui se retournent, étapes éteintes en gris */
+.al-js .al-faces { perspective: 1100px; }
+.al-js .al-face { grid-area: 1 / 1; margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .85s var(--sortie), opacity .35s; }
+.al-js .al-face-avec { transform: rotateX(-180deg); opacity: 0; }
+.al-js .allumee .al-face-avec { transform: none; opacity: 1; }
+.al-js .allumee .al-face-sans { transform: rotateX(180deg); opacity: 0; }
+.al-js .al-face-sans::after { content: "0 outil. Tout à la main."; display: block; width: fit-content; margin-top: 14px; padding: 8px 12px; border-radius: 10px; border: 1px dashed rgb(255 255 255 / .3); font: .74rem var(--mono); color: rgb(255 255 255 / .55); }
+.al-js .al-etape:not(.allumee) { background: rgb(255 255 255 / .03); border: 1px dashed rgb(255 255 255 / .18); box-shadow: none; cursor: pointer; }
+.al-js .al-etape:not(.allumee):hover { border-color: rgb(255 255 255 / .45); }
+.al-js .al-etape:not(.allumee) .al-num { background: #161c4a; color: rgb(255 255 255 / .6); box-shadow: 0 0 0 1px rgb(255 255 255 / .3); }
+.al-js .al-etape:not(.allumee)::before { background: rgb(255 255 255 / .16); box-shadow: none; }
+.al-js .al-etape:not(.allumee) h3 { color: rgb(255 255 255 / .62); }
+.al-js .al-etape.allumee { animation: al-pose .7s var(--sortie); }
+.al-js .al-etape.allumee .al-num { animation: al-eclat .9s ease-out; }
+.allumage[data-cran="8"] .al-etape.allumee .al-num { animation: al-scintille 1.6s ease-in-out calc(var(--i, 0) * .2s) infinite alternate; }
+@keyframes al-scintille { from { box-shadow: 0 0 0 5px rgb(254 85 0 / .18), 0 0 18px 2px rgb(254 85 0 / .55); } to { box-shadow: 0 0 0 9px rgb(254 85 0 / .28), 0 0 46px 12px rgb(254 85 0 / .95); } }
+@keyframes al-pose { 0% { transform: translateY(10px) scale(.97); } 55% { transform: translateY(-4px) scale(1.015); } 100% { transform: none; } }
+@keyframes al-eclat { 0% { transform: scale(.6); box-shadow: 0 0 0 0 rgb(254 85 0 / .9), 0 0 0 0 rgb(254 85 0 / .8); } 45% { transform: scale(1.3); box-shadow: 0 0 0 16px rgb(254 85 0 / 0), 0 0 60px 14px rgb(254 85 0 / .95); } 100% { transform: none; } }
+.al-bilan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px 40px; margin-top: 56px; padding-top: 30px; border-top: 1px solid rgb(255 255 255 / .16); }
+.al-phrase { max-width: 36ch; font: 500 clamp(1.2rem, 1.9vw, 1.6rem)/1.3 var(--titre); }
+.al-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
+.al-lien { color: #fff; text-underline-offset: 4px; text-decoration-color: var(--orange); }
+@media (max-width: 1180px) {
+  .al-etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .al-etape:nth-child(4n+1)::before { display: block; }
+  .al-etape:nth-child(odd)::before { display: none; }
+}
+@media (max-width: 760px) {
+  .al-commande { top: 78px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; margin-bottom: 54px; padding: 10px 12px; border-radius: 22px; }
+  .al-bouton { min-height: 40px; padding: 0 12px; font-size: .85rem; }
+  .al-compte { grid-column: 1 / -1; justify-content: center; gap: 16px; font-size: .74rem; }
+  .al-compte strong { font-size: 1.25rem; }
+  .al-etapes { grid-template-columns: 1fr; gap: 44px; }
+  .al-etape::before, .al-etape:nth-child(4n+1)::before { display: none; }
+  .al-etape { scroll-margin-top: 230px; }
+  .al-aide { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .allumage::before, .al-etape, .al-num, .al-etape::before, .al-js .al-face, .al-bouton { transition: none; }
+  .al-js .al-etape.allumee, .al-js .al-etape.allumee .al-num, .allumage[data-cran="8"] .al-etape.allumee .al-num { animation: none; }
+}
+
+/* === Academia Juridique : vraies captures de l'outil (03/12/2026) === */
+.jur-visuel { position: relative; margin: 30px 0 30px 30px; padding-bottom: 34px; }
+.outil.large .jur-visuel .ecran-o { margin: 0; }
+.ecran-o.jur { min-height: 0; border-radius: 16px; background: #f5f6f8; }
+.jur-question { margin: 14px 14px 12px 22%; padding: 12px 14px; border-radius: 14px 14px 4px 14px; background: #fff; border: 1px solid rgb(16 21 58 / .1); color: var(--encre); font-size: .9rem; line-height: 1.45; }
+.jur-question span { display: block; margin-bottom: 4px; font: .68rem var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--gris); }
+.ecran-o.jur img { display: block; width: 128%; max-width: none; height: auto; margin: 0 14px; border-radius: 12px 0 0 0; }
+.jur-sources { position: absolute; right: -14px; bottom: 0; width: 56%; height: auto; border-radius: 14px; border: 4px solid #fff; box-shadow: 0 26px 50px -18px rgb(4 8 40 / .75); transform: perspective(1200px) rotateY(-9deg) rotateZ(1.2deg); transition: transform .6s var(--sortie); }
+@media (hover: hover) { .outil:hover .jur-sources { transform: perspective(1200px) translateY(-6px); } }
+.jur-etapes { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; counter-reset: jur; }
+.jur-etapes li { position: relative; padding-left: 34px; counter-increment: jur; font-size: .95rem; }
+.jur-etapes li::before { content: counter(jur); position: absolute; left: 0; top: -1px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgb(185 205 255 / .5); font: .72rem var(--mono); color: var(--bleu-p); }
+.jur-mention { margin-top: 14px; font: .72rem/1.5 var(--mono); opacity: .7; }
+@media (max-width: 1000px) {
+  .jur-visuel { margin: 0; padding-bottom: 96px; }
+  .ecran-o.jur img { width: 205%; }
+  .jur-question { margin-left: 10%; }
+  .jur-sources { right: 8px; width: 88%; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .jur-sources { transition: none; } }

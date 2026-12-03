@@ -95,6 +95,7 @@
             <h1 id="titre"><span class="h1-sujet">Formation IA et ChatGPT pour les professionnels de l'immobilier · Nice et Côte d’Azur</span> Votre métier. <span class="h1-accroche">Boosté à l'IA.</span></h1>
       <p class="promesse">Des formateurs de terrain qui rendent chaque étape de la transaction plus rapide, avec l'IA et nos outils maison.</p>
       <div class="vt-actions"><a class="action" href="https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte" rel="noopener">Réserver mon appel découverte<svg aria-hidden="true"><use href="#fleche"/></svg></a><a class="lien-demo" href="#demo">Essayer la démo</a></div>
+      <p class="noel-mot"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Belles fêtes de fin d'année</p>
       <p class="confiance"><span><svg aria-hidden="true"><use href="#etoile"/></svg>239 avis Google, note 5,0</span><span data-qualiof="apprenantsFormes">272 apprenants formés</span><span class="conf-qualiopi"><img src="/img/qualiopi.webp" width="235" height="106" alt="Certifié Qualiopi"></span></p>
     </div>
     <div class="chapitres" aria-hidden="true">
@@ -105,7 +106,7 @@
     </div>
     <ol class="index-ch" aria-hidden="true"><li data-ch="0"><span>L'arrivée</span><i></i></li><li data-ch="1"><span>Le terrain</span><i></i></li><li data-ch="2"><span>L'agence</span><i></i></li><li data-ch="3"><span>La formation</span><i></i></li></ol>
     <div class="voyage-fin"><p>Bienvenue en formation.</p><div class="vf-actions"><a class="action" href="#demo">Essayer sur un vrai bien<svg aria-hidden="true"><use href="#fleche"/></svg></a><a class="lien-demo" href="https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte" rel="noopener">ou réserver un appel</a></div></div>
-    <div class="noel-lueurs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="noel-neige" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p class="indice" aria-hidden="true">Faites défiler</p>
     <a class="passer" href="#equipe">Passer l'introduction</a>
   </div>
@@ -228,124 +229,105 @@
   </div>
 </section>
 
-<!-- 4. La chaîne : on entre dans chaque étape -->
-<section class="chaine" id="chaine" aria-labelledby="titre-chaine">
-  <h2 id="titre-chaine" class="cache-texte">La méthode, étape par étape</h2>
-  <div class="scene">
-
-    <article class="maillon actif" id="m1">
-      <div class="visuel"><img src="/img/agence.webp" width="2000" height="1117" loading="lazy" alt="Une vitrine d'agence immobilière éclairée en orange dans une rue pavée de la Côte d'Azur à la nuit tombée ; un agent travaille sur son ordinateur."></div>
-      <div class="texte">
-        <p class="rang">Étape 1 sur 8</p>
+<!-- 4. Les 8 étapes : un curseur « sans IA / avec l'IA » allume les étapes une à une (allumage.js, 03/12/2026) -->
+<section class="allumage" id="chaine" aria-labelledby="titre-chaine">
+  <div class="al-tete">
+    <p class="surtitre">La méthode, étape par étape</p>
+    <h2 id="titre-chaine">Le même métier. <span>Sans IA, puis avec.</span></h2>
+    <p class="al-chapo">Les huit étapes de la vente ne changent pas. Ce qui change, c'est ce que vous avez en main à chacune&nbsp;: un outil, un process, et le résultat qui va avec.</p>
+  </div>
+  <div class="al-commande" hidden>
+    <button type="button" class="al-bouton al-b-sans" data-vers="0">Sans IA</button>
+    <div class="al-piste"><input type="range" id="al-curseur" min="0" max="8" step="1" value="8" aria-label="Nombre d'étapes de la vente travaillées avec l'IA"></div>
+    <button type="button" class="al-bouton al-b-avec" data-vers="8">Avec l'IA</button>
+    <p class="al-compte" aria-live="polite"><span><strong id="al-n">8</strong>/8 étapes avec l'IA</span><span><strong id="al-o">9</strong> <span id="al-o-mot">outils en main</span></span></p>
+    <p class="al-aide">Faites glisser la poignée&nbsp;: les étapes s'allument une à une.</p>
+  </div>
+  <ol class="al-etapes">
+      <li class="al-etape" id="m1">
+        <span class="al-num" aria-hidden="true">1</span>
+        <p class="al-rang">Étape 1 sur 8</p>
         <h3>Prospection</h3>
-        <p class="geste">Repérer les propriétaires de votre secteur, puis leur parler au bon moment.</p>
-        <dl><dt>Avant</dt><dd>Des heures de repérage et de courriers rédigés un par un.</dd><dt>Avec l'IA</dt><dd>Un dossier d'adresse complet en quelques minutes et des messages personnalisés, avec Academia Secteur et Academia Vivre ici.</dd></dl>
-        <p class="guides"><span>Le guide&nbsp;:</span> <a href="/ia-prospection-immobiliere/">Prospecter avec l'IA</a> <a href="/prospection-immobiliere-sans-pige/">Prospecter sans pige</a></p>
-        <p class="preuve"><span>Une agence niçoise a récupéré <strong>150 lots en gestion</strong>.</span></p>
-      </div>
-    </article>
-
-    <article class="maillon" id="m2">
-      <div class="visuel graphique" role="presentation">
-        <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="rgb(255 255 255 / .35)" fill="none"><path d="M120 180 300 120 470 260 380 430 520 600 260 660 160 470 300 330 470 260M300 330 380 430M160 470 260 660"/></g><g fill="#fff"><circle cx="120" cy="180" r="4"/><circle cx="300" cy="120" r="4"/><circle cx="380" cy="430" r="4"/><circle cx="520" cy="600" r="4"/><circle cx="260" cy="660" r="4"/><circle cx="160" cy="470" r="4"/></g><circle cx="300" cy="330" r="10" fill="#fe5500"/><circle cx="300" cy="330" r="26" fill="none" stroke="#fe5500" stroke-opacity=".5"/><circle cx="470" cy="260" r="6" fill="#fe5500"/></svg>
-      </div>
-      <div class="texte">
-        <p class="rang">Étape 2 sur 8</p>
+        <p class="al-geste">Repérer les propriétaires de votre secteur, puis leur parler au bon moment.</p>
+        <div class="al-faces">
+          <div class="al-face al-face-sans"><p class="al-cote">Sans IA</p><p>Des heures de repérage et de courriers rédigés un par un.</p></div>
+          <div class="al-face al-face-avec"><p class="al-cote">Avec l'IA</p><p>Un dossier d'adresse complet en quelques minutes et des messages personnalisés, avec Academia Secteur et Academia Vivre ici.</p><ul class="al-outils" aria-label="Outils et process de l'étape"><li>Academia Secteur</li><li>Academia Vivre ici</li></ul><p class="al-gain">Une agence niçoise a récupéré <strong>150 lots en gestion</strong>.</p><p class="al-guides"><span>Le guide&nbsp;:</span> <a href="/ia-prospection-immobiliere/">Prospecter avec l'IA</a> <a href="/prospection-immobiliere-sans-pige/">Prospecter sans pige</a></p></div>
+        </div>
+      </li>
+      <li class="al-etape" id="m2">
+        <span class="al-num" aria-hidden="true">2</span>
+        <p class="al-rang">Étape 2 sur 8</p>
         <h3>Découverte</h3>
-        <p class="geste">Comprendre le vendeur&nbsp;: son projet, ses motivations, ses freins, sa façon de décider.</p>
-        <dl><dt>Avant</dt><dd>Le profil du vendeur se devine au fil des rendez-vous.</dd><dt>Avec l'IA</dt><dd>Son profil et la manière de lui parler avant le rendez-vous avec Academia Profiling, ses documents analysés avec Gemini Notebook.</dd></dl>
-        <p class="preuve"><span>Nos apprenants augmentent leur <strong>taux de transformation de plus de 25&nbsp;%</strong>.</span></p>
-      </div>
-    </article>
-
-    <article class="maillon" id="m3">
-      <div class="visuel"><img src="/img/r1.webp" width="2000" height="1117" loading="lazy" alt="Un agent immobilier en rendez-vous avec un couple de propriétaires autour d'une table de cuisine, un ordinateur ouvert, la mer visible par la porte-fenêtre au crépuscule."></div>
-      <div class="texte">
-        <p class="rang">Étape 3 sur 8</p>
+        <p class="al-geste">Comprendre le vendeur&nbsp;: son projet, ses motivations, ses freins, sa façon de décider.</p>
+        <div class="al-faces">
+          <div class="al-face al-face-sans"><p class="al-cote">Sans IA</p><p>Le profil du vendeur se devine au fil des rendez-vous.</p></div>
+          <div class="al-face al-face-avec"><p class="al-cote">Avec l'IA</p><p>Son profil et la manière de lui parler avant le rendez-vous avec Academia Profiling, ses documents analysés avec Gemini Notebook.</p><ul class="al-outils" aria-label="Outils et process de l'étape"><li>Academia Profiling</li><li>Gemini Notebook</li></ul><p class="al-gain">Nos apprenants augmentent leur <strong>taux de transformation de plus de 25&nbsp;%</strong>.</p></div>
+        </div>
+      </li>
+      <li class="al-etape" id="m3">
+        <span class="al-num" aria-hidden="true">3</span>
+        <p class="al-rang">Étape 3 sur 8</p>
         <h3>Estimation</h3>
-        <p class="geste">Justifier un prix réaliste, comparables à l'appui.</p>
-        <dl><dt>Avant</dt><dd>Des comparables cherchés à la main et un prix difficile à défendre.</dd><dt>Avec l'IA</dt><dd>Une analyse comparative claire et un avis de valeur argumenté, avec Academia ACM.</dd></dl>
-        <p class="guides"><span>Le guide&nbsp;:</span> <a href="/ia-estimation-immobiliere/">Estimer avec l'IA</a></p>
-        <p class="preuve"><span>Brian a repris <strong>2 exclusivités</strong> dans la semaine qui a suivi la formation.</span></p>
-      </div>
-    </article>
-
-    <article class="maillon" id="m4">
-      <div class="visuel"><img src="/img/mandat.webp" width="2000" height="1117" loading="lazy" alt="Gros plan sur une main qui signe un mandat au stylo plume, un trousseau de clés et un téléphone posés sur le bureau en bois."></div>
-      <div class="texte">
-        <p class="rang">Étape 4 sur 8</p>
+        <p class="al-geste">Justifier un prix réaliste, comparables à l'appui.</p>
+        <div class="al-faces">
+          <div class="al-face al-face-sans"><p class="al-cote">Sans IA</p><p>Des comparables cherchés à la main et un prix difficile à défendre.</p></div>
+          <div class="al-face al-face-avec"><p class="al-cote">Avec l'IA</p><p>Une analyse comparative claire et un avis de valeur argumenté, avec Academia ACM.</p><ul class="al-outils" aria-label="Outils et process de l'étape"><li>Academia ACM</li></ul><p class="al-gain">Brian a repris <strong>2 exclusivités</strong> dans la semaine qui a suivi la formation.</p><p class="al-guides"><span>Le guide&nbsp;:</span> <a href="/ia-estimation-immobiliere/">Estimer avec l'IA</a></p></div>
+        </div>
+      </li>
+      <li class="al-etape" id="m4">
+        <span class="al-num" aria-hidden="true">4</span>
+        <p class="al-rang">Étape 4 sur 8</p>
         <h3>Mandat</h3>
-        <p class="geste">Signer l'exclusivité, puis prouver au vendeur, semaine après semaine, que vous travaillez pour lui.</p>
-        <dl><dt>Avant</dt><dd>Le même argumentaire pour tous, et des vendeurs qui se sentent délaissés après la signature.</dd><dt>Avec l'IA</dt><dd>Un argumentaire adapté au vendeur et un process de suivi qui le tient informé, préparé avec l'IA.</dd></dl>
-        <p class="guides"><span>Le guide&nbsp;:</span> <a href="/ia-mandat-exclusif/">Rentrer un mandat exclusif</a> <a href="/ia-annonce-immobiliere/">Rédiger l'annonce</a></p>
-        <p class="preuve"><span>Esthel a obtenu une <strong>baisse de prix sur 80&nbsp;% de son stock</strong>.</span></p>
-      </div>
-    </article>
-
-    <article class="maillon" id="m5">
-      <div class="visuel graphique" role="presentation">
-        <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="rgb(255 255 255 / .3)"><circle cx="360" cy="400" r="70"/><circle cx="360" cy="400" r="150"/><circle cx="360" cy="400" r="230"/><circle cx="360" cy="400" r="310"/><circle cx="360" cy="400" r="390"/></g><circle cx="360" cy="400" r="9" fill="#fe5500"/><circle cx="210" cy="400" r="5" fill="#fff"/><circle cx="510" cy="400" r="5" fill="#fff"/></svg>
-      </div>
-      <div class="texte">
-        <p class="rang">Étape 5 sur 8</p>
+        <p class="al-geste">Signer l'exclusivité, puis prouver au vendeur, semaine après semaine, que vous travaillez pour lui.</p>
+        <div class="al-faces">
+          <div class="al-face al-face-sans"><p class="al-cote">Sans IA</p><p>Le même argumentaire pour tous, et des vendeurs qui se sentent délaissés après la signature.</p></div>
+          <div class="al-face al-face-avec"><p class="al-cote">Avec l'IA</p><p>Un argumentaire adapté au vendeur et un process de suivi qui le tient informé, préparé avec l'IA.</p><ul class="al-outils" aria-label="Outils et process de l'étape"><li class="process">Argumentaire sur mesure</li><li class="process">Process de suivi vendeur</li></ul><p class="al-gain">Esthel a obtenu une <strong>baisse de prix sur 80&nbsp;% de son stock</strong>.</p><p class="al-guides"><span>Le guide&nbsp;:</span> <a href="/ia-mandat-exclusif/">Rentrer un mandat exclusif</a> <a href="/ia-annonce-immobiliere/">Rédiger l'annonce</a></p></div>
+        </div>
+      </li>
+      <li class="al-etape" id="m5">
+        <span class="al-num" aria-hidden="true">5</span>
+        <p class="al-rang">Étape 5 sur 8</p>
         <h3>Acquéreurs</h3>
-        <p class="geste">Comprendre l'acquéreur et son projet de vie, pas seulement ses critères.</p>
-        <dl><dt>Avant</dt><dd>Une liste de critères notée au téléphone, des visites qui ne mènent nulle part.</dd><dt>Avec l'IA</dt><dd>Une découverte qui va jusqu'à sa vie dans le quartier, avec Academia Vivre ici et Academia Profiling.</dd></dl>
-        <p class="guides"><span>Le guide&nbsp;:</span> <a href="/ia-decouverte-acquereur/">Découverte acquéreur avec l'IA</a></p>
-        <p class="preuve"><span>Une agence du neuf a conclu une <strong>vente à plus d'un million d'euros</strong>.</span></p>
-      </div>
-    </article>
-
-    <article class="maillon" id="m6">
-      <div class="visuel"><img src="/img/visite.webp" width="2000" height="1117" loading="lazy" alt="Un agent fait visiter à un couple un appartement vide et lumineux, face à une grande baie vitrée qui donne sur la mer au coucher du soleil."></div>
-      <div class="texte">
-        <p class="rang">Étape 6 sur 8</p>
+        <p class="al-geste">Comprendre l'acquéreur et son projet de vie, pas seulement ses critères.</p>
+        <div class="al-faces">
+          <div class="al-face al-face-sans"><p class="al-cote">Sans IA</p><p>Une liste de critères notée au téléphone, des visites qui ne mènent nulle part.</p></div>
+          <div class="al-face al-face-avec"><p class="al-cote">Avec l'IA</p><p>Une découverte qui va jusqu'à sa vie dans le quartier, avec Academia Vivre ici et Academia Profiling.</p><ul class="al-outils" aria-label="Outils et process de l'étape"><li>Academia Vivre ici</li><li>Academia Profiling</li></ul><p class="al-gain">Une agence du neuf a conclu une <strong>vente à plus d'un million d'euros</strong>.</p><p class="al-guides"><span>Le guide&nbsp;:</span> <a href="/ia-decouverte-acquereur/">Découverte acquéreur avec l'IA</a></p></div>
+        </div>
+      </li>
+      <li class="al-etape" id="m6">
+        <span class="al-num" aria-hidden="true">6</span>
+        <p class="al-rang">Étape 6 sur 8</p>
         <h3>Visites et offres</h3>
-        <p class="geste">Sélectionner les bons biens, faire visiter, puis défendre l'offre devant le vendeur.</p>
-        <dl><dt>Avant</dt><dd>Des visites peu qualifiées et des offres présentées sans arguments.</dd><dt>Avec l'IA</dt><dd>Une sélection ciblée et des offres argumentées par le marché, avec Academia ACM et Academia Radar Acheteur.</dd></dl>
-        <p class="guides"><span>Le guide&nbsp;:</span> <a href="/ia-visite-immobiliere/">Préparer la visite</a> <a href="/ia-negociation-immobiliere/">Négocier l'offre</a></p>
-        <p class="preuve"><span>Mickael transforme <strong>3 offres sur 4 en compromis</strong>, contre 1 sur 2 auparavant, grâce à la valeur apportée par Gemini Notebook.</span></p>
-        <p class="preuve preuve-suite"><span>Un compte rendu de visite dicté sur place, prêt en <strong>1 minute</strong>, dans la langue du client.</span></p>
-      </div>
-    </article>
-
-    <article class="maillon" id="m7">
-      <div class="visuel graphique" role="presentation">
-        <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="rgb(255 255 255 / .28)" stroke-width="1.4"><path d="M-20 220C120 140 230 320 360 240S560 110 640 200"/><path d="M-20 300C140 220 250 400 380 320S580 190 640 280"/><path d="M-20 380C160 300 270 480 400 400S600 270 640 360"/><path d="M-20 560C100 480 300 660 440 580S600 460 640 550"/><path d="M-20 640C120 560 320 740 460 660S620 540 640 630"/></g><circle cx="380" cy="320" r="8" fill="#fe5500"/></svg>
-      </div>
-      <div class="texte">
-        <p class="rang">Étape 7 sur 8</p>
+        <p class="al-geste">Sélectionner les bons biens, faire visiter, puis défendre l'offre devant le vendeur.</p>
+        <div class="al-faces">
+          <div class="al-face al-face-sans"><p class="al-cote">Sans IA</p><p>Des visites peu qualifiées et des offres présentées sans arguments.</p></div>
+          <div class="al-face al-face-avec"><p class="al-cote">Avec l'IA</p><p>Une sélection ciblée et des offres argumentées par le marché, avec Academia ACM et Academia Radar Acheteur.</p><ul class="al-outils" aria-label="Outils et process de l'étape"><li>Academia ACM</li><li>Academia Radar Acheteur</li><li>Gemini Notebook</li></ul><p class="al-gain">Mickael transforme <strong>3 offres sur 4 en compromis</strong>, contre 1 sur 2 auparavant, grâce à la valeur apportée par Gemini Notebook.</p><p class="al-gain">Un compte rendu de visite dicté sur place, prêt en <strong>1 minute</strong>, dans la langue du client.</p><p class="al-guides"><span>Le guide&nbsp;:</span> <a href="/ia-visite-immobiliere/">Préparer la visite</a> <a href="/ia-negociation-immobiliere/">Négocier l'offre</a></p></div>
+        </div>
+      </li>
+      <li class="al-etape" id="m7">
+        <span class="al-num" aria-hidden="true">7</span>
+        <p class="al-rang">Étape 7 sur 8</p>
         <h3>Organisation</h3>
-        <p class="geste">Tenir son agenda, ses relances et ses priorités sans y passer ses soirées.</p>
-        <dl><dt>Avant</dt><dd>Des relances oubliées et des journées avalées par l'urgence.</dd><dt>Avec l'IA</dt><dd>Une semaine planifiée, des mails et comptes rendus rédigés en quelques minutes, avec ChatGPT et Claude.</dd></dl>
-        <p class="guides"><span>Le guide&nbsp;:</span> <a href="/formation-chatgpt-immobilier/">ChatGPT pour l'immobilier</a> <a href="/formation-claude-immobilier/">Claude pour l'immobilier</a></p>
-        <p class="preuve"><span>Nos apprenants gagnent <strong>8 heures par semaine</strong> en moyenne.</span></p>
-      </div>
-    </article>
-
-    <article class="maillon" id="m8">
-      <div class="visuel graphique" role="presentation">
-        <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="rgb(255 255 255 / .35)"><circle cx="180" cy="200" r="3"/><circle cx="260" cy="200" r="3"/><circle cx="340" cy="200" r="3"/><circle cx="420" cy="200" r="3"/><circle cx="180" cy="300" r="3"/><circle cx="260" cy="300" r="3"/><circle cx="420" cy="300" r="3"/><circle cx="180" cy="400" r="3"/><circle cx="340" cy="400" r="3"/><circle cx="420" cy="400" r="3"/><circle cx="180" cy="500" r="3"/><circle cx="260" cy="500" r="3"/><circle cx="340" cy="500" r="3"/><circle cx="420" cy="500" r="3"/><circle cx="260" cy="600" r="3"/><circle cx="340" cy="600" r="3"/></g><g stroke="rgb(255 255 255 / .3)" fill="none"><path d="M180 200H420M180 400H420M260 300V600"/></g><circle cx="340" cy="300" r="9" fill="#fe5500"/><circle cx="260" cy="400" r="6" fill="#fe5500"/></svg>
-      </div>
-      <div class="texte">
-        <p class="rang">Étape 8 sur 8</p>
+        <p class="al-geste">Tenir son agenda, ses relances et ses priorités sans y passer ses soirées.</p>
+        <div class="al-faces">
+          <div class="al-face al-face-sans"><p class="al-cote">Sans IA</p><p>Des relances oubliées et des journées avalées par l'urgence.</p></div>
+          <div class="al-face al-face-avec"><p class="al-cote">Avec l'IA</p><p>Une semaine planifiée, des mails et comptes rendus rédigés en quelques minutes, avec ChatGPT et Claude.</p><ul class="al-outils" aria-label="Outils et process de l'étape"><li>ChatGPT</li><li>Claude</li></ul><p class="al-gain">Nos apprenants gagnent <strong>8 heures par semaine</strong> en moyenne.</p><p class="al-guides"><span>Le guide&nbsp;:</span> <a href="/formation-chatgpt-immobilier/">ChatGPT pour l'immobilier</a> <a href="/formation-claude-immobilier/">Claude pour l'immobilier</a></p></div>
+        </div>
+      </li>
+      <li class="al-etape" id="m8">
+        <span class="al-num" aria-hidden="true">8</span>
+        <p class="al-rang">Étape 8 sur 8</p>
         <h3>Administratif</h3>
-        <p class="geste">Traiter les documents, la conformité et les tâches répétitives.</p>
-        <dl><dt>Avant</dt><dd>Des diagnostics, règlements et dossiers lus ligne à ligne, des tâches refaites chaque semaine.</dd><dt>Avec l'IA</dt><dd>Des synthèses de documents, des réponses juridiques vérifiées et des tâches automatisées, avec Gemini Notebook, Academia Juridique et nos outils IA.</dd></dl>
-        <p class="preuve"><span><strong>30&nbsp;% de temps gagné</strong> sur l'administratif, et une réponse juridique en <strong>30&nbsp;secondes</strong>.</span></p>
-        <a class="action compacte suite" href="https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte" rel="noopener">Parler de votre agence<svg aria-hidden="true"><use href="#fleche"/></svg></a>
-      </div>
-    </article>
-
-    <nav class="carte" aria-label="Aller à une étape">
-      <svg viewBox="0 0 240 150" aria-hidden="true">
-        <line x1="18" y1="110" x2="50" y2="40"/><line x1="50" y1="40" x2="86" y2="96"/><line x1="86" y1="96" x2="118" y2="30"/><line x1="118" y1="30" x2="150" y2="112"/><line x1="150" y1="112" x2="180" y2="54"/><line x1="180" y1="54" x2="208" y2="120"/><line x1="208" y1="120" x2="234" y2="64"/><line x1="50" y1="40" x2="118" y2="30"/><line x1="86" y1="96" x2="150" y2="112"/>
-        <circle cx="18" cy="110" r="5"/><circle cx="50" cy="40" r="5"/><circle cx="86" cy="96" r="5"/><circle cx="118" cy="30" r="5"/><circle cx="150" cy="112" r="5"/><circle cx="180" cy="54" r="5"/><circle cx="208" cy="120" r="5"/><circle cx="234" cy="64" r="5"/>
-      </svg>
-      <ol>
-        <li><a href="#m1">Prospection <span>1</span></a></li><li><a href="#m2">Découverte <span>2</span></a></li><li><a href="#m3">Estimation <span>3</span></a></li><li><a href="#m4">Mandat <span>4</span></a></li><li><a href="#m5">Acquéreurs <span>5</span></a></li><li><a href="#m6">Visites et offres <span>6</span></a></li><li><a href="#m7">Organisation <span>7</span></a></li><li><a href="#m8">Administratif <span>8</span></a></li>
-      </ol>
-    </nav>
+        <p class="al-geste">Traiter les documents, la conformité et les tâches répétitives.</p>
+        <div class="al-faces">
+          <div class="al-face al-face-sans"><p class="al-cote">Sans IA</p><p>Des diagnostics, règlements et dossiers lus ligne à ligne, des tâches refaites chaque semaine.</p></div>
+          <div class="al-face al-face-avec"><p class="al-cote">Avec l'IA</p><p>Des synthèses de documents, des réponses juridiques vérifiées et des tâches automatisées, avec Gemini Notebook, Academia Juridique et nos outils IA.</p><ul class="al-outils" aria-label="Outils et process de l'étape"><li>Gemini Notebook</li><li>Academia Juridique</li></ul><p class="al-gain"><strong>30&nbsp;% de temps gagné</strong> sur l'administratif, et une réponse juridique en <strong>30&nbsp;secondes</strong>.</p></div>
+        </div>
+      </li>
+  </ol>
+  <div class="al-bilan">
+    <p class="al-phrase" id="al-phrase">Huit étapes, neuf outils et un process pour chacune. Reste à voir ce que cela donne sur votre semaine.</p>
+    <div class="al-actions"><a class="action compacte" href="https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte" rel="noopener">Parler de votre agence<svg aria-hidden="true"><use href="#fleche"/></svg></a><a class="al-lien" href="/formation-ia-immobilier/" data-suivi="allumage-ma-semaine">Calculer mon temps gagné, tâche par tâche</a></div>
   </div>
 </section>
 
@@ -504,15 +486,21 @@
 
     <!-- Juridic Assistant -->
     <article class="outil large">
-      <div class="ecran-o" aria-hidden="true">
-        <div class="eo-barre"><i></i><i></i><i></i><span>Academia Juridique</span></div>
-        <div class="eo-chat"><p class="q">Le mandat exclusif peut-il être résilié avant 3 mois&nbsp;?</p><p class="r"><b>En principe non&nbsp;: l'exclusivité est ferme pendant 3 mois.</b> Ensuite, dénonciation possible à tout moment par lettre recommandée, avec un préavis de 15 jours. Exception&nbsp;: mandat signé hors agence ou à distance, le vendeur dispose de 14 jours pour se rétracter.<span>Décret du 20 juillet 1972, art. 78 · Code de la consommation, art. L221-18</span></p></div>
+      <div class="jur-visuel">
+        <div class="ecran-o jur">
+          <div class="eo-barre"><i></i><i></i><i></i><span>Academia Juridique</span></div>
+          <p class="jur-question"><span>La question, tapée ou dictée</span>J'ai un mandat exclusif depuis 2 mois et mon client a pris une offre de particulier à particulier. Aucune clause de mon mandat ne lui permettait de vendre en direct. Comment ça se passe maintenant&nbsp;?</p>
+          <img src="/img/juridique-reponse.webp" width="1200" height="772" loading="lazy" alt="Capture d'écran d'Academia Juridique : une réponse sourcée, 3 textes officiels et 2 arrêts cités. Elle distingue l'offre reçue de la vente conclue et renvoie à l'article 6 de la loi Hoguet, à l'article 78 du décret du 20 juillet 1972, à l'article 1231-5 du Code civil et à un arrêt de la Cour de cassation du 16 novembre 2016.">
+        </div>
+        <img class="jur-sources" src="/img/juridique-sources.webp" width="720" height="453" loading="lazy" alt="Capture d'écran : les sources citées par Academia Juridique, avec un lien vers chaque texte : loi Hoguet, décret du 20 juillet 1972, Code civil et deux arrêts de la Cour de cassation.">
       </div>
       <div class="o-texte">
         <p class="o-etape">Mandat · Compromis</p>
         <h3>Academia Juridique <span class="badge-b">Nouvelle version bientôt</span></h3>
         <p>Vos questions juridiques du quotidien (loi Hoguet, mandats, mentions obligatoires, DPE) traitées en quelques secondes, avec la source citée.</p>
         <div class="o-gains"><div><strong>30&nbsp;secondes</strong><span>au lieu d'attendre le retour du juriste</span></div></div>
+        <ol class="jur-etapes"><li>Vous posez la question, au clavier ou à la voix.</li><li>L'outil cherche les textes et la jurisprudence.</li><li>Vous lisez la réponse, chaque source en lien.</li></ol>
+        <p class="jur-mention">Information juridique générale&nbsp;: elle ne remplace pas l'avis d'un avocat ou d'un notaire.</p>
         <p class="o-acces">Sur demande</p>
       </div>
     </article>
@@ -572,6 +560,7 @@
 
 <!-- 11. Appel final -->
 <section class="final" id="rdv" aria-labelledby="titre-final">
+  <div class="noel-neige noel-neige-fin" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <img src="/img/final.webp" width="1920" height="1080" loading="lazy" alt="">
   <div class="contenu">
     <p class="surtitre">Prochaine étape</p>
@@ -579,7 +568,10 @@
     <p>30 minutes pour repérer les étapes où l'IA vous fera gagner le plus de temps et de mandats. Gratuit et sans engagement.</p>
     <a class="action" href="https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte" rel="noopener">Réserver mon appel découverte<svg aria-hidden="true"><use href="#fleche"/></svg></a>
     <p class="tel">Vous préférez appeler&nbsp;? <a href="tel:+33610230060">06 10 23 00 60</a></p>
-    <p class="noel-voeux"><svg viewBox="0 0 120 118" width="60" height="59" aria-hidden="true"><g class="nv-fils"><path d="M60 12 48 36 36 60 24 84h72L84 60 72 36zM48 36h24M36 60h48M48 36l12 24 12-24M36 60l12 24 12-24 12 24 12-24M60 84v22"/></g><g class="nv-noeuds"><circle cx="48" cy="36" r="3"/><circle cx="72" cy="36" r="3"/><circle cx="36" cy="60" r="3"/><circle cx="60" cy="60" r="3"/><circle cx="84" cy="60" r="3"/><circle cx="24" cy="84" r="3"/><circle cx="48" cy="84" r="3"/><circle cx="72" cy="84" r="3"/><circle cx="96" cy="84" r="3"/><circle cx="60" cy="106" r="3"/></g><circle class="nv-cime" cx="60" cy="12" r="5"/></svg><span>Toute l'équipe vous souhaite de belles fêtes de fin d'année.</span></p>
+    <div class="noel-voeux">
+      <svg viewBox="0 0 140 150" width="140" height="150" aria-hidden="true"><g class="nv-fils"><path d="M70 14 52 46 34 78 16 110h108L106 78 88 46zM52 46h36M34 78h72M52 46l18 32 18-32M34 78l18 32 18-32 18 32 18-32M70 110v26M58 136h24"/></g><g class="nv-noeuds"><circle cx="52" cy="46" r="4.5"/><circle cx="88" cy="46" r="4.5"/><circle cx="34" cy="78" r="4.5"/><circle cx="70" cy="78" r="4.5"/><circle cx="106" cy="78" r="4.5"/><circle cx="16" cy="110" r="4.5"/><circle cx="52" cy="110" r="4.5"/><circle cx="88" cy="110" r="4.5"/><circle cx="124" cy="110" r="4.5"/><circle cx="61" cy="62" r="3.4"/><circle cx="79" cy="94" r="3.4"/><circle cx="43" cy="94" r="3.4"/></g><path class="nv-cime" d="M70 2l3.6 8 8.7 1-6.5 5.9 1.8 8.6-7.6-4.4-7.6 4.4 1.8-8.6-6.5-5.9 8.7-1z"/></svg>
+      <p>Toute l'équipe Start Academia vous souhaite de belles fêtes de fin d'année.</p>
+    </div>
     <img class="final-qualiopi" src="/img/qualiopi.webp" width="235" height="106" alt="Certifié Qualiopi, processus certifié, République française" loading="lazy">
   </div>
 </section>
@@ -599,57 +591,29 @@
 <div class="barre-mobile"><a class="action" href="https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte" rel="noopener">Réserver mon appel découverte<svg aria-hidden="true"><use href="#fleche"/></svg></a></div>
 
 <script>
-// Pilote la chaîne qui avance au défilement, l'en-tête et la barre d'action mobile.
+// Pilote l'en-tête et la barre d'action mobile au défilement.
 (() => {
-  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const entete = document.querySelector('.entete');
-  const chaine = document.querySelector('.chaine');
-  const maillons = [...document.querySelectorAll('.maillon')];
-  const points = [...document.querySelectorAll('.carte circle')];
-  const lignes = [...document.querySelectorAll('.carte li')];
   const barre = document.querySelector('.barre-mobile');
   const final = document.querySelector('#rdv');
-  const large = matchMedia('(min-width: 1001px)');
-  let avant = 0, attente = false, actuel = -1;
-
-  const ratio = (el) => { const r = el.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
-
+  let avant = 0, attente = false;
   const maj = () => {
     attente = false;
     const y = scrollY;
     entete.classList.toggle('pleine', y > 40);
     entete.classList.toggle('masquee', y > avant && y > innerHeight * 1.2);
     avant = y;
-    if (!calme && large.matches) {
-      const p = ratio(chaine) * maillons.length;
-      const k = Math.min(maillons.length - 1, Math.floor(p));
-      if (k !== actuel) {
-        actuel = k;
-        maillons.forEach((m, i) => m.classList.toggle('actif', i === k));
-        points.forEach((c, i) => { c.classList.toggle('ici', i === k); c.classList.toggle('fait', i < k); });
-        lignes.forEach((l, i) => l.classList.toggle('ici', i === k));
-      }
-    }
     barre.classList.toggle('visible', y > innerHeight * 1.5 && final.getBoundingClientRect().top > innerHeight);
   };
   addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
   addEventListener('resize', maj);
   maj();
-
-  // Les liens vers une étape font défiler jusqu'à sa place dans la scène.
-  document.querySelectorAll('a[href^="#m"]').forEach((a) => a.addEventListener('click', (e) => {
-    if (calme || !large.matches) return;
-    e.preventDefault();
-    const i = +a.getAttribute('href').slice(2) - 1;
-    const haut = chaine.offsetTop + (chaine.offsetHeight - innerHeight) * (i + .5) / maillons.length;
-    scrollTo({ top: haut, behavior: 'smooth' });
-  }));
 })();
 </script>
 <script src="/suivi.js" defer></script>
 <script src="/portes.js" defer></script>
 <script src="/equipe.js" defer></script>
-<script src="/chaine.js" defer></script>
+<script src="/allumage.js" defer></script>
 <script src="/demo.js" defer></script>
 <script src="/voyage.js" defer></script>
 <script src="/logo.js" defer></script>
