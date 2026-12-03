@@ -1488,7 +1488,7 @@ ecrire('formation-ia-directeur-agence-immobiliere/',
           <fieldset class="semaine-etape"><legend>Gérer l'agence</legend><ul>
             <li class="tache"><label><input type="checkbox" data-gain="30"><span class="tache-nom">Traiter l'administratif&nbsp;: courriers, mails, comptes rendus</span><em class="tache-ia">30&nbsp;% de temps gagné</em></label></li>
             <li class="tache"><label><input type="checkbox" data-gain="50"><span class="tache-nom">Suivre la comptabilité&nbsp;: honoraires et commissions</span><em class="tache-ia">50&nbsp;% de temps gagné</em></label></li>
-            <li class="tache"><label><input type="checkbox" data-ia="2"><span class="tache-nom">Répondre à une question juridique de l'équipe</span><em class="tache-ia">2&nbsp;min avec la méthode</em></label></li>
+            <li class="tache"><label><input type="checkbox" data-ia="0.5"><span class="tache-nom">Répondre à une question juridique de l'équipe</span><em class="tache-ia">30&nbsp;s avec la méthode</em></label></li>
             <li class="tache"><label><input type="checkbox" data-ia="5"><span class="tache-nom">Planifier les publications de l'agence</span><em class="tache-ia">5&nbsp;min avec la méthode</em></label></li>
             <li class="tache"><label><input type="checkbox" data-ia="2"><span class="tache-nom">Répondre à un avis client</span><em class="tache-ia">2&nbsp;min avec la méthode</em></label></li>
           </ul></fieldset>

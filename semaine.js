@@ -9,6 +9,7 @@
   function q(s) { return racine.querySelector(s); }
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function duree(m) {
+    if (m > 0 && m < 1) return Math.round(m * 60) + ' s';   // moins d'une minute (réponse juridique : 30 s)
     m = Math.round(m); if (m < 60) return m + ' min';
     var h = Math.floor(m / 60), r = m % 60; return h + ' h' + (r ? ' ' + (r < 10 ? '0' : '') + r : '');
   }
