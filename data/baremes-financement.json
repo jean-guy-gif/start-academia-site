@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "unite_montants": "centime_eur",
+  "sources": {
+    "agefice_plafonds_2026": {
+      "titre": "AGEFICE — Plafonds financiers 2026",
+      "url": "https://communication-agefice.fr/plafonds-financiers-annee-2026/",
+      "publication_le": null,
+      "mise_a_jour_le": null
+    },
+    "agefice_tableau_2026": {
+      "titre": "AGEFICE — Critères financiers 2026, tableau du 26 décembre 2025",
+      "url": "https://communication-agefice.fr/wp-content/uploads/2025/12/Criteres-financiers-2026-Tableau-26-12-2025.pdf",
+      "publication_le": null,
+      "mise_a_jour_le": null,
+      "document_date_du": "2025-12-26"
+    },
+    "agefice_criteres_2026": {
+      "titre": "AGEFICE — Critères de financement 2026",
+      "url": "https://communication-agefice.fr/les-criteres-de-financement-2026/",
+      "publication_le": null,
+      "mise_a_jour_le": null
+    },
+    "agefice_procedure_2026": {
+      "titre": "AGEFICE — Les étapes clefs 2026",
+      "url": "https://communication-agefice.fr/les-etapes-clefs-2026/",
+      "publication_le": null,
+      "mise_a_jour_le": null
+    },
+    "fifpl_immobiliers_2026": {
+      "titre": "FIF PL — Agents immobiliers 6831Z, critères modifiés au 1er juillet 2026",
+      "url": "https://fifpl.fr/wp-content/uploads/2026/02/Criteres-Agents-immobiliers-2026-modifies-1er-juillet-2026-1.pdf",
+      "publication_le": null,
+      "mise_a_jour_le": null
+    },
+    "fifpl_commerciaux_2026": {
+      "titre": "FIF PL — Agents commerciaux, fiche de référence 4611ZA",
+      "url": "https://fifpl.fr/wp-content/uploads/2026/04/4611ZA-agents-commerciaux1.pdf",
+      "publication_le": null,
+      "mise_a_jour_le": null
+    },
+    "opco_ep_immobilier_2026": {
+      "titre": "OPCO EP — Critères de financement, branche Immobilier",
+      "url": "https://www.opcoep.fr/criteres-de-financement?branche=187",
+      "publication_le": null,
+      "mise_a_jour_le": "2026-11-19"
+    },
+    "service_public_independants": {
+      "titre": "Service Public Entreprendre — F31148",
+      "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F31148",
+      "publication_le": null,
+      "mise_a_jour_le": null
+    },
+    "service_public_micro": {
+      "titre": "Service Public Entreprendre — F23459",
+      "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F23459",
+      "publication_le": null,
+      "mise_a_jour_le": null
+    }
+  },
+  "sources_generales": ["service_public_independants", "service_public_micro"],
+  "baremes": [
+    {
+      "id": "agefice-dispositif-general",
+      "financeur": "AGEFICE",
+      "annee": 2026,
+      "public": {
+        "id": "independants-rattaches-agefice",
+        "libelle": "Dirigeants non salariés relevant de l’AGEFICE, micro-entrepreneurs compris.",
+        "codes_activite": null
+      },
+      "periode": {
+        "du": "2026-01-01",
+        "au": "2026-12-31",
+        "precision": "Campagne annuelle du dispositif général."
+      },
+      "verification": {
+        "statut": "valide",
+        "verifie_le": "2026-12-03",
+        "provenance": "Valeurs confirmées dans les sources officielles d’après la vérification communiquée par le demandeur."
+      },
+      "utilisation": "estimation_conditionnelle",
+      "sources": ["agefice_plafonds_2026", "agefice_tableau_2026", "agefice_criteres_2026", "agefice_procedure_2026"],
+      "criteres_eligibilite": [
+        "Rattachement à l’AGEFICE confirmé pour le bénéficiaire.",
+        "Montant de CFP effectivement versé et attesté pour la campagne concernée.",
+        "Formation et dossier soumis aux critères, exclusions et à la décision du financeur."
+      ],
+      "regles": {
+        "plafonds_annuels_par_cfp": [
+          {"cfp_min": 0, "cfp_max": 0, "plafond": 0},
+          {"cfp_min": 1, "cfp_max": 699, "plafond": 60000},
+          {"cfp_min": 700, "cfp_max": null, "plafond": 300000}
+        ],
+        "plafonds_horaires": {
+          "presentiel": 4200,
+          "distanciel_synchrone": 3500,
+          "distanciel_asynchrone": 2000
+        },
+        "depot_au_siege": {
+          "minimum_avant_debut": {"valeur": 15, "unite": "jour_calendaire"},
+          "maximum_avant_debut": {"valeur": 4, "unite": "mois"}
+        }
+      },
+      "exceptions": [
+        {
+          "id": "certaines-formations-rncp",
+          "plafond_annuel_max": 500000,
+          "utilisation": "verification_manuelle",
+          "condition": "Applicable uniquement à certaines formations RNCP selon les critères du financeur. Hors dispositif général."
+        }
+      ],
+      "points_a_confirmer": [
+        "Critères détaillés d’application des exceptions pour les nouveaux dirigeants et pour les formations RNCP.",
+        "Indemnités de perte de ressources et éventuelles conditions de cumul.",
+        "Traitement de la TVA, frais annexes, justificatifs et délais de remboursement à reprendre des documents applicables."
+      ]
+    },
+    {
+      "id": "fifpl-agents-immobiliers",
+      "financeur": "FIF PL",
+      "annee": 2026,
+      "public": {
+        "id": "agents-immobiliers-6831z",
+        "libelle": "Agents immobiliers relevant de la fiche professionnelle 6831Z.",
+        "codes_activite": ["6831Z"]
+      },
+      "periode": {
+        "du": "2026-07-01",
+        "au": "2026-12-31",
+        "precision": "Version modifiée au 1er juillet. Les critères applicables avant cette date ne sont pas repris."
+      },
+      "verification": {
+        "statut": "valide",
+        "verifie_le": "2026-12-03",
+        "provenance": "Plafonds cœur de métier confirmés lors de la vérification communiquée par le demandeur."
+      },
+      "utilisation": "documentation_uniquement",
+      "sources": ["fifpl_immobiliers_2026"],
+      "criteres_eligibilite": [
+        "Rattachement au FIF PL confirmé et fiche 6831Z effectivement applicable.",
+        "Formation relevant des critères cœur de métier de la fiche."
+      ],
+      "regles": {
+        "plafond_annuel_coeur_de_metier": 90000,
+        "plafond_journalier_coeur_de_metier": 30000
+      },
+      "exceptions": [],
+      "points_a_confirmer": [
+        "Barème complet de proratisation pour la micro-entreprise.",
+        "Critères et plafonds applicables à chaque modalité à distance.",
+        "Conditions de dépôt et de remboursement applicables."
+      ]
+    },
+    {
+      "id": "fifpl-agents-commerciaux-immobilier",
+      "financeur": "FIF PL",
+      "annee": 2026,
+      "public": {
+        "id": "agents-commerciaux-immobilier-codes-vises",
+        "libelle": "Agents commerciaux exerçant dans l’immobilier sous les codes d’activité visés par la fiche.",
+        "codes_activite": null,
+        "reference_fiche": "4611ZA"
+      },
+      "periode": {
+        "du": null,
+        "au": "2026-12-31",
+        "precision": "Barème 2026. La date d’effet initiale de cette fiche n’a pas été communiquée."
+      },
+      "verification": {
+        "statut": "valide",
+        "verifie_le": "2026-12-03",
+        "provenance": "Plafonds cœur de métier confirmés lors de la vérification communiquée par le demandeur."
+      },
+      "utilisation": "documentation_uniquement",
+      "sources": ["fifpl_commerciaux_2026"],
+      "criteres_eligibilite": [
+        "Rattachement au FIF PL confirmé.",
+        "Code d’activité et activité immobilière couverts par la fiche applicable.",
+        "Formation relevant des critères cœur de métier de la fiche."
+      ],
+      "regles": {
+        "plafond_annuel_coeur_de_metier": 105000,
+        "plafond_journalier_coeur_de_metier": 35000
+      },
+      "exceptions": [],
+      "points_a_confirmer": [
+        "Date d’effet initiale et liste exhaustive des codes d’activité visés.",
+        "Barème complet de proratisation pour la micro-entreprise.",
+        "Critères par modalité à distance et conditions de dépôt et de remboursement."
+      ]
+    },
+    {
+      "id": "opco-ep-entreprises-immobilier",
+      "financeur": "OPCO EP",
+      "annee": 2026,
+      "public": {
+        "id": "entreprises-employeuses-branche-immobilier",
+        "libelle": "Entreprises employeuses rattachées à l’OPCO EP pour la branche Immobilier.",
+        "codes_activite": null
+      },
+      "periode": {
+        "du": null,
+        "au": "2026-12-31",
+        "precision": "Plafonds entreprise 2026 au vu de la source mise à jour le 19 novembre. Cette date n’est pas assimilée à la date d’effet des critères."
+      },
+      "verification": {
+        "statut": "valide",
+        "verifie_le": "2026-12-03",
+        "provenance": "Paliers confirmés lors de la vérification communiquée par le demandeur."
+      },
+      "utilisation": "documentation_uniquement",
+      "sources": ["opco_ep_immobilier_2026"],
+      "criteres_eligibilite": [
+        "Rattachement de l’entreprise à l’OPCO EP et à la branche Immobilier.",
+        "Effectif salarié déclaré et accord du financeur selon les critères de la branche."
+      ],
+      "regles": {
+        "plafonds_entreprise_par_effectif": [
+          {"salaries_min": 1, "salaries_max": 10, "plafond_annuel_ht": 250000},
+          {"salaries_min": 11, "salaries_max": 50, "plafond_annuel_ht": 450000},
+          {"salaries_min": 51, "salaries_max": null, "pourcentage_cotisation_conventionnelle": 100}
+        ]
+      },
+      "exceptions": [],
+      "points_a_confirmer": [
+        "Date d’effet exacte de la version des critères avant toute estimation automatique.",
+        "Conditions de mobilisation de la cotisation conventionnelle et critères détaillés de financement."
+      ]
+    }
+  ]
+}
