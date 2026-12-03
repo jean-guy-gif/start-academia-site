@@ -1,3 +1,14 @@
+// Décor de fin d'année : du 1er décembre au 6 janvier inclus (heure de Paris), la classe « noel » sur <html>
+// allume la guirlande de l'en-tête, les lumières du film et le sapin de l'accueil (règles en fin de styles.css).
+// Rien à retirer à la main : le 7 janvier, le site reprend son aspect habituel.
+(() => {
+  try {
+    const parts = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+    const jour = +parts.find((x) => x.type === 'day').value, mois = +parts.find((x) => x.type === 'month').value;
+    if (mois === 12 || (mois === 1 && jour <= 6)) document.documentElement.classList.add('noel');
+  } catch (e) { /* sans la date de Paris, pas de décor */ }
+})();
+
 // Logo animé de l'en-tête : le « A » tourne quand on fait défiler et revient toujours face à l'écran à l'arrêt,
 // et le triangle orange (l'IA) s'échappe quand on fait défiler vite ou qu'on survole le logo.
 (() => {
