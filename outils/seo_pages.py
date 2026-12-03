@@ -566,11 +566,14 @@ ecrire('formation-loi-alur/',
 
 # ---------------------------------------------------------------- 4. Financement (reprend l'ancienne page OPCO)
 registre_financement = lire_registre()
+titre_financement = "Financer une formation dans l’immobilier"
+intro_financement = ("Vérifiez votre situation, estimez votre budget AGEFICE avec votre attestation CFP "
+                     "et préparez votre demande auprès du financeur compétent.")
 ecrire('financement-formation-immobilier/',
  'Financement formation immobilier | Start Academia',
  "Estimez votre budget AGEFICE avec votre attestation CFP et préparez une étude de financement pour votre formation immobilière avec le FIF PL ou l’OPCO EP.",
- "Financer une formation dans l’immobilier",
- "Vérifiez votre situation, estimez votre budget AGEFICE avec votre attestation CFP et préparez votre demande auprès du financeur compétent.",
+ titre_financement,
+ intro_financement,
  '''  <div class="bloc">
     <h2>Quel financeur contacter&nbsp;?</h2>
     <ul class="points">
@@ -612,6 +615,30 @@ ecrire('financement-formation-immobilier/',
   ("Quel montant puis-je obtenir&nbsp;?", "Votre financeur fixe le montant accordé selon la campagne, votre dossier et les dépenses retenues. Un plafond annuel ou un budget théorique ne constitue pas un accord."),
   ("Qui monte le dossier&nbsp;?", "La demande est déposée par vous ou votre employeur, mais nous fournissons tous les documents (devis, programme, convention, attestation) et nous vous guidons pas à pas."),
   ("Les formations Start Academia sont-elles éligibles au CPF&nbsp;?", "Pas à ce jour. Vérifiez la prise en charge du parcours auprès de votre financeur et consultez la fiche de la formation pour les informations sur les heures loi ALUR.")])
+
+# Réserver la hauteur des textes du bandeau pendant le chargement des polices locales.
+page_financement = racine / 'financement-formation-immobilier' / 'index.html'
+style_financement = '''<style>
+@media (max-width: 459px) {
+  .page-tete-simulateur .promesse { min-block-size: 4lh; }
+}
+@media (max-width: 349px) {
+  .page-tete-simulateur h1 { min-block-size: 4lh; }
+  .page-tete-simulateur .promesse { min-block-size: 5lh; }
+}
+</style>
+'''
+html_financement = page_financement.read_text()
+polices_financement = ''.join(
+    '<link rel="preload" as="font" type="font/woff2" crossorigin '
+    f'href="/fonts/fontsource-5.3.0/ibm-plex-sans-latin-{graisse}-normal.woff2">\n'
+    for graisse in (400, 600)
+)
+html_financement = html_financement.replace('<link rel="stylesheet" href="/styles.css">',
+                                            polices_financement + '<link rel="stylesheet" href="/styles.css">', 1)
+html_financement = html_financement.replace('</head>', style_financement + '</head>', 1)
+html_financement = html_financement.replace('<section class="page-tete">', '<section class="page-tete page-tete-simulateur">', 1)
+page_financement.write_text(html_financement)
 
 
 # ================================================================ Pages cas pratiques (une étape du métier = une page)

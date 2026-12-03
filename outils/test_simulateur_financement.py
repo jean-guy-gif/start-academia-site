@@ -41,6 +41,15 @@ class SimulateurFinancement(unittest.TestCase):
         self.assertNotIn('/data/baremes-financement.json', page)
         self.assertNotIn('/couverture.js', page)
         self.assertIn('data/', (RACINE / '.vercelignore').read_text().splitlines())
+        bandeau = page.split('<section class="page-tete page-tete-simulateur">', 1)[1].split('</section>', 1)[0]
+        titre = re.search(r'<h1>(.*?)</h1>', bandeau)[1]
+        intro = re.search(r'<p class="promesse">(.*?)</p>', bandeau)[1]
+        self.assertEqual(titre, 'Financer une formation dans l’immobilier')
+        self.assertEqual(
+            intro,
+            'Vérifiez votre situation, estimez votre budget AGEFICE avec votre attestation CFP '
+            'et préparez votre demande auprès du financeur compétent.',
+        )
 
     def test_aucun_bareme_documentaire_ni_exception_projete(self):
         agefice = deepcopy(self.agefice)
