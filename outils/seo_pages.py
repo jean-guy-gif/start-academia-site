@@ -1309,48 +1309,109 @@ Format : déroulé en 5 étapes, puis un tableau objection / réponse.""") + '''
 
 
 # ---------------------------------------------------------------- Formation Claude immobilier
+def parcours_claude_immobilier():
+    from formations import depuis_qualiof, duree
+    from sync_qualiof import lire_export
+
+    export = lire_export()
+    catalogue = depuis_qualiof(export)
+    par_code = {programme['code']: programme for programme in export['programmes']}
+    cartes = []
+    for code in ('PROD-0673', 'PROD-0674', 'PROD-cdd22466'):
+        programme = par_code.get(code)
+        if not programme or not re.search(r'\bClaude\b', programme.get('programme') or '', re.I):
+            continue
+        fiches = depuis_qualiof({'programmes': [programme]})
+        if not fiches or fiches[0] not in catalogue:
+            continue
+        fiche = fiches[0]
+        titre = h.escape(fiche['titre'])
+        modalite = h.escape(fiche['modalite']['libelle'])
+        role = 'Parcours immobilier recommandé&nbsp;: ' if code == 'PROD-0673' else 'Parcours complémentaire&nbsp;: '
+        cartes.append(
+            f'<li>{role}<strong><a class="lien-texte" href="/formations/#{fiche["id"]}">{titre}</a></strong>'
+            f' — {duree(fiche["heures"])}. {modalite}.</li>'
+        )
+    return '<ul class="points">' + '\n'.join(cartes) + '</ul>' if cartes else ''
+
+
+titre_claude_groupes = (('Claude pour', 'les métiers'), ("de l'immobilier",))
+titre_claude = ' '.join(partie for groupe in titre_claude_groupes for partie in groupe)
+intro_claude_lignes = ('Analysez vos dossiers.', 'Vérifiez les sources.')
+intro_claude = ' '.join(intro_claude_lignes)
 ecrire('formation-claude-immobilier/',
- "Formation Claude pour agents immobiliers | Start Academia",
- "Formation Claude (Anthropic) pour agents immobiliers : projets, documents longs, annonces. Dans le 06. Dès 42 € HT/h.",
- "Formation Claude pour agents immobiliers.",
- "Claude est l'assistant IA d'Anthropic. Il excelle là où un agent perd le plus de temps à l'écrit&nbsp;: lire un dossier de 80 pages, écrire comme vous, garder le contexte d'une agence d'un jour à l'autre. Nous vous apprenons à vous en servir sur vos vrais dossiers.",
+ "Formation IA : utiliser Claude en immobilier | Start Academia",
+ "Découvrez comment utiliser Claude en immobilier pour analyser vos documents, préparer vos rendez-vous et gagner en efficacité. Découvrez nos parcours IA.",
+ titre_claude,
+ intro_claude,
  '''  <div class="bloc">
-    <h2>Pourquoi Claude en agence</h2>
+    <h2>Comment utiliser Claude dans une agence immobilière&nbsp;?</h2>
+    <p>Claude, l’assistant IA d’Anthropic, peut vous aider à exploiter des documents et à structurer un dossier. Voici cinq exemples d’usage à tester avec des documents fictifs ou préparés selon les règles de votre agence.</p>
     <ul class="points">
-      <li><strong>Les documents longs.</strong> Règlement de copropriété, procès-verbaux d'assemblée générale, diagnostics, PLU&nbsp;: Claude les lit en entier et en sort les points qui comptent pour votre vendeur ou votre acquéreur.</li>
-      <li><strong>Un style d'écriture naturel.</strong> Annonces, courriers, comptes rendus de visite&nbsp;: des textes qui sonnent comme vous, pas comme un robot.</li>
-      <li><strong>Les projets.</strong> Vous déposez une fois votre charte, vos modèles de courriers et vos argumentaires&nbsp;: Claude s'en sert à chaque demande, sans tout réexpliquer.</li>
-      <li><strong>ChatGPT ou Claude&nbsp;?</strong> Les deux sont utiles. En formation, nous vous montrons lequel choisir selon la tâche, et pourquoi.</li>
+      <li><strong>Analyser des PV d’assemblée générale.</strong> Relevez les travaux, charges et points à vérifier pour un acquéreur.</li>
+      <li><strong>Synthétiser des documents immobiliers.</strong> Faites ressortir les points à vérifier dans un règlement de copropriété ou un diagnostic, puis relisez les passages sources.</li>
+      <li><strong>Préparer un rendez-vous acquéreur ou vendeur.</strong> Organisez les questions à poser et les justificatifs à recueillir.</li>
+      <li><strong>Structurer un dossier.</strong> Classez les faits établis, les pièces manquantes et les prochaines étapes dans un tableau.</li>
+      <li><strong>Préparer une décision commerciale.</strong> Comparez les pistes et explicitez leurs hypothèses avant de décider.</li>
     </ul>
+    <p><a class="lien-texte" href="#prompt-pv-ag">Tester le prompt sur un PV d’AG</a>.</p>
+  </div>
+  <div class="bloc" id="prompt-pv-ag">
+    <h2>Prompt gratuit pour analyser des PV d’assemblée générale</h2>
+    <p>Copiez ce prompt dans Claude. Vérifiez les extraits cités dans les documents originaux avant d’en partager la synthèse. Pour une autre méthode de recherche dans les sources, consultez le <a class="lien-texte" href="/pv-assemblee-generale-gemini-notebook/">guide PV d’AG avec Gemini Notebook</a>.</p>
+    <pre class="prompt-bloc">Rôle : tu es un conseiller immobilier qui prépare la visite d'un appartement en copropriété.
+Contexte : je te fournis les trois derniers procès-verbaux d’assemblée générale, préparés selon les règles de confidentialité de mon agence. Appuie-toi uniquement sur ces documents.
+Tâche : synthétise, pour un acquéreur, les travaux votés ou envisagés et leurs montants, les procédures en cours, l’évolution des charges et les points de vigilance.
+Sources : pour chaque affirmation, cite le document, la date et la page lorsqu’ils sont disponibles. Si une référence manque, précise ce qui manque.
+Format : cinq rubriques courtes, puis trois questions à poser au syndic. Distingue clairement les résolutions votées, les sujets seulement discutés et les informations absentes. Écris « non précisé dans les documents » si tu ne trouves pas la réponse.</pre>
   </div>
   <div class="bloc">
-    <h2>Ce que vous apprenez, étape par étape</h2>
-    <ol class="points numerotes">
-      <li><strong>Prendre en main Claude</strong>&nbsp;: compte, versions, conversations, confidentialité des données clients.</li>
-      <li><strong>Créer le projet de votre agence</strong>&nbsp;: vos modèles, votre ton, vos secteurs, vos mentions obligatoires.</li>
-      <li><strong>Analyser un dossier de copropriété</strong>&nbsp;: synthèse des PV d'AG, travaux votés, charges, points de vigilance pour l'acquéreur.</li>
-      <li><strong>Écrire au quotidien</strong>&nbsp;: annonces, comptes rendus vendeur, relances acquéreur, réponses aux avis Google.</li>
-      <li><strong>Construire votre bibliothèque de prompts</strong>, livrée avec un livret tactique pour chaque méthode.</li>
-    </ol>
+    <h2>Confidentialité et vérification humaine</h2>
+    <p>Avant de transmettre un document à un outil d’IA, appliquez les règles de confidentialité et de protection des données de votre agence. Utilisez un outil et un compte autorisés, limitez les données au nécessaire et retirez les éléments identifiants inutiles, y compris dans les pièces jointes.</p>
+    <p>Vérifiez les citations, les montants et le statut des résolutions dans les documents originaux. Une synthèse aide à préparer le rendez-vous. La validation des informations transmises au client et la décision restent humaines.</p>
   </div>
-''' + prompt_bloc("Prompt gratuit : synthèse d'un procès-verbal d'assemblée générale", """Rôle : tu es un conseiller immobilier qui prépare la visite d'un appartement en copropriété.
-Contexte : je te joins les 3 derniers procès-verbaux d'assemblée générale de la copropriété (sans les noms des copropriétaires).
-Tâche : fais-moi une synthèse claire pour un acquéreur : travaux votés et à venir avec leur montant, procédures en cours, évolution des charges, points de vigilance. Signale ce que tu n'as pas trouvé dans les documents au lieu de l'inventer.
-Format : 5 rubriques avec des puces, puis 3 questions à poser au syndic.""") + '''
   <div class="bloc">
-    <h2>Les règles à respecter</h2>
-    <ul class="points">
-      <li><strong>Données personnelles</strong>&nbsp;: retirez noms, coordonnées et situations des clients avant de déposer un document.</li>
-      <li><strong>Vérification</strong>&nbsp;: Claude peut se tromper. Toute information transmise à un client est vérifiée par vous.</li>
-      <li><strong>Pas d'actes juridiques</strong>&nbsp;: Claude aide à comprendre et à préparer, pas à rédiger un compromis.</li>
-    </ul>
+    <h2>Claude ou ChatGPT dans une agence&nbsp;?</h2>
+    <p>Essayez les deux outils sur des tâches définies. Par exemple, demandez une synthèse sourcée d’un PV d’AG, puis un brouillon d’annonce. Comparez les références aux documents, les omissions et le travail de relecture nécessaire. Le choix dépend du dossier, de la version utilisée et des règles de votre agence.</p>
+    <p><a class="lien-texte" href="/formation-chatgpt-immobilier/">Voir les exemples d’usage de ChatGPT en immobilier</a>.</p>
   </div>
-''' + formation_bloc("Claude est enseigné dans nos formations IA immobilier, en module dédié ou aux côtés de ChatGPT, Gemini Notebook et Gamma, avec nos outils maison.") + '\n' + AUTRES + '\n' + GARANTIES,
- [("Quelle différence entre Claude et ChatGPT pour un agent immobilier&nbsp;?", "Les deux sont efficaces. Claude est particulièrement à l'aise avec les documents longs et une écriture naturelle ; ChatGPT a d'autres atouts, comme la génération d'images. Nous vous montrons les deux et quand utiliser l'un ou l'autre."),
-  ("Faut-il un abonnement payant à Claude&nbsp;?", "Une version gratuite existe. Pour un usage quotidien en agence et les projets, l'abonnement payant devient vite utile ; nous en parlons pendant l'appel découverte selon votre usage."),
-  ("Peut-on mettre les documents d'un client dans Claude&nbsp;?", "Uniquement après avoir retiré les données personnelles (noms, coordonnées, situation). Nous montrons comment faire en formation."),
-  ("Combien coûte la formation Claude&nbsp;?", "À partir de 42 € HT de l'heure, finançable par votre OPCO ou votre fonds d'assurance formation (AGEFICE, FIF PL). Le devis précis est établi après l'appel découverte.")],
- ("Formation Claude pour agents immobiliers", "Formation pratique à Claude (Anthropic) pour les professionnels de l'immobilier : projets d'agence, documents longs, rédaction et bibliothèque de prompts."))
+  <div class="bloc">
+    <h2>Quels parcours IA abordent Claude chez Start Academia&nbsp;?</h2>
+    <p>Le catalogue indique la place de Claude dans chaque parcours, ainsi que le programme complet et les conditions applicables.</p>
+    ''' + parcours_claude_immobilier() + '''
+    <p>Pour comparer les usages et les parcours, consultez la <a class="lien-texte" href="/formation-ia-immobilier/">page Formation IA immobilier</a>. Pour les informations locales, voyez la <a class="lien-texte" href="/formation-ia-nice/">page Formation IA à Nice</a>.</p>
+    <p>Retrouvez les <a class="lien-texte" href="/financement-formation-immobilier/">informations sur le financement des formations</a> et les <a class="lien-texte" href="/resultats/">résultats de l’organisme</a>.</p>
+  </div>''',
+ [("Quels parcours abordent Claude chez Start Academia&nbsp;?", "Les cartes indiquées sur cette page correspondent aux parcours publics dont le programme mentionne Claude. Consultez chaque fiche pour connaître les usages abordés."),
+  ("Claude peut-il distinguer des travaux votés de travaux seulement discutés&nbsp;?", "Vous pouvez lui demander de séparer les deux et de citer la résolution, la date et la page du PV. Vérifiez ensuite le résultat dans les documents originaux."),
+  ("Puis-je transmettre un document client à Claude&nbsp;?", "Vérifiez d’abord les règles de votre agence et les conditions de l’outil utilisé. Utilisez uniquement des documents et données autorisés, en limitant les informations transmises au strict nécessaire."),
+  ("Comment choisir entre Claude et ChatGPT&nbsp;?", "Comparez les réponses sur une même tâche avec un dossier autorisé. Examinez les sources, les omissions et le temps de vérification avant de choisir.")],
+ libelle_appel="Trouver le parcours adapté")
+
+# Conserver la même géométrie du bandeau avec les polices de secours et les WOFF2.
+page_claude = racine / 'formation-claude-immobilier' / 'index.html'
+style_claude = '''<style>
+.page-tete-claude h1, .page-tete-claude .promesse { text-wrap: wrap; }
+.page-tete-claude h1 > span, .page-tete-claude .promesse > span { display: block; }
+.page-tete-claude .promesse { max-width: none; }
+@media (max-width: 640px), (min-width: 1060px) {
+  .page-tete-claude h1 > span > span { display: block; }
+}
+</style>
+'''
+html_claude = page_claude.read_text()
+html_claude = html_claude.replace('</head>', style_claude + '</head>', 1)
+html_claude = html_claude.replace('<section class="page-tete">', '<section class="page-tete page-tete-claude">', 1)
+titre_claude_html = ' '.join(
+    '<span>' + h.escape(groupe[0]) + (f' <span>{h.escape(groupe[1])}</span>' if len(groupe) > 1 else '') + '</span>'
+    for groupe in titre_claude_groupes
+)
+intro_claude_html = ' '.join(f'<span>{h.escape(ligne)}</span>' for ligne in intro_claude_lignes)
+html_claude = html_claude.replace(f'<h1>{titre_claude}</h1>', f'<h1>{titre_claude_html}</h1>', 1)
+html_claude = html_claude.replace(f'<p class="promesse">{intro_claude}</p>',
+                                   f'<p class="promesse">{intro_claude_html}</p>', 1)
+page_claude.write_text(html_claude)
+
 
 # ---------------------------------------------------------------- Formation IA directeurs et managers d'agence
 ecrire('formation-ia-directeur-agence-immobiliere/',
