@@ -3,7 +3,7 @@ Chaque page : H1 descriptif, programme, outils, public, financement, preuves, FA
 import pathlib, json, html as h, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from baremes_financement import bareme_documente, date_du_site, lire_registre
-from simulateur_html import SIMULATEUR
+from simulateur_html import simulateur_financement
 src = (pathlib.Path(__file__).resolve().parent / 'pages.py').read_text()
 exec(src[:src.index("\npage('")])
 
@@ -565,39 +565,35 @@ ecrire('formation-loi-alur/',
 
 
 # ---------------------------------------------------------------- 4. Financement (reprend l'ancienne page OPCO)
+registre_financement = lire_registre()
 ecrire('financement-formation-immobilier/',
- 'Financement formation : calculez vos droits AGEFICE et OPCO',
- "Simulateur gratuit : calculez vos droits à la formation AGEFICE ou OPCO en 1 minute. Agent, mandataire ou agence : qui paie votre formation et comment.",
- "Financement de formation&nbsp;: calculez vos droits.",
- "Comment payer votre formation, quelle aide demander selon votre statut, et combien vous pouvez obtenir&nbsp;: estimez vos droits AGEFICE ou OPCO en une minute avec notre simulateur gratuit. Start Academia est certifié Qualiopi, condition indispensable pour une prise en charge.",
+ 'Financement formation immobilier | Start Academia',
+ "Estimez votre budget AGEFICE avec votre attestation CFP et préparez une étude de financement pour votre formation immobilière avec le FIF PL ou l’OPCO EP.",
+ "Financer une formation dans l’immobilier",
+ "Vérifiez votre situation, estimez votre budget AGEFICE avec votre attestation CFP et préparez votre demande auprès du financeur compétent.",
  '''  <div class="bloc">
-    <h2>Qui paie votre formation&nbsp;: OPCO, AGEFICE ou FIF PL&nbsp;?</h2>
+    <h2>Quel financeur contacter&nbsp;?</h2>
     <ul class="points">
-      <li><strong>Vous êtes salarié d'une agence</strong> (négociateur salarié, assistant, manager)&nbsp;: c'est l'<strong>OPCO de l'agence</strong> qui finance, dans le cadre du plan de développement des compétences. Pour les agences immobilières (branche de l'immobilier), il s'agit en général de l'<strong>OPCO EP</strong>. La demande est faite par l'employeur.</li>
-      <li><strong>Vous êtes agent commercial, mandataire en réseau ou auto-entrepreneur</strong>&nbsp;: vous n'avez <strong>pas d'OPCO</strong>, mais un <strong>fonds d'assurance formation</strong> (FAF), alimenté par votre contribution à la formation professionnelle. Pour les agents immobiliers, c'est le plus souvent le <strong>FIF PL</strong>&nbsp;; certains dirigeants relevant du commerce dépendent de l'<strong>AGEFICE</strong>.</li>
-      <li><strong>Vous dirigez une agence</strong>&nbsp;: si vous êtes salarié de votre société, vos formations passent par l'OPCO comme celles de vos équipes&nbsp;; sinon, par votre fonds d'assurance formation.</li>
+      <li><strong>Vous êtes salarié d'une agence</strong> (négociateur salarié, assistant, manager)&nbsp;: votre employeur peut solliciter l’<strong>OPCO de l’agence</strong>, selon les critères du dispositif. Pour les agences immobilières (branche de l'immobilier), il s'agit en général de l'<strong>OPCO EP</strong>. La demande est faite par l'employeur.</li>
+      <li><strong>Vous êtes agent commercial, mandataire en réseau ou auto-entrepreneur</strong>&nbsp;: identifiez le <strong>fonds d’assurance formation</strong> (FAF) indiqué sur votre attestation CFP.</li>
+      <li><strong>Vous dirigez une agence</strong>&nbsp;: vérifiez le dispositif correspondant à votre statut et à celui du bénéficiaire de la formation.</li>
     </ul>
     <p><strong>Pour savoir à coup sûr de quel fonds vous dépendez</strong>, téléchargez votre <strong>attestation de contribution à la formation professionnelle</strong> dans votre espace URSSAF&nbsp;: le nom du fonds y figure.</p>
-    <p><strong>Auto-entrepreneur&nbsp;?</strong> <a class="lien-texte" href="/financement-formation-auto-entrepreneur/">Avez-vous droit aux 3&nbsp;000&nbsp;€ de l'AGEFICE&nbsp;? Conditions et calcul</a></p>
+    <p><strong>Auto-entrepreneur&nbsp;?</strong> <a class="lien-texte" href="/financement-formation-auto-entrepreneur/">Consultez le guide du financement pour les indépendants</a></p>
   </div>
-''' + SIMULATEUR + '''
+''' + simulateur_financement(registre_financement) + '''
   <div class="bloc" id="fif-pl">
-    <h2>Ce que prend en charge le FIF PL pour les agents immobiliers</h2>
-    <p>Pour 2026, les critères du FIF PL pour les agents immobiliers (code NAF 6831Z) prévoient notamment&nbsp;:</p>
-    <ul class="points">
-      <li>une prise en charge plafonnée à <strong>900&nbsp;€ par an et par professionnel</strong>, et à <strong>300&nbsp;€ par jour</strong> de formation&nbsp;;</li>
-      <li>pour les <strong>micro-entrepreneurs</strong>, des plafonds proportionnels à la contribution versée&nbsp;;</li>
-      <li>des formations <strong>à distance</strong> prises en charge à hauteur de 50&nbsp;% du critère journalier&nbsp;;</li>
-      <li>une condition obligatoire&nbsp;: un organisme <strong>certifié Qualiopi</strong>, ce qui est notre cas.</li>
-    </ul>
-    <p>Ces critères changent chaque année&nbsp;: nous vérifions avec vous ceux en vigueur au moment de votre demande. <a class="lien-texte" href="https://www.fifpl.fr/" rel="noopener">Site du FIF PL</a></p>
+    <h2>Préparer une demande auprès du FIF PL</h2>
+    <p>Les critères du FIF PL dépendent de la campagne, du code d’activité et de la fiche professionnelle. Le simulateur ne calcule aucun montant pour ce fonds.</p>
+    <p>Préparez votre attestation CFP, votre code d’activité, le devis et le programme. Confirmez auprès du FIF PL les critères applicables à votre dossier.</p>
+    <p><a class="lien-texte" href="https://fifpl.fr/" rel="noopener">Critères officiels du FIF PL</a> · <a class="lien-texte" href="/financement-formation-auto-entrepreneur/#fif-pl">Lire le guide pour les indépendants</a> · <a class="lien-texte" href="https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte" rel="noopener">Étudier mon financement</a></p>
   </div>
   <div class="bloc">
     <h2>Comment ça se passe avec nous</h2>
     <ol class="points numerotes">
       <li><strong>Appel découverte</strong>&nbsp;: on fait le point sur votre statut, vos besoins et vos heures loi ALUR.</li>
       <li><strong>Devis, programme et convention</strong>&nbsp;: vous recevez les documents exigés par votre financeur.</li>
-      <li><strong>Demande de prise en charge</strong>&nbsp;: vous la déposez sur l'espace de votre OPCO ou de votre fonds, avec notre aide. Déposez-la avant le début de la formation&nbsp;: au moins 15&nbsp;jours avant pour l'AGEFICE.</li>
+      <li><strong>Demande de prise en charge</strong>&nbsp;: vous la déposez sur l'espace de votre OPCO ou de votre fonds, avec notre aide. Vérifiez le délai de dépôt auprès de votre financeur avant le début de la formation.</li>
       <li><strong>Formation</strong>, selon la modalité indiquée sur la fiche du programme.</li>
       <li><strong>Vous êtes indépendant</strong>&nbsp;: voyez le <a class="lien-texte" href="/financement-formation-auto-entrepreneur/">financement pour auto-entrepreneur et agent commercial</a>.</li>
       <li><strong>Attestation et facture</strong>&nbsp;: vous les transmettez à votre financeur pour le remboursement.</li>
@@ -608,14 +604,14 @@ ecrire('financement-formation-immobilier/',
     <p>Nos formations ne sont pas éligibles au CPF à ce jour. Les heures suivies comptent en revanche dans vos <strong>14&nbsp;heures annuelles de formation continue</strong> exigées par la loi ALUR, avec attestation. <a class="lien-texte" href="/formation-loi-alur/">En savoir plus sur la loi ALUR</a></p>
   </div>
 ''' + PREUVES_BREF,
- [("Comment calculer mes droits à la formation&nbsp;?", "Avec le simulateur de cette page : indiquez votre chiffre d'affaires de l'année précédente déclaré à l'URSSAF (ou le montant de votre attestation CFP) si vous êtes indépendant, ou votre nombre de salariés si vous êtes employeur. Vous obtenez une estimation du budget AGEFICE ou OPCO EP mobilisable, à confirmer avec votre financeur. Vos droits CPF, eux, se consultent sur moncompteformation.gouv.fr."),
-  ("Comment payer ma formation&nbsp;?", "Le plus souvent, vous n'avancez qu'une partie des frais, voire rien : votre OPCO (si vous êtes salarié), l'AGEFICE ou le FIF PL (si vous êtes indépendant) prend en charge la formation dans la limite de ses plafonds. Nous préparons le devis, le programme et la convention, et vous aidons à déposer la demande."),
-  ("Quelles aides pour financer une formation dans l'immobilier&nbsp;?", "Les principales aides sont l'OPCO EP pour les salariés des agences, l'AGEFICE ou le FIF PL pour les indépendants et dirigeants, et le CPF pour les formations éligibles. Les formations Start Academia sont finançables par OPCO, AGEFICE ou FIF PL, mais pas par le CPF à ce jour."),
-  ("Un auto-entrepreneur ou une micro-entreprise a-t-il un OPCO&nbsp;?", "Non. Les OPCO financent la formation des salariés. Un auto-entrepreneur (micro-entreprise), agent commercial ou mandataire, dépend d'un fonds d'assurance formation : le plus souvent le FIF PL pour les agents immobiliers, parfois l'AGEFICE. Le nom du fonds figure sur votre attestation de contribution à la formation professionnelle, dans votre espace URSSAF."),
+ [("Quand le simulateur peut-il estimer un budget AGEFICE&nbsp;?", "Si vous exercez à titre indépendant et que votre attestation CFP confirme l’AGEFICE, saisissez la CFP attestée et le budget déjà mobilisé pour la campagne indiquée. Un calcul est possible seulement si un barème vérifié est disponible pour cette campagne. Pour le FIF PL et l’OPCO EP, consultez les critères officiels ou demandez une étude personnalisée."),
+  ("Comment payer ma formation&nbsp;?", "Demandez le devis et vérifiez les modalités d’avance ou de remboursement auprès du financeur. Le montant accordé sur votre notification et le prix au devis permettent de déterminer le reste à charge."),
+  ("Quelles aides pour financer une formation dans l'immobilier&nbsp;?", "Les principales aides sont l'OPCO EP pour les salariés des agences, l'AGEFICE ou le FIF PL pour les indépendants et dirigeants, et le CPF pour les formations éligibles. Pour nos formations, vérifiez l’éligibilité du parcours auprès de votre OPCO ou de votre fonds. Elles ne sont pas éligibles au CPF à ce jour."),
+  ("Un auto-entrepreneur ou une micro-entreprise a-t-il un OPCO&nbsp;?", "Pour votre propre formation en tant qu’indépendant, vérifiez le fonds indiqué sur votre attestation CFP dans votre espace URSSAF. Si vous employez des salariés, l’OPCO intervient selon le dispositif qui les concerne."),
   ("Quel OPCO pour une agence immobilière&nbsp;?", "Les agences de la branche de l'immobilier relèvent en général de l'OPCO EP. Il finance la formation des salariés, pas celle des agents commerciaux indépendants."),
-  ("Quel montant puis-je obtenir&nbsp;?", "Il dépend de votre financeur et de votre statut. Pour 2026, le FIF PL prévoit pour les agents immobiliers jusqu'à 900 € par an et 300 € par jour, avec des plafonds proportionnels pour les micro-entrepreneurs. Nous vérifions avec vous les critères en vigueur."),
+  ("Quel montant puis-je obtenir&nbsp;?", "Votre financeur fixe le montant accordé selon la campagne, votre dossier et les dépenses retenues. Un plafond annuel ou un budget théorique ne constitue pas un accord."),
   ("Qui monte le dossier&nbsp;?", "La demande est déposée par vous ou votre employeur, mais nous fournissons tous les documents (devis, programme, convention, attestation) et nous vous guidons pas à pas."),
-  ("Les formations Start Academia sont-elles éligibles au CPF&nbsp;?", "Pas à ce jour. Elles sont finançables par OPCO, FIF PL ou AGEFICE, et comptent pour la formation continue loi ALUR.")])
+  ("Les formations Start Academia sont-elles éligibles au CPF&nbsp;?", "Pas à ce jour. Vérifiez la prise en charge du parcours auprès de votre financeur et consultez la fiche de la formation pour les informations sur les heures loi ALUR.")])
 
 
 # ================================================================ Pages cas pratiques (une étape du métier = une page)

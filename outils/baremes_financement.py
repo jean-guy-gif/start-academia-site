@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 REGISTRE = Path(__file__).resolve().parents[1] / 'data' / 'baremes-financement.json'
 CAMPAGNE_PARIS = ZoneInfo('Europe/Paris')
+PUBLIC_AGEFICE = 'independants-rattaches-agefice'
 
 
 def sans_doublon(paires):
@@ -48,19 +49,26 @@ def date_du_site():
     return datetime.now(CAMPAGNE_PARIS).date()
 
 
+def periode_documentee(bareme):
+    verification = bareme['verification']
+    periode = bareme['periode']
+    if (verification['statut'] != 'valide' or not verification['verifie_le']
+            or not periode['du'] or not periode['au']):
+        return None
+    debut, fin = date_iso(periode['du']), date_iso(periode['au'])
+    if debut.year == fin.year == bareme['annee'] and debut <= fin:
+        return debut, fin
+    return None
+
+
 def bareme_documente(baremes, *, financeur, public, jour):
     """Renvoie un barème vérifié et daté pour un seul public."""
     choix = []
     for bareme in baremes:
         if (bareme['financeur'], bareme['public']['id'], bareme['annee']) != (financeur, public, jour.year):
             continue
-        verification = bareme['verification']
-        periode = bareme['periode']
-        if (verification['statut'] != 'valide' or not verification['verifie_le']
-                or not periode['du'] or not periode['au']):
-            continue
-        debut, fin = date_iso(periode['du']), date_iso(periode['au'])
-        if debut.year == fin.year == jour.year and debut <= jour <= fin:
+        periode = periode_documentee(bareme)
+        if periode and periode[0] <= jour <= periode[1]:
             choix.append(bareme)
     return choix[0] if len(choix) == 1 else None
 
@@ -92,3 +100,33 @@ def plafond_agefice_general(baremes, *, public, jour, rattachement_confirme, cfp
         return None
     ligne = palier(bareme['regles']['plafonds_annuels_par_cfp'], cfp_attestee, 'cfp')
     return ligne['plafond'] if ligne else None
+
+
+def projection_simulateur(baremes):
+    """Projette les périodes et paliers du seul dispositif général AGEFICE."""
+    bornes = set()
+    for bareme in baremes:
+        if (bareme['financeur'], bareme['public']['id']) != ('AGEFICE', PUBLIC_AGEFICE):
+            continue
+        periode = periode_documentee(bareme)
+        if periode:
+            bornes.update((periode[0].toordinal(), periode[1].toordinal() + 1))
+
+    campagnes = []
+    dates = sorted(bornes)
+    for du, lendemain in zip(dates, dates[1:]):
+        debut = date.fromordinal(du)
+        bareme = selection_automatique(
+            baremes, financeur='AGEFICE', public=PUBLIC_AGEFICE, jour=debut, rattachement_confirme=True,
+        )
+        if bareme is None or bareme['id'] != 'agefice-dispositif-general':
+            continue
+        campagnes.append({
+            'du': debut.isoformat(),
+            'au': date.fromordinal(lendemain - 1).isoformat(),
+            'paliers': [
+                {cle: ligne[cle] for cle in ('cfp_min', 'cfp_max', 'plafond')}
+                for ligne in bareme['regles']['plafonds_annuels_par_cfp']
+            ],
+        })
+    return campagnes
