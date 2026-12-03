@@ -1,0 +1,28 @@
+/* Décor « hiver » : feuille générée par outils/saisons.py, ne pas modifier à la main. Chargée par logo.js à la bonne période. */
+.saison .entete .marque { position: relative; }
+.saison .entete::after { content: ""; position: absolute; inset: 0 0 auto; height: 20px; pointer-events: none; background-repeat: repeat-x; background-size: 240px 20px; }
+.saison .entete .marque::before { content: ""; position: absolute; z-index: 2; pointer-events: none; background: center / contain no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); }
+.saison .noel-neige { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+@keyframes saison-tourbillon { from { transform: translate3d(0, -4vh, 0) rotate(0deg); } to { transform: translate3d(var(--v, 4vw), 106vh, 0) rotate(560deg); } }
+@keyframes saison-monte { 0% { transform: translate3d(0, 4vh, 0); opacity: 0; } 15% { opacity: var(--o, .8); } 85% { opacity: var(--o, .8); } 100% { transform: translate3d(var(--v, 4vw), -106vh, 0); opacity: 0; } }
+.saison .saison-mot { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 16px; padding: 8px 15px 8px 12px; width: fit-content; border-radius: 999px; border: 1px solid rgb(255 255 255 / .35); background: linear-gradient(90deg, rgb(254 85 0 / .32), rgb(47 68 206 / .38)); color: #fff; font: .8125rem var(--mono); }
+.saison .saison-voeux { display: flex; align-items: center; gap: 12px; margin-top: 30px; padding: 11px 22px 11px 16px; border-radius: 999px; border: 1px solid rgb(185 205 255 / .3); background: rgb(11 16 51 / .5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font: .8125rem/1.45 var(--mono); text-align: left; }
+.saison-mot::before, .saison-voeux::before { color: #ffd166; font: 1rem/1 var(--texte); }
+.saison-voeux::before { font-size: 1.35rem; }
+.s-hiver .entete::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='20' viewBox='0 0 240 20'%3E%3Cg transform='translate(30 9) scale(1)' fill='%23ffffff' stroke='%23ffffff'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M0-4.500V4.500M-3.900-2.250 3.900 2.250M3.900-2.250-3.900 2.250'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(90 8) scale(0.8)' fill='%23ffffff' stroke='%23ffffff'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M0-4.500V4.500M-3.900-2.250 3.900 2.250M3.900-2.250-3.900 2.250'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(150 10) scale(1)' fill='%23ffffff' stroke='%23ffffff'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M0-4.500V4.500M-3.900-2.250 3.900 2.250M3.900-2.250-3.900 2.250'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(210 8) scale(0.8)' fill='%23ffffff' stroke='%23ffffff'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M0-4.500V4.500M-3.900-2.250 3.900 2.250M3.900-2.250-3.900 2.250'/%3E%3C/g%3E%3C/g%3E%3Ccircle cx='60' cy='6' r='1.2' fill='%23b9cdff'/%3E%3Ccircle cx='120' cy='13' r='1.2' fill='%23ffffff'/%3E%3Ccircle cx='180' cy='5' r='1.2' fill='%23b9cdff'/%3E%3Ccircle cx='236' cy='13' r='1.2' fill='%23ffffff'/%3E%3C/svg%3E"); }
+.s-hiver .entete .marque::before { left: 13px; top: -12px; width: 30px; height: 24px; transform: rotate(14deg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 25C6 11 19 3 32 7c-5 3-6 9-2 18z' fill='%236988ee'/%3E%3Cpath d='M5 25C6 11 19 3 32 7c-9 0-17 6-19 18z' fill='%238ea6f6'/%3E%3Crect x='2' y='22' width='31' height='8.500' rx='4.250' fill='%23fff'/%3E%3Ccircle cx='33.500' cy='7' r='5' fill='%23fff'/%3E%3C/svg%3E"); }
+.s-hiver .saison-mot::before, .s-hiver .saison-voeux::before { content: "❄\FE0E"; }
+.s-hiver .saison-mot::after { content: "Bel hiver à vous"; }
+.s-hiver .saison-voeux::after { content: "Un bel hiver et de beaux mandats, de la part de toute l’équipe."; }
+.s-hiver .noel-neige i:nth-child(3n) { display: none; }
+.s-hiver .voyage .action, .s-hiver .final .action, .s-hiver .barre-mobile .action, .s-hiver .al-bilan .action, .s-hiver .al-commande { position: relative; }
+.s-hiver .al-commande { position: sticky; }
+.s-hiver .voyage .action::before, .s-hiver .final .action::before, .s-hiver .barre-mobile .action::before, .s-hiver .al-bilan .action::before, .s-hiver .al-commande::before { content: ""; position: absolute; left: 9%; right: 9%; top: -8px; height: 15px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='15' viewBox='0 0 150 15' preserveAspectRatio='none'%3E%3Cpath d='M0 9.500C6 4 14 3 22 6c7-5 17-5 25-1 8-4 18-3 25 1 8-5 19-4 27 0 8-3 17-3 24 1 9-3 19-2 27 3.500V11c-6 0-9 4-14 2-4-2-9 1-15 0s-9-3-15-2-10 4-16 2.500S80 10 73 11s-11 3.500-17 2-11-2-17-1.500S27 14 21 13 9 11 0 11.500z' fill='%23fff'/%3E%3C/svg%3E") center / 100% 100% no-repeat; filter: drop-shadow(0 2px 2px rgb(11 16 51 / .25)); }
+.s-hiver .al-commande::before { left: 4%; right: 4%; }
+@media (max-width: 640px) {
+  .saison .entete::after { height: 16px; background-size: 192px 16px; }
+  .saison .entete .marque::before { scale: .86; translate: -3px 1px; }
+  .saison .noel-neige i:nth-child(n+25) { display: none; }
+  .saison .saison-voeux { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .saison .noel-neige i { animation: none; top: calc(var(--x) * 0.9%); bottom: auto; } }

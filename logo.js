@@ -1,11 +1,62 @@
-// Décor de fin d'année : du 1er décembre au 6 janvier inclus (heure de Paris), la classe « noel » sur <html>
-// allume la guirlande de l'en-tête, les lumières du film et le sapin de l'accueil (règles en fin de styles.css).
-// Rien à retirer à la main : le 7 janvier, le site reprend son aspect habituel.
+// Le site au fil des saisons : selon la date de Paris, une classe « s-… » sur <html> choisit le décor du moment
+// (frise fine en haut de toutes les pages, accessoire sur le logo, chute légère et mot de saison sur l'accueil).
+// Chaque décor a sa petite feuille dans saisons/ (générée par outils/saisons.py) ; seule celle du moment est chargée.
+// Tout est automatique, année après année.
+//   Interrupteur général : passer ACTIF à false éteint tous les décors.
+//   Aperçu d'un décor quelle que soit la date : ajouter ?saison=halloween à l'adresse (gardé le temps de la visite),
+//   ?saison=aucune pour voir le site nu, ?saison=auto pour revenir à la date du jour.
 (() => {
+  const ACTIF = true;
+  const DECORS = ['nouvel-an', 'hiver', 'saint-valentin', 'printemps', 'poisson-avril', 'paques', 'muguet', 'beaux-jours',
+    'musique', 'ete', 'fete-nationale', 'rentree', 'automne', 'halloween', 'noel'];
+  // Dimanche de Pâques (calcul de Meeus), en nombre de jours depuis le 1er janvier 1970.
+  const paques = (an) => {
+    const a = an % 19, b = Math.floor(an / 100), c = an % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mois = Math.floor((h + l - 7 * m + 114) / 31), jour = (h + l - 7 * m + 114) % 31 + 1;
+    return Date.UTC(an, mois - 1, jour) / 864e5;
+  };
+  // Les événements passent avant les saisons. Les bornes sont incluses.
+  const decorDu = (an, mois, jour) => {
+    const n = mois * 100 + jour, entre = (debut, fin) => n >= debut && n <= fin;
+    const ecartPaques = Date.UTC(an, mois - 1, jour) / 864e5 - paques(an);
+    if (n === 401) return 'poisson-avril';
+    if (ecartPaques >= -7 && ecartPaques <= 1) return 'paques';          // de la semaine qui précède au lundi de Pâques
+    if (n === 501) return 'muguet';
+    if (entre(713, 714)) return 'fete-nationale';
+    if (entre(208, 214)) return 'saint-valentin';
+    if (entre(615, 621)) return 'musique';
+    if (entre(1015, 1031) || entre(1101, 1102)) return 'halloween';
+    if (entre(1201, 1225)) return 'noel';
+    if (entre(1226, 1231) || entre(101, 106)) return 'nouvel-an';
+    if (entre(107, 229)) return 'hiver';
+    if (entre(301, 430)) return 'printemps';
+    if (entre(502, 614)) return 'beaux-jours';
+    if (entre(622, 825)) return 'ete';
+    if (entre(826, 930)) return 'rentree';
+    return 'automne';                                                    // du 1er au 14 octobre, puis du 3 au 30 novembre
+  };
   try {
-    const parts = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
-    const jour = +parts.find((x) => x.type === 'day').value, mois = +parts.find((x) => x.type === 'month').value;
-    if (mois === 12 || (mois === 1 && jour <= 6)) document.documentElement.classList.add('noel');
+    let force = new URLSearchParams(location.search).get('saison');
+    try {
+      if (force === 'auto') { sessionStorage.removeItem('sa-saison'); force = null; }
+      else if (force === 'aucune' || DECORS.includes(force)) sessionStorage.setItem('sa-saison', force);
+      else force = sessionStorage.getItem('sa-saison');
+    } catch (e) { /* stockage indisponible : l'aperçu ne vaut que pour cette page */ }
+    const parts = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+    const lire = (type) => +parts.find((x) => x.type === type).value;
+    let decor = ACTIF ? decorDu(lire('year'), lire('month'), lire('day')) : '';
+    if (force === 'aucune') decor = '';
+    else if (DECORS.includes(force)) decor = force;
+    if (!decor) return;
+    const racine = document.documentElement;
+    racine.classList.add('saison', 's-' + decor);
+    if (decor === 'noel') { racine.classList.add('noel'); return; }   // Noël : règles déjà dans styles.css
+    const feuille = document.createElement('link');
+    feuille.rel = 'stylesheet';
+    feuille.href = '/saisons/' + decor + '.css';
+    document.head.appendChild(feuille);
   } catch (e) { /* sans la date de Paris, pas de décor */ }
 })();
 
