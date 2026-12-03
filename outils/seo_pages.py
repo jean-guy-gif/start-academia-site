@@ -626,6 +626,11 @@ style_financement = '''<style>
   .page-tete-simulateur h1 { min-block-size: 4lh; }
   .page-tete-simulateur .promesse { min-block-size: 5lh; }
 }
+@media (min-width: 700px) and (max-width: 820px) {
+  .page-tete-simulateur + .texte-page > .bloc:first-child .points > li:first-child > strong:first-child {
+    display: block;
+  }
+}
 </style>
 '''
 html_financement = page_financement.read_text()
