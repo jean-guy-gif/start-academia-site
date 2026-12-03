@@ -229,23 +229,40 @@
   </div>
 </section>
 
-<!-- 4. Les 8 étapes : un curseur « sans IA / avec l'IA » allume les étapes une à une (allumage.js, 03/12/2026) -->
+<!-- 4. Les 8 étapes : sans IA la roue tourne déjà ; chaque étape équipée la fait tourner plus vite (allumage.js, 03/12/2026) -->
 <section class="allumage" id="chaine" aria-labelledby="titre-chaine">
   <div class="al-tete">
-    <p class="surtitre">La méthode, étape par étape</p>
-    <h2 id="titre-chaine">Le même métier. <span>Sans IA, puis avec.</span></h2>
-    <p class="al-chapo">Les huit étapes de la vente ne changent pas. Ce qui change, c'est ce que vous avez en main à chacune&nbsp;: un outil, un process, et le résultat qui va avec.</p>
+    <div class="al-titre">
+      <p class="surtitre">La méthode, étape par étape</p>
+      <h2 id="titre-chaine">Les mêmes 8 étapes. <span>La roue tourne plus vite.</span></h2>
+      <p class="al-chapo">Sans IA, le métier se fait déjà&nbsp;: on prospecte, on estime, on signe, on vend. Avec l'IA, ce sont les mêmes gestes, plus vite. Chaque étape équipée accélère la roue.</p>
+    </div>
+    <div class="al-roue" aria-hidden="true">
+      <svg viewBox="-200 -200 400 400">
+        <defs><linearGradient id="rr-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a4c"/><stop offset="1" stop-color="#fe5500"/></linearGradient></defs>
+        <circle class="rr-halo" r="186"/>
+        <g class="rr-tourne">
+          <g class="rr-rayons"><path d="M0.0 -52.0L0.0 -122.0"/><path d="M36.8 -36.8L86.3 -86.3"/><path d="M52.0 -0.0L122.0 -0.0"/><path d="M36.8 36.8L86.3 86.3"/><path d="M0.0 52.0L0.0 122.0"/><path d="M-36.8 36.8L-86.3 86.3"/><path d="M-52.0 0.0L-122.0 0.0"/><path d="M-36.8 -36.8L-86.3 -86.3"/></g>
+          <circle class="rr-jante" r="123"/>
+          <path class="rr-seg" d="M6.8 -177.9A178 178 0 0 1 120.9 -130.6L84.3 -91.0A124 124 0 0 0 4.8 -123.9Z"/><path class="rr-seg" d="M130.6 -120.9A178 178 0 0 1 177.9 -6.8L123.9 -4.8A124 124 0 0 0 91.0 -84.3Z"/><path class="rr-seg" d="M177.9 6.8A178 178 0 0 1 130.6 120.9L91.0 84.3A124 124 0 0 0 123.9 4.8Z"/><path class="rr-seg" d="M120.9 130.6A178 178 0 0 1 6.8 177.9L4.8 123.9A124 124 0 0 0 84.3 91.0Z"/><path class="rr-seg" d="M-6.8 177.9A178 178 0 0 1 -120.9 130.6L-84.3 91.0A124 124 0 0 0 -4.8 123.9Z"/><path class="rr-seg" d="M-130.6 120.9A178 178 0 0 1 -177.9 6.8L-123.9 4.8A124 124 0 0 0 -91.0 84.3Z"/><path class="rr-seg" d="M-177.9 -6.8A178 178 0 0 1 -130.6 -120.9L-91.0 -84.3A124 124 0 0 0 -123.9 -4.8Z"/><path class="rr-seg" d="M-120.9 -130.6A178 178 0 0 1 -6.8 -177.9L-4.8 -123.9A124 124 0 0 0 -84.3 -91.0Z"/>
+          <text class="rr-num" x="57.8" y="-139.5" transform="rotate(22.5 57.8 -139.5)">1</text><text class="rr-num" x="139.5" y="-57.8" transform="rotate(67.5 139.5 -57.8)">2</text><text class="rr-num" x="139.5" y="57.8" transform="rotate(112.5 139.5 57.8)">3</text><text class="rr-num" x="57.8" y="139.5" transform="rotate(157.5 57.8 139.5)">4</text><text class="rr-num" x="-57.8" y="139.5" transform="rotate(202.5 -57.8 139.5)">5</text><text class="rr-num" x="-139.5" y="57.8" transform="rotate(247.5 -139.5 57.8)">6</text><text class="rr-num" x="-139.5" y="-57.8" transform="rotate(292.5 -139.5 -57.8)">7</text><text class="rr-num" x="-57.8" y="-139.5" transform="rotate(337.5 -57.8 -139.5)">8</text>
+        </g>
+        <circle class="rr-moyeu" r="50"/>
+        <text class="rr-etat" y="-2">à la main</text><text class="rr-sous" y="18">8 étapes</text>
+        <path class="rr-repere" d="M0 -180l-9 -15h18z"/>
+      </svg>
+    </div>
   </div>
   <div class="al-commande" hidden>
     <button type="button" class="al-bouton al-b-sans" data-vers="0">Sans IA</button>
     <div class="al-piste"><input type="range" id="al-curseur" min="0" max="8" step="1" value="8" aria-label="Nombre d'étapes de la vente travaillées avec l'IA"></div>
     <button type="button" class="al-bouton al-b-avec" data-vers="8">Avec l'IA</button>
-    <p class="al-compte" aria-live="polite"><span><strong id="al-n">8</strong>/8 étapes avec l'IA</span><span><strong id="al-o">9</strong> <span id="al-o-mot">outils en main</span></span></p>
-    <p class="al-aide">Faites glisser la poignée&nbsp;: les étapes s'allument une à une.</p>
+    <p class="al-compte" aria-live="polite"><span class="al-mini" aria-hidden="true"></span><span><strong id="al-n">8</strong>/8 étapes accélérées</span><span><strong id="al-o">9</strong> <span id="al-o-mot">outils en main</span></span></p>
+    <p class="al-aide">Faites glisser la poignée&nbsp;: chaque étape équipée fait tourner la roue plus vite.</p>
   </div>
   <ol class="al-etapes">
       <li class="al-etape" id="m1">
-        <span class="al-num" aria-hidden="true">1</span>
+        <span class="al-num" aria-hidden="true">1</span><span class="al-tour" aria-hidden="true"></span>
         <p class="al-rang">Étape 1 sur 8</p>
         <h3>Prospection</h3>
         <p class="al-geste">Repérer les propriétaires de votre secteur, puis leur parler au bon moment.</p>
@@ -255,7 +272,7 @@
         </div>
       </li>
       <li class="al-etape" id="m2">
-        <span class="al-num" aria-hidden="true">2</span>
+        <span class="al-num" aria-hidden="true">2</span><span class="al-tour" aria-hidden="true"></span>
         <p class="al-rang">Étape 2 sur 8</p>
         <h3>Découverte</h3>
         <p class="al-geste">Comprendre le vendeur&nbsp;: son projet, ses motivations, ses freins, sa façon de décider.</p>
@@ -265,7 +282,7 @@
         </div>
       </li>
       <li class="al-etape" id="m3">
-        <span class="al-num" aria-hidden="true">3</span>
+        <span class="al-num" aria-hidden="true">3</span><span class="al-tour" aria-hidden="true"></span>
         <p class="al-rang">Étape 3 sur 8</p>
         <h3>Estimation</h3>
         <p class="al-geste">Justifier un prix réaliste, comparables à l'appui.</p>
@@ -275,7 +292,7 @@
         </div>
       </li>
       <li class="al-etape" id="m4">
-        <span class="al-num" aria-hidden="true">4</span>
+        <span class="al-num" aria-hidden="true">4</span><span class="al-tour" aria-hidden="true"></span>
         <p class="al-rang">Étape 4 sur 8</p>
         <h3>Mandat</h3>
         <p class="al-geste">Signer l'exclusivité, puis prouver au vendeur, semaine après semaine, que vous travaillez pour lui.</p>
@@ -285,7 +302,7 @@
         </div>
       </li>
       <li class="al-etape" id="m5">
-        <span class="al-num" aria-hidden="true">5</span>
+        <span class="al-num" aria-hidden="true">5</span><span class="al-tour" aria-hidden="true"></span>
         <p class="al-rang">Étape 5 sur 8</p>
         <h3>Acquéreurs</h3>
         <p class="al-geste">Comprendre l'acquéreur et son projet de vie, pas seulement ses critères.</p>
@@ -295,7 +312,7 @@
         </div>
       </li>
       <li class="al-etape" id="m6">
-        <span class="al-num" aria-hidden="true">6</span>
+        <span class="al-num" aria-hidden="true">6</span><span class="al-tour" aria-hidden="true"></span>
         <p class="al-rang">Étape 6 sur 8</p>
         <h3>Visites et offres</h3>
         <p class="al-geste">Sélectionner les bons biens, faire visiter, puis défendre l'offre devant le vendeur.</p>
@@ -305,7 +322,7 @@
         </div>
       </li>
       <li class="al-etape" id="m7">
-        <span class="al-num" aria-hidden="true">7</span>
+        <span class="al-num" aria-hidden="true">7</span><span class="al-tour" aria-hidden="true"></span>
         <p class="al-rang">Étape 7 sur 8</p>
         <h3>Organisation</h3>
         <p class="al-geste">Tenir son agenda, ses relances et ses priorités sans y passer ses soirées.</p>
@@ -315,7 +332,7 @@
         </div>
       </li>
       <li class="al-etape" id="m8">
-        <span class="al-num" aria-hidden="true">8</span>
+        <span class="al-num" aria-hidden="true">8</span><span class="al-tour" aria-hidden="true"></span>
         <p class="al-rang">Étape 8 sur 8</p>
         <h3>Administratif</h3>
         <p class="al-geste">Traiter les documents, la conformité et les tâches répétitives.</p>
@@ -326,7 +343,7 @@
       </li>
   </ol>
   <div class="al-bilan">
-    <p class="al-phrase" id="al-phrase">Huit étapes, neuf outils et un process pour chacune. Reste à voir ce que cela donne sur votre semaine.</p>
+    <p class="al-phrase" id="al-phrase">Huit étapes, neuf outils&nbsp;: la même roue, qui tourne plus vite. Reste à voir ce que cela donne sur votre semaine.</p>
     <div class="al-actions"><a class="action compacte" href="https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte" rel="noopener">Parler de votre agence<svg aria-hidden="true"><use href="#fleche"/></svg></a><a class="al-lien" href="/formation-ia-immobilier/" data-suivi="allumage-ma-semaine">Calculer mon temps gagné, tâche par tâche</a></div>
   </div>
 </section>
@@ -485,23 +502,18 @@
     </article>
 
     <!-- Juridic Assistant -->
-    <article class="outil large">
-      <div class="jur-visuel">
-        <div class="ecran-o jur">
-          <div class="eo-barre"><i></i><i></i><i></i><span>Academia Juridique</span></div>
-          <p class="jur-question"><span>La question, tapée ou dictée</span>J'ai un mandat exclusif depuis 2 mois et mon client a pris une offre de particulier à particulier. Aucune clause de mon mandat ne lui permettait de vendre en direct. Comment ça se passe maintenant&nbsp;?</p>
-          <img src="/img/juridique-reponse.webp" width="1200" height="772" loading="lazy" alt="Capture d'écran d'Academia Juridique : une réponse sourcée, 3 textes officiels et 2 arrêts cités. Elle distingue l'offre reçue de la vente conclue et renvoie à l'article 6 de la loi Hoguet, à l'article 78 du décret du 20 juillet 1972, à l'article 1231-5 du Code civil et à un arrêt de la Cour de cassation du 16 novembre 2016.">
-        </div>
-        <img class="jur-sources" src="/img/juridique-sources.webp" width="720" height="453" loading="lazy" alt="Capture d'écran : les sources citées par Academia Juridique, avec un lien vers chaque texte : loi Hoguet, décret du 20 juillet 1972, Code civil et deux arrêts de la Cour de cassation.">
-      </div>
+    <article class="outil vedette">
       <div class="o-texte">
         <p class="o-etape">Mandat · Compromis</p>
         <h3>Academia Juridique <span class="badge-b">Nouvelle version bientôt</span></h3>
-        <p>Vos questions juridiques du quotidien (loi Hoguet, mandats, mentions obligatoires, DPE) traitées en quelques secondes, avec la source citée.</p>
-        <div class="o-gains"><div><strong>30&nbsp;secondes</strong><span>au lieu d'attendre le retour du juriste</span></div></div>
-        <ol class="jur-etapes"><li>Vous posez la question, au clavier ou à la voix.</li><li>L'outil cherche les textes et la jurisprudence.</li><li>Vous lisez la réponse, chaque source en lien.</li></ol>
-        <p class="jur-mention">Information juridique générale&nbsp;: elle ne remplace pas l'avis d'un avocat ou d'un notaire.</p>
-        <p class="o-acces">Sur demande</p>
+        <p>Vos questions juridiques du quotidien (loi Hoguet, mandats, mentions obligatoires, DPE) traitées en quelques secondes, avec la source citée. Exemple&nbsp;: un vendeur sous mandat exclusif accepte une offre en direct. L'outil distingue l'offre de la vente, rappelle ce que prévoit le mandat et cite chaque texte et chaque arrêt, avec le lien pour vérifier.</p>
+        <div class="o-gains"><div><strong>30&nbsp;secondes</strong><span>au lieu d'attendre le retour du juriste</span></div><div><strong>Chaque source en lien</strong><span>lois, décrets et arrêts à ouvrir d'un clic</span></div></div>
+        <div class="o-actions"><span class="o-acces">Sur demande · Information juridique générale, qui ne remplace pas l'avis d'un avocat ou d'un notaire</span></div>
+      </div>
+      <div class="compo-dossier compo-juridique">
+        <figure class="ecran-o cd-appli"><div class="eo-barre"><i></i><i></i><i></i><span>Academia Juridique · la réponse et ses sources</span></div><img src="/img/juridique-ecran.webp" width="1100" height="648" loading="lazy" alt="L'écran d'Academia Juridique : la fin d'une réponse sur un mandat exclusif, puis les sources citées, chacune avec son lien : article 6 de la loi Hoguet, article 78 du décret du 20 juillet 1972, article 1231-5 du Code civil et deux arrêts de la Cour de cassation."></figure>
+        <figure class="cd-courbe"><img src="/img/juridique-bandeau.webp" width="1100" height="200" loading="lazy" alt="Le haut de la réponse : « Réponse sourcée, 3 textes officiels cités, 2 arrêts cités, aucune référence écartée », puis le début de l'analyse sur la clause d'exclusivité."></figure>
+        <figure class="cd-carte cd-sources"><img src="/img/juridique-sources.webp" width="720" height="453" loading="lazy" alt="La liste des sources citées, à ouvrir d'un clic : loi Hoguet, décret du 20 juillet 1972, Code civil et deux arrêts de la Cour de cassation."></figure>
       </div>
     </article>
   </div>
