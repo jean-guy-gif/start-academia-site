@@ -1,4 +1,4 @@
-// Estimation du seul dispositif général AGEFICE à partir de la projection du registre.
+// Estimations annuelles à partir des projections du registre.
 (() => {
   'use strict';
 
@@ -34,8 +34,39 @@
     return { plafond, mobilise, reste: Math.max(0, plafond - mobilise) };
   }
 
+  function campagneAnnuelle(campagnes, jour, financeur, publicId) {
+    return campagneApplicable(campagnes.filter(c => c.financeur === financeur && c.public === publicId), jour);
+  }
+
+  function palierAnnuel(paliers, axe, valeur) {
+    if (!Number.isSafeInteger(valeur) || valeur < 0) return null;
+    const choix = paliers.filter(ligne => valeur >= ligne[axe + '_min']
+      && (ligne[axe + '_max'] === null || valeur <= ligne[axe + '_max']));
+    return choix.length === 1 ? choix[0] : null;
+  }
+
+  function estimerBudgetAnnuel(campagnes, jour, { financeur, publicId, rattachement, code, micro, cfp, mobilise, effectif }) {
+    if (rattachement !== true || !Number.isSafeInteger(mobilise) || mobilise < 0) return null;
+    const campagne = campagneAnnuelle(campagnes, jour, financeur, publicId);
+    if (!campagne) return null;
+    let plafond;
+    if (financeur === 'FIF PL') {
+      if (typeof micro !== 'boolean' || !campagne.codes?.includes(code)) return null;
+      plafond = campagne.plafond;
+      if (micro) {
+        const tranche = palierAnnuel(campagne.paliers_micro, 'cfp', cfp);
+        if (!tranche) return null;
+        plafond = plafond * tranche.pourcentage / 100;
+      }
+    } else if (financeur === 'OPCO EP') {
+      plafond = palierAnnuel(campagne.paliers_effectif, 'salaries', effectif)?.plafond_annuel_ht;
+    }
+    if (!Number.isSafeInteger(plafond) || plafond < 0) return null;
+    return { plafond, mobilise, reste: Math.max(0, plafond - mobilise) };
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { jourParis, campagneApplicable, lireCentimes, estimer };
+    module.exports = { jourParis, campagneApplicable, lireCentimes, estimer, estimerBudgetAnnuel };
     return;
   }
 
@@ -172,13 +203,74 @@
     }
   });
 
+  const campagnesAnnuelles = JSON.parse($('simu-baremes-annuels').textContent);
+  const fifPublic = $('fif-public');
+  const fifRattachement = $('fif-rattachement');
+  const fifCode = $('fif-code');
+  const fifStatut = $('fif-statut');
+  const fifCfp = $('fif-cfp');
+  const fifMobilise = $('fif-mobilise');
+  let fifCampagnePrecedente;
+
+  function effacerSaisieFif() {
+    for (const champ of [fifRattachement, fifCode, fifStatut, fifCfp, fifMobilise]) champ.value = '';
+  }
+
+  function actualiserFif() {
+    const jour = jourParis(new Date());
+    const financeur = 'FIF PL';
+    const publicId = fifPublic.value;
+    const campagne = campagneAnnuelle(campagnesAnnuelles, jour, financeur, publicId);
+    if (campagne !== fifCampagnePrecedente) effacerSaisieFif();
+    fifCampagnePrecedente = campagne;
+    $('fif-conditions').hidden = !campagne;
+    const micro = fifStatut.value === 'micro';
+    $('fif-micro').hidden = !micro;
+    texte($('fif-campagne'), campagne
+      ? `Période de calcul du ${dateCourte(campagne.du)} au ${dateCourte(campagne.au)} (heure de Paris).`
+      : 'Aucun barème FIF PL validé pour le calcul avec cette fiche à cette date (heure de Paris).');
+
+    const rattachement = fifRattachement.value === 'oui';
+    const code = fifCode.value.trim().toUpperCase();
+    const cfp = micro ? montantSaisi(fifCfp) : null;
+    const mobilise = montantSaisi(fifMobilise);
+    const estimation = estimerBudgetAnnuel(campagnesAnnuelles, jour, {
+      financeur, publicId, rattachement, code, micro: fifStatut.value ? micro : null, cfp, mobilise
+    });
+    for (const [id, valeur] of Object.entries({
+      'fif-reste': estimation?.reste, 'fif-plafond': estimation?.plafond, 'fif-deja': estimation?.mobilise
+    })) {
+      texte($(id), valeur === undefined ? '—' : euro(valeur));
+    }
+
+    let message = 'Confirmez votre rattachement, votre code d’activité, votre statut et les montants requis.';
+    if (!publicId) message = 'Sélectionnez votre fiche professionnelle.';
+    else if (!campagne) message = 'Consultez les critères officiels ou demandez une étude personnalisée.';
+    else if (estimation) {
+      message = mobilise > estimation.plafond
+        ? 'Le budget saisi dépasse le plafond annuel. Vérifiez la campagne et vos montants.'
+        : 'Budget théorique de la campagne, sous réserve des critères et de l’accord du FIF PL.';
+    } else if (rattachement && campagne.codes?.includes(code) && micro && Number.isSafeInteger(cfp)
+               && !palierAnnuel(campagne.paliers_micro, 'cfp', cfp)) {
+      message = 'Cette CFP ne correspond à aucun intervalle de calcul validé. Consultez le FIF PL.';
+    }
+    texte($('fif-message'), message);
+  }
+
+  $('fif-saisie').disabled = false;
+  $('fif-saisie').addEventListener('input', actualiserFif);
+
   // Renouvellement d'une page ouverte, reprise d'un onglet masqué ou mis en cache par le navigateur.
   function verifierDate() {
-    if (jourParis(new Date()) !== jourPrecedent) actualiser();
+    if (jourParis(new Date()) !== jourPrecedent) {
+      actualiser();
+      actualiserFif();
+    }
   }
   window.setInterval(verifierDate, 1000);
   window.addEventListener('pageshow', verifierDate);
   window.addEventListener('focus', verifierDate);
   document.addEventListener('visibilitychange', verifierDate);
   actualiser();
+  actualiserFif();
 })();

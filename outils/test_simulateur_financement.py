@@ -9,8 +9,11 @@ import shutil
 import subprocess
 import unittest
 
-from baremes_financement import PUBLIC_AGEFICE, lire_registre, plafond_agefice_general, projection_simulateur
-from simulateur_html import simulateur_financement
+from baremes_financement import (
+    PUBLIC_AGEFICE, estimer_budget_annuel, lire_registre, plafond_agefice_general, projection_budgets_annuels,
+    projection_simulateur,
+)
+from simulateur_html import simulateur_fifpl, simulateur_financement
 
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -124,3 +127,117 @@ assert.equal(jourParis(new Date('2026-12-31T23:00:00Z')), '2027-01-01');
 assert.equal(jourParis(new Date('2026-06-30T22:00:00Z')), '2026-07-01');
 """
         subprocess.run(['node', '-e', code], cwd=RACINE, check=True, capture_output=True, text=True)
+
+
+class BudgetAnnuelFinancement(unittest.TestCase):
+    def setUp(self):
+        self.registre = lire_registre()
+        self.campagnes = projection_budgets_annuels(self.registre)
+        self.entrees = {
+            'financeur': 'FIF PL', 'public': 'agents-immobiliers-6831z', 'rattachement_confirme': True,
+            'code': '6831Z', 'micro': False, 'mobilise': 20000,
+        }
+
+    def estimer(self, *, jour=JOUR, **entrees):
+        return estimer_budget_annuel(self.campagnes, jour=jour, **(self.entrees | entrees))
+
+    def test_projection_html_limitee_au_fifpl_6831z(self):
+        campagne, = self.campagnes
+        self.assertEqual(set(campagne), {'du', 'au', 'financeur', 'public', 'codes', 'plafond', 'paliers_micro'})
+        self.assertEqual(campagne['financeur'], 'FIF PL')
+        self.assertEqual(campagne['codes'], ['6831Z'])
+        self.assertEqual((campagne['du'], campagne['au']), ('2026-07-01', '2026-12-31'))
+        self.assertEqual(campagne['plafond'], 90000)
+        page = (RACINE / 'financement-formation-immobilier/index.html').read_text(encoding='utf-8')
+        projection = re.search(r'<script type="application/json" id="simu-baremes-annuels">([^<]+)</script>', page)
+        self.assertEqual(json.loads(projection[1]), self.campagnes)
+        self.assertIn(simulateur_fifpl(self.registre), page)
+        self.assertNotIn('données QualiOF', projection[1])
+
+    def test_fifpl_paliers_micro_et_intervalles_non_documentes(self):
+        for cfp, plafond in ((100, 18000), (2000, 18000), (2100, 54000), (4000, 54000),
+                             (4100, 72000), (8000, 72000), (8100, 90000), (10000, 90000)):
+            with self.subTest(cfp=cfp):
+                self.assertEqual(self.estimer(micro=True, cfp=cfp, mobilise=0)['plafond'], plafond)
+        for cfp in (None, -1, 0, 99, 2001, 2099, 4001, 4050, 8001, 8099):
+            with self.subTest(cfp=cfp):
+                self.assertIsNone(self.estimer(micro=True, cfp=cfp))
+        self.assertEqual(self.estimer(), {'plafond': 90000, 'mobilise': 20000, 'reste': 70000})
+        for mobilise in (90000, 90001):
+            self.assertEqual(self.estimer(mobilise=mobilise)['reste'], 0)
+
+    def test_fifpl_bloque_si_public_rattachement_montant_ou_date_invalide(self):
+        for entrees in (
+            {'public': 'agents-commerciaux-immobilier-codes-vises', 'code': '4611Z'},
+            {'rattachement_confirme': False}, {'code': '4611Z'}, {'code': ''}, {'micro': None},
+            {'mobilise': None}, {'mobilise': -1}, {'mobilise': True},
+            {'jour': date(2026, 6, 30)}, {'jour': date(2027, 1, 1)},
+        ):
+            with self.subTest(entrees=entrees):
+                self.assertIsNone(self.estimer(**entrees))
+        self.assertEqual(self.estimer(jour=date(2026, 7, 1))['reste'], 70000)
+        self.assertEqual(self.estimer(jour=date(2026, 12, 31))['reste'], 70000)
+
+    def test_fifpl_refuse_une_fenetre_ambigue_et_verifie_la_periode_du_prorata(self):
+        immobilier = next(b for b in self.registre['baremes'] if b['id'] == 'fifpl-agents-immobiliers')
+        self.registre['baremes'].append(deepcopy(immobilier))
+        self.assertEqual(projection_budgets_annuels(self.registre), [])
+        self.registre['baremes'].pop()
+        prorata = self.registre['proratisations']['fifpl-micro-2026']
+        prorata['periode']['au'] = '2026-11-30'
+        self.campagnes = projection_budgets_annuels(self.registre)
+        self.assertIsNone(self.estimer(micro=True, cfp=100))
+        self.assertEqual(self.estimer()['reste'], 70000)
+        self.assertEqual(self.estimer(jour=date(2026, 11, 30), micro=True, cfp=100, mobilise=0)['reste'], 18000)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node.js nécessaire pour vérifier les calculs JavaScript.')
+    def test_moteurs_en_attente_et_concordance_python_javascript(self):
+        fiches = {b['id']: b for b in self.registre['baremes']}
+        commercial = fiches['fifpl-agents-commerciaux-immobilier']
+        opco = fiches['opco-ep-entreprises-immobilier']
+        cas_commercial = self.entrees | {
+            'public': commercial['public']['id'], 'code': '4611Z', 'micro': True, 'cfp': 2100,
+        }
+        cas_opco = self.entrees | {'financeur': 'OPCO EP', 'public': opco['public']['id']}
+        self.assertIsNone(self.estimer(**cas_commercial))
+        self.assertIsNone(self.estimer(**(cas_opco | {'effectif': 50})))
+        for fiche in (commercial, opco):
+            fiche['estimation_annuelle']['statut'] = 'valide'
+        self.assertEqual(projection_budgets_annuels(self.registre), self.campagnes)
+        # Données de test uniquement : la date ne figure pas dans le registre de référence.
+        for fiche in (commercial, opco):
+            fiche['periode']['du'] = '2026-07-01'
+        campagnes_fictives = projection_budgets_annuels(self.registre)
+        self.campagnes = campagnes_fictives
+        self.assertEqual(self.estimer(**cas_commercial)['plafond'], 63000)
+        for sal, attendu in ((0, None), (1, 250000), (10, 250000), (11, 450000),
+                             (49, 450000), (50, 450000), (51, None)):
+            r = self.estimer(**(cas_opco | {'effectif': sal}))
+            self.assertEqual(r['plafond'] if r else None, attendu)
+
+        cas = [
+            self.entrees | {'micro': True, 'cfp': cfp} for cfp in
+            (None, -1, 0, 99, 100, 2000, 2001, 2099, 2100, 4000, 4001, 4050, 4100, 8000, 8001, 8099, 8100)
+        ] + [
+            self.entrees | {'mobilise': somme} for somme in (None, -1, 0, 90000, 91000, 2**53)
+        ] + [self.entrees | {'code': '4611Z'}, self.entrees | {'micro': None},
+             self.entrees | {'rattachement_confirme': False}, cas_commercial,
+             *(cas_opco | {'effectif': e} for e in (0, 1, 10, 11, 49, 50, 51, 50.1))]
+        series = [
+            (campagnes, jour.isoformat(), entrees, estimer_budget_annuel(campagnes, jour=jour, **entrees))
+            for campagnes in (projection_budgets_annuels(lire_registre()), campagnes_fictives)
+            for jour in (date(2026, 6, 30), date(2026, 7, 1), JOUR, date(2026, 12, 31), date(2027, 1, 1))
+            for entrees in cas
+        ]
+        code = """
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const { estimerBudgetAnnuel } = require('./simulateur.js');
+for (const [campagnes, jour, {public: publicId, rattachement_confirme: rattachement, ...entrees}, attendu]
+  of JSON.parse(fs.readFileSync(0, 'utf8'))) {
+  assert.deepEqual(estimerBudgetAnnuel(campagnes, jour, {...entrees, publicId, rattachement}), attendu);
+}
+"""
+        subprocess.run(
+            ['node', '-e', code], cwd=RACINE, input=json.dumps(series), text=True, capture_output=True, check=True,
+        )

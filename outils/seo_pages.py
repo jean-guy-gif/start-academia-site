@@ -3,7 +3,7 @@ Chaque page : H1 descriptif, programme, outils, public, financement, preuves, FA
 import pathlib, json, html as h, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from baremes_financement import bareme_documente, date_du_site, lire_registre
-from simulateur_html import simulateur_financement
+from simulateur_html import simulateur_fifpl, simulateur_financement
 src = (pathlib.Path(__file__).resolve().parent / 'pages.py').read_text()
 exec(src[:src.index("\npage('")])
 
@@ -587,9 +587,10 @@ ecrire('financement-formation-immobilier/',
 ''' + simulateur_financement(registre_financement) + '''
   <div class="bloc" id="fif-pl">
     <h2>Préparer une demande auprès du FIF PL</h2>
-    <p>Les critères du FIF PL dépendent de la campagne, du code d’activité et de la fiche professionnelle. Le simulateur ne calcule aucun montant pour ce fonds.</p>
+    <p>Si la fiche des agents immobiliers 6831Z s’applique à votre activité, vous pouvez estimer le budget annuel théorique restant pour les formations cœur de métier. Pour les agents commerciaux, consultez les critères du FIF PL ou demandez une étude personnalisée.</p>
     <p>Préparez votre attestation CFP, votre code d’activité, le devis et le programme. Confirmez auprès du FIF PL les critères applicables à votre dossier.</p>
-    <p><a class="lien-texte" href="https://fifpl.fr/" rel="noopener">Critères officiels du FIF PL</a> · <a class="lien-texte" href="/financement-formation-auto-entrepreneur/#fif-pl">Lire le guide pour les indépendants</a> · <a class="lien-texte" href="https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte" rel="noopener">Étudier mon financement</a></p>
+    <p><a class="lien-texte" href="https://fifpl.fr/" rel="noopener">Critères officiels du FIF PL</a> · <a class="lien-texte" href="/financement-formation-auto-entrepreneur/#fif-pl">Lire le guide pour les indépendants</a></p>
+''' + simulateur_fifpl(registre_financement) + '''
   </div>
   <div class="bloc">
     <h2>Comment ça se passe avec nous</h2>
@@ -607,7 +608,8 @@ ecrire('financement-formation-immobilier/',
     <p>Nos formations ne sont pas éligibles au CPF à ce jour. Les heures suivies comptent en revanche dans vos <strong>14&nbsp;heures annuelles de formation continue</strong> exigées par la loi ALUR, avec attestation. <a class="lien-texte" href="/formation-loi-alur/">En savoir plus sur la loi ALUR</a></p>
   </div>
 ''' + PREUVES_BREF,
- [("Quand le simulateur peut-il estimer un budget AGEFICE&nbsp;?", "Si vous exercez à titre indépendant et que votre attestation CFP confirme l’AGEFICE, saisissez la CFP attestée et le budget déjà mobilisé pour la campagne indiquée. Un calcul est possible seulement si un barème vérifié est disponible pour cette campagne. Pour le FIF PL et l’OPCO EP, consultez les critères officiels ou demandez une étude personnalisée."),
+ [("Quand le simulateur peut-il estimer un budget AGEFICE&nbsp;?", "Si vous exercez à titre indépendant et que votre attestation CFP confirme l’AGEFICE, saisissez la CFP attestée et le budget déjà mobilisé pour la campagne indiquée. Un calcul est possible seulement si un barème vérifié est disponible pour cette campagne."),
+  ("Quand le simulateur peut-il estimer un budget FIF PL&nbsp;?", "Le calcul annuel est disponible pour les agents immobiliers rattachés au FIF PL et relevant de la fiche 6831Z, pendant la période validée. Les agents commerciaux et les entreprises relevant de l’OPCO EP peuvent demander une étude personnalisée."),
   ("Comment payer ma formation&nbsp;?", "Demandez le devis et vérifiez les modalités d’avance ou de remboursement auprès du financeur. Le montant accordé sur votre notification et le prix au devis permettent de déterminer le reste à charge."),
   ("Quelles aides pour financer une formation dans l'immobilier&nbsp;?", "Les principales aides sont l'OPCO EP pour les salariés des agences, l'AGEFICE ou le FIF PL pour les indépendants et dirigeants, et le CPF pour les formations éligibles. Pour nos formations, vérifiez l’éligibilité du parcours auprès de votre OPCO ou de votre fonds. Elles ne sont pas éligibles au CPF à ce jour."),
   ("Un auto-entrepreneur ou une micro-entreprise a-t-il un OPCO&nbsp;?", "Pour votre propre formation en tant qu’indépendant, vérifiez le fonds indiqué sur votre attestation CFP dans votre espace URSSAF. Si vous employez des salariés, l’OPCO intervient selon le dispositif qui les concerne."),

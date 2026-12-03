@@ -103,13 +103,18 @@ class RegistreFinancement(unittest.TestCase):
         self.assertNotIn(500000, [p['plafond'] for p in r['plafonds_annuels_par_cfp']])
         self.assertNotIn('indemnite_perte_de_ressources', r)
 
-    def test_fifpl_categories_distinctes_sans_proratisation_calculable(self):
+    def test_fifpl_categories_distinctes_et_approbation_annuelle(self):
         immobilier = self.campagne_2026['fifpl-agents-immobiliers']
         commercial = self.campagne_2026['fifpl-agents-commerciaux-immobilier']
         self.assertEqual(immobilier['public']['codes_activite'], ['6831Z'])
-        self.assertIsNone(commercial['public']['codes_activite'])
+        self.assertEqual(commercial['public']['codes_activite'], [
+            '4611Z', '4612B', '4613Z', '4614Z', '4615Z', '4616Z', '4617B', '4618Z', '4619B',
+        ])
         self.assertEqual(immobilier['periode']['du'], '2026-07-01')
         self.assertIsNone(commercial['periode']['du'])
+        self.assertEqual(self.registre['sources']['fifpl_commerciaux_2026']['document_date_du'], '2026-03-25')
+        self.assertEqual(immobilier['estimation_annuelle']['statut'], 'valide')
+        self.assertEqual(commercial['estimation_annuelle']['statut'], 'a_confirmer')
         for fiche, annuel, journalier in ((immobilier, 90000, 30000), (commercial, 105000, 35000)):
             self.assertEqual(fiche['regles'], {
                 'plafond_annuel_coeur_de_metier': annuel,

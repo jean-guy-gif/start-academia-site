@@ -37,6 +37,13 @@
       "titre": "FIF PL — Agents commerciaux, fiche de référence 4611ZA",
       "url": "https://fifpl.fr/wp-content/uploads/2026/04/4611ZA-agents-commerciaux1.pdf",
       "publication_le": null,
+      "mise_a_jour_le": null,
+      "document_date_du": "2026-03-25"
+    },
+    "fifpl_micro_2026": {
+      "titre": "FIF PL — Prises en charge des micro-entrepreneurs au 1er janvier 2026",
+      "url": "https://fifpl.fr/hausse-des-prises-en-charge-des-micro-entrepreneurs-au-1er-janvier-2026/",
+      "publication_le": null,
       "mise_a_jour_le": null
     },
     "opco_ep_immobilier_2026": {
@@ -59,6 +66,21 @@
     }
   },
   "sources_generales": ["service_public_independants", "service_public_micro"],
+  "proratisations": {
+    "fifpl-micro-2026": {
+      "financeur": "FIF PL",
+      "annee": 2026,
+      "periode": {"du": "2026-01-01", "au": "2026-12-31"},
+      "verification": {"statut": "valide", "verifie_le": "2026-12-03"},
+      "source": "fifpl_micro_2026",
+      "paliers_cfp": [
+        {"cfp_min": 100, "cfp_max": 2000, "pourcentage": 20},
+        {"cfp_min": 2100, "cfp_max": 4000, "pourcentage": 60},
+        {"cfp_min": 4100, "cfp_max": 8000, "pourcentage": 80},
+        {"cfp_min": 8100, "cfp_max": null, "pourcentage": 100}
+      ]
+    }
+  },
   "baremes": [
     {
       "id": "agefice-dispositif-general",
@@ -118,6 +140,7 @@
     },
     {
       "id": "fifpl-agents-immobiliers",
+      "estimation_annuelle": {"statut": "valide", "proratisation_micro": "fifpl-micro-2026"},
       "financeur": "FIF PL",
       "annee": 2026,
       "public": {
@@ -147,19 +170,20 @@
       },
       "exceptions": [],
       "points_a_confirmer": [
-        "Barème complet de proratisation pour la micro-entreprise.",
+        "Traitement des montants de CFP non couverts par les intervalles documentés.",
         "Critères et plafonds applicables à chaque modalité à distance.",
         "Conditions de dépôt et de remboursement applicables."
       ]
     },
     {
       "id": "fifpl-agents-commerciaux-immobilier",
+      "estimation_annuelle": {"statut": "a_confirmer", "proratisation_micro": "fifpl-micro-2026"},
       "financeur": "FIF PL",
       "annee": 2026,
       "public": {
         "id": "agents-commerciaux-immobilier-codes-vises",
         "libelle": "Agents commerciaux exerçant dans l’immobilier sous les codes d’activité visés par la fiche.",
-        "codes_activite": null,
+        "codes_activite": ["4611Z", "4612B", "4613Z", "4614Z", "4615Z", "4616Z", "4617B", "4618Z", "4619B"],
         "reference_fiche": "4611ZA"
       },
       "periode": {
@@ -185,13 +209,14 @@
       },
       "exceptions": [],
       "points_a_confirmer": [
-        "Date d’effet initiale et liste exhaustive des codes d’activité visés.",
-        "Barème complet de proratisation pour la micro-entreprise.",
+        "Date d’effet initiale de la fiche du 25 mars 2026.",
+        "Traitement des montants de CFP non couverts par les intervalles documentés.",
         "Critères par modalité à distance et conditions de dépôt et de remboursement."
       ]
     },
     {
       "id": "opco-ep-entreprises-immobilier",
+      "estimation_annuelle": {"statut": "a_confirmer"},
       "financeur": "OPCO EP",
       "annee": 2026,
       "public": {
@@ -224,7 +249,7 @@
       },
       "exceptions": [],
       "points_a_confirmer": [
-        "Date d’effet exacte de la version des critères avant toute estimation automatique.",
+        "Date d’effet de la version des critères et confirmation des paliers, notamment à 50 salariés.",
         "Conditions de mobilisation de la cotisation conventionnelle et critères détaillés de financement."
       ]
     }

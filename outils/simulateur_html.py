@@ -2,7 +2,7 @@
 
 import json
 
-from baremes_financement import projection_simulateur
+from baremes_financement import projection_budgets_annuels, projection_simulateur
 
 
 CAL = 'https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte'
@@ -82,3 +82,66 @@ def simulateur_financement(registre):
     </div>
     <script src="/simulateur.js" defer></script>
   </section>'''
+
+
+def simulateur_fifpl(registre):
+    projection = json.dumps(projection_budgets_annuels(registre), separators=(',', ':')).replace('<', '\\u003c')
+    return f'''    <div class="simu">
+      <div class="simu-panneau">
+        <div class="simu-questions">
+          <fieldset id="fif-saisie" class="simu-champ" disabled>
+            <legend>Vérifiez votre enveloppe annuelle FIF PL</legend>
+            <div class="simu-champ">
+              <label for="fif-public">Fiche professionnelle applicable à votre activité</label>
+              <select id="fif-public" class="simu-select">
+                <option value="">Sélectionnez votre fiche</option>
+                <option value="agents-immobiliers-6831z">Agents immobiliers 6831Z</option>
+                <option value="agents-commerciaux-immobilier-codes-vises">Agents commerciaux de l’immobilier</option>
+                <option value="autre">Autre fiche ou fiche inconnue</option>
+              </select>
+            </div>
+            <p class="simu-note" id="fif-campagne" aria-live="polite">Le calcul vérifie la période applicable en heure de Paris.</p>
+            <div id="fif-conditions" hidden>
+              <div class="simu-champ">
+                <label for="fif-rattachement">Votre attestation confirme-t-elle le FIF PL et la fiche choisie s’applique-t-elle à votre activité&nbsp;?</label>
+                <select id="fif-rattachement" class="simu-select">
+                  <option value="">Je ne sais pas</option>
+                  <option value="oui">Oui</option>
+                  <option value="non">Non</option>
+                </select>
+              </div>
+              <div class="simu-champ">
+                <label for="fif-code">Code d’activité</label>
+                <div class="simu-saisie"><input id="fif-code" type="text" maxlength="5" autocomplete="off"></div>
+              </div>
+              <div class="simu-champ">
+                <label for="fif-statut">Statut pour la campagne</label>
+                <select id="fif-statut" class="simu-select">
+                  <option value="">Sélectionnez votre statut</option>
+                  <option value="micro">Micro-entrepreneur</option>
+                  <option value="hors-micro">Hors micro-entreprise</option>
+                </select>
+              </div>
+              <div id="fif-micro" hidden>
+                {montant("fif-cfp", "CFP inscrite sur votre attestation URSSAF", "Utilisez l’attestation de la campagne indiquée. Certains montants ne sont couverts par aucun intervalle documenté.")}
+              </div>
+              {montant("fif-mobilise", "Budget FIF PL déjà mobilisé", "Indiquez le total déjà mobilisé sur l’enveloppe cœur de métier de la même campagne, ou 0 si aucun montant n’a été mobilisé.")}
+            </div>
+          </fieldset>
+          <noscript><p>Le calcul FIF PL nécessite JavaScript. Les sources et le lien vers l’appel découverte restent accessibles.</p></noscript>
+        </div>
+        <aside class="simu-resultat" aria-labelledby="fif-etiquette">
+          <p class="simu-etiquette" id="fif-etiquette">Estimation FIF PL · cœur de métier</p>
+          <p class="simu-montant" id="fif-reste" aria-live="polite">—</p>
+          <p class="simu-legende">Budget annuel théorique restant</p>
+          <dl class="simu-detail">
+            <div><dt>Plafond annuel théorique</dt><dd id="fif-plafond">—</dd></div>
+            <div><dt>Budget déjà mobilisé</dt><dd id="fif-deja">—</dd></div>
+          </dl>
+          <p class="simu-message" id="fif-message" role="status">Sélectionnez votre fiche professionnelle.</p>
+          <p class="simu-reserve">Le financement d’une formation dépend des critères de la fiche et de l’accord du FIF PL. Vérifiez le montant accordé et le prix au devis pour connaître votre reste à charge.</p>
+          {appel()}
+        </aside>
+      </div>
+      <script type="application/json" id="simu-baremes-annuels">{projection}</script>
+    </div>'''
