@@ -2,6 +2,9 @@
 
 from copy import deepcopy
 from datetime import date
+from html import unescape
+from pathlib import Path
+import re
 import unittest
 from urllib.parse import urlsplit
 
@@ -182,6 +185,56 @@ class RegistreFinancement(unittest.TestCase):
         self.assertIsNone(plafond_agefice_general(
             [b], public=b['public']['id'], jour=CAMPAGNE, rattachement_confirme=True, cfp_attestee=700,
         ))
+
+
+class GuideFinancement(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        guide = Path(__file__).resolve().parents[1] / 'financement-formation-auto-entrepreneur/index.html'
+        cls.html = guide.read_text(encoding='utf-8')
+
+    def bloc(self, identifiant):
+        debut = self.html.index(f'id="{identifiant}"')
+        fin = self.html.index('<div class="bloc"', debut)
+        return self.html[debut:fin]
+
+    def verifier_reference_du_montant(self, bloc, devise):
+        avis = re.compile(
+            r"Barème de référence (\d{4}) — vérifiez les conditions applicables à l'année de votre demande\."
+            r"</strong> [^.]+\1 au [^.]+\1"
+        )
+        reference = avis.search(bloc)
+        self.assertIsNotNone(reference)
+        self.assertLess(reference.start(), bloc.index(devise))
+
+    def test_agefice_reference_visible_avant_les_montants(self):
+        bloc = self.bloc('agefice')
+        if '&nbsp;€' in bloc:
+            self.verifier_reference_du_montant(bloc, '&nbsp;€')
+        else:
+            self.assertIn('Aucun barème AGEFICE vérifié', bloc)
+
+    def test_fifpl_reference_visible_dans_la_ligne_chiffree(self):
+        lignes = re.findall(r'<li>.*?</li>', self.bloc('fif-pl'))
+        self.assertEqual(len(lignes), 2)
+        for ligne in lignes:
+            if '&nbsp;€' in ligne:
+                self.verifier_reference_du_montant(ligne, '&nbsp;€')
+            else:
+                self.assertIn('Vérifiez la fiche correspondant à votre code d’activité et à votre campagne.', ligne)
+
+    def test_retours_a_la_ligne_sans_changement_de_texte(self):
+        bandeau = self.html.split('<section class="page-tete page-tete-financement">')[1].split('</section>')[0]
+        titre = re.search(r'<h1>(.*?)</h1>', bandeau)[1]
+        intro = re.search(r'<p class="promesse">(.*?)</p>', bandeau)[1]
+        self.assertIn('<br ', titre)
+        self.assertIn('<br ', intro)
+        self.assertEqual(re.sub(r'<br [^>]+>', '', titre), 'Financer sa formation quand on est auto-entrepreneur')
+        self.assertEqual(
+            unescape(re.sub(r'<br [^>]+>', '', intro)).replace('\xa0', ' '),
+            'Vous exercez à votre compte dans l’immobilier ? Commencez par identifier votre fonds de financement. '
+            'Votre attestation CFP vous aide à préparer la demande.',
+        )
 
 
 if __name__ == '__main__':

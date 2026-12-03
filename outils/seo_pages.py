@@ -1680,6 +1680,10 @@ def donnees_guide_financement(registre, jour):
         url = h.escape(registre['sources'][identifiant]['url'], quote=True)
         return f'<a class="lien-texte" href="{url}" rel="noopener">{h.escape(libelle)}</a>'
 
+    def reference(bareme):
+        return (f'<strong>Barème de référence {bareme["annee"]} — vérifiez les conditions '
+                f"applicables à l'année de votre demande.</strong>")
+
     agefice = bareme_documente(
         registre['baremes'], financeur='AGEFICE', public='independants-rattaches-agefice', jour=jour,
     )
@@ -1703,10 +1707,10 @@ def donnees_guide_financement(registre, jour):
         maximum = delai['maximum_avant_debut']['valeur']
         periode = agefice['periode']
         liens_agefice = ' · '.join(source(ref, registre['sources'][ref]['titre']) for ref in agefice['sources'])
-        agefice_html = f'''<p>Repères du dispositif général AGEFICE pour la période du {date_fr(periode["du"])} au {date_fr(periode["au"])}. Vérifiez le barème de la campagne de votre demande et les exclusions auprès de l’AGEFICE.</p>
+        agefice_html = f'''<p>{reference(agefice)} Dispositif général AGEFICE, période du {date_fr(periode["du"])} au {date_fr(periode["au"])}. Vérifiez les exclusions auprès de l’AGEFICE.</p>
     <ul class="points">{"".join(lignes)}</ul>
     <p>Plafonds horaires de cette campagne&nbsp;: {euros(horaires["presentiel"])} en présentiel, {euros(horaires["distanciel_synchrone"])} en distanciel synchrone et {euros(horaires["distanciel_asynchrone"])} en distanciel asynchrone. Ces catégories sont celles du financeur.</p>
-    <p>Pour cette campagne, le dossier doit parvenir au siège au moins {minimum} jours calendaires et au maximum {maximum} mois avant le début de la formation. Les dispositifs particuliers, dont certaines formations RNCP, suivent des critères propres.</p>
+    <p>Délais de dépôt de cette campagne au siège de l’AGEFICE&nbsp;: au moins {minimum} jours calendaires et au maximum {maximum} mois avant le début de la formation. Les dispositifs particuliers, dont certaines formations RNCP, suivent des critères propres.</p>
     <p>{liens_agefice}</p>'''
     else:
         agefice_html = '''<p>Aucun barème AGEFICE vérifié pour la période de consultation n’est affiché ici. Consultez les critères officiels de la campagne de votre demande.</p>
@@ -1723,28 +1727,32 @@ def donnees_guide_financement(registre, jour):
         if fiche:
             regles = fiche['regles']
             periode = fiche['periode']
-            reference = (f'Fiche du {date_fr(periode["du"])} au {date_fr(periode["au"])} : '
-                         f'plafonds cœur de métier de {euros(regles["plafond_annuel_coeur_de_metier"])} par an et '
-                         f'{euros(regles["plafond_journalier_coeur_de_metier"])} par jour. '
-                         'Vérifiez la fiche applicable à votre activité.')
+            texte = (f'{reference(fiche)} Fiche du {date_fr(periode["du"])} au {date_fr(periode["au"])} : '
+                     f'plafonds cœur de métier de {euros(regles["plafond_annuel_coeur_de_metier"])} par an et '
+                     f'{euros(regles["plafond_journalier_coeur_de_metier"])} par jour. '
+                     'Vérifiez la fiche applicable à votre activité.')
             lien = source(fiche['sources'][0], 'Consulter la fiche professionnelle officielle')
         else:
-            reference = 'Vérifiez la fiche correspondant à votre code d’activité et à votre campagne.'
+            texte = 'Vérifiez la fiche correspondant à votre code d’activité et à votre campagne.'
             lien = (source(identifiant, 'Consulter la fiche 2026 à titre de référence')
                     if jour.year == 2026 else
                     '<a class="lien-texte" href="https://fifpl.fr/" rel="noopener">Consulter le FIF PL</a>')
-        lignes.append(f'<li><strong>{libelle}.</strong> {reference} {lien}.</li>')
+        lignes.append(f'<li><strong>{libelle}.</strong> {texte} {lien}.</li>')
     fifpl_html = '<ul class="points">' + '\n'.join(lignes) + '</ul>'
     sources = ' · '.join(source(ref, registre['sources'][ref]['titre']) for ref in registre['sources_generales'])
     return agefice_html, fifpl_html, sources
 
 
 agefice_guide, fifpl_guide, sources_guide_financement = donnees_guide_financement(lire_registre(), date_du_site())
-ecrire('financement-formation-auto-entrepreneur/',
+chemin_guide_financement = 'financement-formation-auto-entrepreneur/'
+titre_guide_financement = 'Financer sa formation quand on est auto-entrepreneur'
+intro_guide_financement = ("Vous exercez à votre compte dans l’immobilier&nbsp;? Commencez par identifier votre fonds "
+                          "de financement. Votre attestation CFP vous aide à préparer la demande.")
+ecrire(chemin_guide_financement,
  'Financement formation auto-entrepreneur | Start Academia',
  "Auto-entrepreneur ou mandataire immobilier ? Vérifiez votre attestation CFP, identifiez votre fonds de formation et préparez votre demande de financement.",
- "Financer sa formation quand on est auto-entrepreneur",
- "Vous exercez à votre compte dans l’immobilier&nbsp;? Commencez par identifier votre fonds de financement. Votre attestation CFP vous aide à préparer la demande.",
+ titre_guide_financement,
+ intro_guide_financement,
  '''  <div class="bloc">
     <h2>Comprendre ses droits à la formation professionnelle</h2>
     <p>En tant qu’indépendant, vous pouvez solliciter un fonds d’assurance formation (FAF) si vous remplissez ses conditions. La contribution à la formation professionnelle (CFP) et le rattachement au fonds font partie des éléments à vérifier. Le financeur décide de la prise en charge du parcours retenu.</p>
@@ -1801,6 +1809,58 @@ ecrire('financement-formation-auto-entrepreneur/',
   ("Puis-je obtenir une formation sans reste à charge&nbsp;?", "Cela dépend du devis, de l’enveloppe disponible, des critères du financeur et de son accord. Vérifiez aussi l’avance éventuelle de frais."),
   ("Quels barèmes s’appliquent à ma demande&nbsp;?", "Vérifiez la campagne, la date d’effet de la fiche et les critères de votre financeur. Les montants des campagnes précédentes ne sont pas reconduits automatiquement.")],
  libelle_appel="Faire le point sur mon financement")
+
+# Fixer les retours à la ligne du bandeau avant l'arrivée des polices locales.
+page_guide_financement = racine / chemin_guide_financement / 'index.html'
+style_guide_financement = '''<style>
+.page-tete-financement h1, .page-tete-financement .promesse { text-wrap: wrap; }
+.page-tete-financement .promesse { max-width: none; }
+.page-tete-financement br { display: none; }
+@media (width < 350px) {
+  .page-tete-financement .titre-etroit { display: inline; }
+}
+@media (350px <= width < 450px), (width >= 1280px) {
+  .page-tete-financement .titre-quatre { display: inline; }
+}
+@media (450px <= width < 600px), (960px <= width < 1280px) {
+  .page-tete-financement .titre-trois { display: inline; }
+}
+@media (600px <= width < 960px) {
+  .page-tete-financement .titre-deux { display: inline; }
+}
+@media (width < 420px) {
+  .page-tete-financement .intro-etroite { display: inline; }
+}
+@media (420px <= width < 560px) {
+  .page-tete-financement .intro-mobile { display: inline; }
+}
+@media (width >= 560px) {
+  .page-tete-financement .intro-large { display: inline; }
+}
+</style>
+'''
+titre_guide_html = (
+    'Financer sa<br class="titre-etroit titre-quatre"> formation<br class="titre-etroit titre-trois"> '
+    'quand<br class="titre-deux titre-quatre"> on<br class="titre-etroit"> est<br class="titre-trois"> '
+    'auto-<br class="titre-etroit titre-quatre">entrepreneur'
+)
+intro_guide_html = (
+    'Vous exercez à votre compte dans<br class="intro-etroite intro-mobile"> '
+    'l’immobilier&nbsp;? Commencez par<br class="intro-etroite intro-large"> '
+    'identifier<br class="intro-mobile"> votre fonds de<br class="intro-etroite"> '
+    'financement. Votre attestation<br class="intro-mobile"> CFP<br class="intro-etroite intro-large"> '
+    'vous aide à préparer la demande.'
+)
+html_guide_financement = page_guide_financement.read_text()
+html_guide_financement = html_guide_financement.replace('</head>', style_guide_financement + '</head>', 1)
+html_guide_financement = html_guide_financement.replace(
+    '<section class="page-tete">', '<section class="page-tete page-tete-financement">', 1,
+)
+html_guide_financement = html_guide_financement.replace(f'<h1>{titre_guide_financement}</h1>', f'<h1>{titre_guide_html}</h1>', 1)
+html_guide_financement = html_guide_financement.replace(
+    f'<p class="promesse">{intro_guide_financement}</p>', f'<p class="promesse">{intro_guide_html}</p>', 1,
+)
+page_guide_financement.write_text(html_guide_financement)
 
 
 # ================================================================ Guide : prospecter sans pige (fin du démarchage téléphonique, 11 août 2026)
