@@ -2319,7 +2319,7 @@ p { text-wrap: pretty; }
 }
 @media (prefers-reduced-motion: reduce) { .eq-vue, .eq-vue figcaption { transition: none; } }
 
-/* === Décor de fin d'année (du 1er décembre au 6 janvier, classe « noel » posée par logo.js) ===
+/* === Décor de fin d'année (du 1er au 25 décembre, classe « noel » posée par logo.js ; les autres périodes : dossier saisons/) ===
    Version du 03/12/2026, rendue plus visible à la demande de Jean-Guy : guirlande à vraies ampoules en haut de
    toutes les pages, bonnet sur le logo, neige légère et vœux dans le film, grand sapin de nœuds avant le pied de page.
    Aucune couleur de marque modifiée, aucun son, aucune bibliothèque. Tout est masqué hors période. */
@@ -2538,3 +2538,9 @@ p { text-wrap: pretty; }
 .compo-juridique .cd-courbe { background: #4a9fae; }
 .cd-sources { left: auto; right: -2%; top: 34%; width: 46%; transform: rotate(4deg); background: #fff; }
 @media (hover: hover) { .vedette:hover .cd-sources { transform: rotate(6deg) translate(10px, -6px); } }
+
+/* === Le site au fil des saisons ===
+   logo.js choisit le décor selon la date de Paris et charge sa feuille (saisons/<décor>.css, générées par outils/saisons.py).
+   Noël garde son bloc ci-dessus. Les deux emplacements ci-dessous restent masqués tant qu'aucun décor ne les remplit. */
+.saison-mot, .saison-voeux { display: none; }
+.noel .saison-mot, .noel .saison-voeux { display: none; }

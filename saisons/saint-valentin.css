@@ -1,0 +1,28 @@
+/* Décor « saint-valentin » : feuille générée par outils/saisons.py, ne pas modifier à la main. Chargée par logo.js à la bonne période. */
+.saison .entete .marque { position: relative; }
+.saison .entete::after { content: ""; position: absolute; inset: 0 0 auto; height: 20px; pointer-events: none; background-repeat: repeat-x; background-size: 240px 20px; }
+.saison .entete .marque::before { content: ""; position: absolute; z-index: 2; pointer-events: none; background: center / contain no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); }
+.saison .noel-neige { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+@keyframes saison-tourbillon { from { transform: translate3d(0, -4vh, 0) rotate(0deg); } to { transform: translate3d(var(--v, 4vw), 106vh, 0) rotate(560deg); } }
+@keyframes saison-monte { 0% { transform: translate3d(0, 4vh, 0); opacity: 0; } 15% { opacity: var(--o, .8); } 85% { opacity: var(--o, .8); } 100% { transform: translate3d(var(--v, 4vw), -106vh, 0); opacity: 0; } }
+.saison .saison-mot { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 16px; padding: 8px 15px 8px 12px; width: fit-content; border-radius: 999px; border: 1px solid rgb(255 255 255 / .35); background: linear-gradient(90deg, rgb(254 85 0 / .32), rgb(47 68 206 / .38)); color: #fff; font: .8125rem var(--mono); }
+.saison .saison-voeux { display: flex; align-items: center; gap: 12px; margin-top: 30px; padding: 11px 22px 11px 16px; border-radius: 999px; border: 1px solid rgb(185 205 255 / .3); background: rgb(11 16 51 / .5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font: .8125rem/1.45 var(--mono); text-align: left; }
+.saison-mot::before, .saison-voeux::before { color: #ffd166; font: 1rem/1 var(--texte); }
+.saison-voeux::before { font-size: 1.35rem; }
+.s-saint-valentin .entete::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='20' viewBox='0 0 240 20'%3E%3Cpath d='M0 2Q60 13 120 2T240 2' fill='none' stroke='%23b9cdff' stroke-opacity='0.55' stroke-width='.9'/%3E%3Cg transform='translate(30 9.7)' fill='%23fe5500'%3E%3Cpath d='M0 3.2C-5-1.200-2-4.400 0-1.700 2-4.400 5-1.200 0 3.200z'/%3E%3C/g%3E%3Cg transform='translate(60 11.1)' fill='%23ffffff'%3E%3Cpath d='M0 3.2C-5-1.200-2-4.400 0-1.700 2-4.400 5-1.200 0 3.200z'/%3E%3C/g%3E%3Cg transform='translate(90 9.7)' fill='%23ffb3c7'%3E%3Cpath d='M0 3.2C-5-1.200-2-4.400 0-1.700 2-4.400 5-1.200 0 3.200z'/%3E%3C/g%3E%3Cg transform='translate(150 9.7)' fill='%23fe5500'%3E%3Cpath d='M0 3.2C-5-1.200-2-4.400 0-1.700 2-4.400 5-1.200 0 3.200z'/%3E%3C/g%3E%3Cg transform='translate(180 11.1)' fill='%23b9cdff'%3E%3Cpath d='M0 3.2C-5-1.200-2-4.400 0-1.700 2-4.400 5-1.200 0 3.200z'/%3E%3C/g%3E%3Cg transform='translate(210 9.7)' fill='%23ffb3c7'%3E%3Cpath d='M0 3.2C-5-1.200-2-4.400 0-1.700 2-4.400 5-1.200 0 3.200z'/%3E%3C/g%3E%3C/svg%3E"); }
+.s-saint-valentin .entete .marque::before { left: 24px; top: -8px; width: 20px; height: 17px; transform: rotate(14deg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M20 31C3 18 8 5 20 13 32 5 37 18 20 31z' fill='%23fe5500'/%3E%3Cpath d='M12.500 13.500q-3 2-2 6' fill='none' stroke='%23fff' stroke-opacity='.7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.s-saint-valentin .saison-mot::before, .s-saint-valentin .saison-voeux::before { content: "♥\FE0E"; }
+.s-saint-valentin .saison-mot::after { content: "Bonne Saint-Valentin"; }
+.s-saint-valentin .saison-voeux::after { content: "Bonne Saint-Valentin, de la part de toute l’équipe Start Academia."; }
+.s-saint-valentin .noel-neige i { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; }
+.s-saint-valentin .noel-neige i::before { content: "♥\FE0E"; font: calc(var(--t, 5px) * 3.2)/1 var(--texte); color: var(--c, #fff); }
+.s-saint-valentin .noel-neige i:nth-child(3n+1) { --c: #fe5500; } .s-saint-valentin .noel-neige i:nth-child(3n+2) { --c: #ffb3c7; }
+.s-saint-valentin .noel-neige i:nth-child(4n+1)::before { content: "♥\FE0E"; }
+.s-saint-valentin .noel-neige i:nth-child(2n) { display: none; }
+@media (max-width: 640px) {
+  .saison .entete::after { height: 16px; background-size: 192px 16px; }
+  .saison .entete .marque::before { scale: .86; translate: -3px 1px; }
+  .saison .noel-neige i:nth-child(n+25) { display: none; }
+  .saison .saison-voeux { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .saison .noel-neige i { animation: none; top: calc(var(--x) * 0.9%); bottom: auto; } }
