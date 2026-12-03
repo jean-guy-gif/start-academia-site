@@ -2,6 +2,7 @@
 Chaque page : H1 descriptif, programme, outils, public, financement, preuves, FAQ (+ données structurées)."""
 import pathlib, json, html as h, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from baremes_financement import bareme_documente, date_du_site, lire_registre
 from simulateur_html import SIMULATEUR
 src = (pathlib.Path(__file__).resolve().parent / 'pages.py').read_text()
 exec(src[:src.index("\npage('")])
@@ -1669,104 +1670,137 @@ Format : un tableau par parcours, puis 5 règles d'usage de l'IA à faire respec
 
 
 # ================================================================ Guide : auto-entrepreneur et 3 000 € (reprise de l'article le plus vu de l'ancien site)
+def donnees_guide_financement(registre, jour):
+    def euros(centimes):
+        entier, cents = divmod(centimes, 100)
+        montant = f'{entier:,}'.replace(',', '&nbsp;')
+        return montant + (f',{cents:02d}' if cents else '') + '&nbsp;€'
+
+    def source(identifiant, libelle):
+        url = h.escape(registre['sources'][identifiant]['url'], quote=True)
+        return f'<a class="lien-texte" href="{url}" rel="noopener">{h.escape(libelle)}</a>'
+
+    agefice = bareme_documente(
+        registre['baremes'], financeur='AGEFICE', public='independants-rattaches-agefice', jour=jour,
+    )
+    if agefice:
+        regles = agefice['regles']
+        lignes = []
+        for borne in regles['plafonds_annuels_par_cfp']:
+            minimum, maximum = borne['cfp_min'], borne['cfp_max']
+            if maximum == 0:
+                cfp = 'CFP nulle'
+            elif maximum is None:
+                cfp = f'CFP d’au moins {euros(minimum)}'
+            elif minimum == 1:
+                cfp = f'CFP positive, inférieure à {euros(maximum + 1)}'
+            else:
+                cfp = f'CFP entre {euros(minimum)} et {euros(maximum)}'
+            lignes.append(f'<li>{cfp} : plafond annuel de {euros(borne["plafond"])}.</li>')
+        horaires = regles['plafonds_horaires']
+        delai = regles['depot_au_siege']
+        minimum = delai['minimum_avant_debut']['valeur']
+        maximum = delai['maximum_avant_debut']['valeur']
+        periode = agefice['periode']
+        liens_agefice = ' · '.join(source(ref, registre['sources'][ref]['titre']) for ref in agefice['sources'])
+        agefice_html = f'''<p>Repères du dispositif général AGEFICE pour la période du {date_fr(periode["du"])} au {date_fr(periode["au"])}. Vérifiez le barème de la campagne de votre demande et les exclusions auprès de l’AGEFICE.</p>
+    <ul class="points">{"".join(lignes)}</ul>
+    <p>Plafonds horaires de cette campagne&nbsp;: {euros(horaires["presentiel"])} en présentiel, {euros(horaires["distanciel_synchrone"])} en distanciel synchrone et {euros(horaires["distanciel_asynchrone"])} en distanciel asynchrone. Ces catégories sont celles du financeur.</p>
+    <p>Pour cette campagne, le dossier doit parvenir au siège au moins {minimum} jours calendaires et au maximum {maximum} mois avant le début de la formation. Les dispositifs particuliers, dont certaines formations RNCP, suivent des critères propres.</p>
+    <p>{liens_agefice}</p>'''
+    else:
+        agefice_html = '''<p>Aucun barème AGEFICE vérifié pour la période de consultation n’est affiché ici. Consultez les critères officiels de la campagne de votre demande.</p>
+    <p><a class="lien-texte" href="https://communication-agefice.fr/" rel="noopener">Vérifier la campagne auprès de l’AGEFICE</a>.</p>'''
+
+    publics_fifpl = (
+        ('agents-immobiliers-6831z', 'Agents immobiliers 6831Z', 'fifpl_immobiliers_2026'),
+        ('agents-commerciaux-immobilier-codes-vises', 'Agents commerciaux exerçant dans l’immobilier',
+         'fifpl_commerciaux_2026'),
+    )
+    lignes = []
+    for public, libelle, identifiant in publics_fifpl:
+        fiche = bareme_documente(registre['baremes'], financeur='FIF PL', public=public, jour=jour)
+        if fiche:
+            regles = fiche['regles']
+            periode = fiche['periode']
+            reference = (f'Fiche du {date_fr(periode["du"])} au {date_fr(periode["au"])} : '
+                         f'plafonds cœur de métier de {euros(regles["plafond_annuel_coeur_de_metier"])} par an et '
+                         f'{euros(regles["plafond_journalier_coeur_de_metier"])} par jour. '
+                         'Vérifiez la fiche applicable à votre activité.')
+            lien = source(fiche['sources'][0], 'Consulter la fiche professionnelle officielle')
+        else:
+            reference = 'Vérifiez la fiche correspondant à votre code d’activité et à votre campagne.'
+            lien = (source(identifiant, 'Consulter la fiche 2026 à titre de référence')
+                    if jour.year == 2026 else
+                    '<a class="lien-texte" href="https://fifpl.fr/" rel="noopener">Consulter le FIF PL</a>')
+        lignes.append(f'<li><strong>{libelle}.</strong> {reference} {lien}.</li>')
+    fifpl_html = '<ul class="points">' + '\n'.join(lignes) + '</ul>'
+    sources = ' · '.join(source(ref, registre['sources'][ref]['titre']) for ref in registre['sources_generales'])
+    return agefice_html, fifpl_html, sources
+
+
+agefice_guide, fifpl_guide, sources_guide_financement = donnees_guide_financement(lire_registre(), date_du_site())
 ecrire('financement-formation-auto-entrepreneur/',
- 'OPCO auto-entrepreneur : avez-vous droit aux 3 000 € ?',
- "Auto-entrepreneur, agent commercial, mandataire : pas d'OPCO, mais jusqu'à 3 000 € par an avec l'AGEFICE. Conditions 2026, calcul et démarches.",
- "Auto-entrepreneur&nbsp;: avez-vous droit aux 3&nbsp;000&nbsp;€ de formation&nbsp;?",
- "Un auto-entrepreneur n'a pas d'OPCO. Mais il cotise pour sa formation, et peut obtenir jusqu'à <strong>3&nbsp;000&nbsp;€ par an</strong> s'il dépend de l'AGEFICE. Voici qui y a droit en 2026, comment le vérifier en 5 minutes, et ce que ça finance concrètement.",
+ 'Financement formation auto-entrepreneur | Start Academia',
+ "Auto-entrepreneur ou mandataire immobilier ? Vérifiez votre attestation CFP, identifiez votre fonds de formation et préparez votre demande de financement.",
+ "Financer sa formation quand on est auto-entrepreneur",
+ "Vous exercez à votre compte dans l’immobilier&nbsp;? Commencez par identifier votre fonds de financement. Votre attestation CFP vous aide à préparer la demande.",
  '''  <div class="bloc">
-    <h2>La réponse en 30 secondes</h2>
-    <ul class="points">
-      <li><strong>Pas d'OPCO pour un auto-entrepreneur.</strong> Les OPCO financent la formation des salariés. Vous, vous dépendez d'un <strong>fonds d'assurance formation</strong> (FAF), financé par la contribution à la formation professionnelle (CFP) prélevée avec vos cotisations URSSAF.</li>
-      <li><strong>Si votre fonds est l'AGEFICE</strong>&nbsp;: jusqu'à <strong>3&nbsp;000&nbsp;€ par an</strong> si votre CFP de l'année est d'au moins 7&nbsp;€, et <strong>600&nbsp;€</strong> si elle est comprise entre 0 et 7&nbsp;€.</li>
-      <li><strong>Si votre fonds est le FIF PL</strong>, fréquent chez les agents immobiliers&nbsp;: d'autres plafonds s'appliquent (voir plus bas).</li>
-      <li><strong>Une seule façon d'être sûr</strong>&nbsp;: votre attestation CFP, dans votre espace URSSAF. Le nom du fonds y figure.</li>
-    </ul>
+    <h2>Comprendre ses droits à la formation professionnelle</h2>
+    <p>En tant qu’indépendant, vous pouvez solliciter un fonds d’assurance formation (FAF) si vous remplissez ses conditions. La contribution à la formation professionnelle (CFP) et le rattachement au fonds font partie des éléments à vérifier. Le financeur décide de la prise en charge du parcours retenu.</p>
   </div>
   <div class="bloc">
-    <h2>AGEFICE ou FIF PL&nbsp;: de quel fonds dépendez-vous&nbsp;?</h2>
-    <p>L'AGEFICE finance les <strong>dirigeants non salariés</strong>&nbsp;: commerçants, gérants majoritaires, entrepreneurs individuels et auto-entrepreneurs. Les <strong>professions libérales non médicales</strong> relèvent du <strong>FIF PL</strong>. Dans l'immobilier, les deux cas existent&nbsp;:</p>
-    <ul class="points">
-      <li><strong>Agent commercial ou mandataire en réseau</strong>&nbsp;: souvent le FIF PL, parfois l'AGEFICE selon votre code d'activité.</li>
-      <li><strong>Dirigeant non salarié d'une agence</strong> (gérant majoritaire, entreprise individuelle)&nbsp;: généralement l'AGEFICE.</li>
-      <li><strong>Dirigeant salarié de sa société</strong> (président de SAS, gérant minoritaire)&nbsp;: c'est l'OPCO de l'agence, comme pour vos salariés.</li>
-    </ul>
-    <p>Le fonds indiqué sur votre attestation CFP fait foi. Pour l'AGEFICE, il faut aussi être <strong>à jour du versement de votre CFP</strong>.</p>
+    <h2>Identifier son statut et son fonds de financement</h2>
+    <p>Agent commercial, mandataire en réseau ou dirigeant d’agence&nbsp;: partez de votre situation réelle. Si vous exercez comme indépendant, relevez le fonds indiqué sur votre attestation CFP. Votre intitulé de métier et votre régime fiscal peuvent orienter la recherche. Confirmez le rattachement avec l’attestation.</p>
+    <p>Si vous êtes salarié ou recherchez un financement pour vos salariés, consultez la <a class="lien-texte" href="/financement-formation-immobilier/">page financement des formations immobilières</a>.</p>
   </div>
-  <div class="bloc">
-    <h2>Vérifier votre attestation en 5 minutes</h2>
+  <div class="bloc" id="attestation-cfp">
+    <h2>Télécharger et lire son attestation CFP</h2>
     <ol class="points numerotes">
-      <li><strong>Connectez-vous</strong> à votre espace sur autoentrepreneur.urssaf.fr.</li>
-      <li><strong>Ouvrez la rubrique des attestations</strong> et téléchargez l'<strong>attestation de contribution à la formation professionnelle</strong> (CFP) de l'année.</li>
-      <li><strong>Lisez le nom du fonds</strong>&nbsp;: AGEFICE, FIF PL ou autre.</li>
-      <li><strong>Relevez le montant de CFP versé</strong>&nbsp;: c'est lui qui fixe votre plafond.</li>
+      <li>Connectez-vous à votre <a class="lien-texte" href="https://www.autoentrepreneur.urssaf.fr/" rel="noopener">espace officiel URSSAF</a>.</li>
+      <li>Dans vos attestations, téléchargez celle de contribution à la formation professionnelle correspondant à la campagne de votre demande.</li>
+      <li>Vérifiez le fonds indiqué, la période de référence et le montant de CFP attesté. En cas d’information manquante ou de doute, contactez l’URSSAF ou votre fonds avant d’estimer un budget.</li>
     </ol>
-    <p>Gardez ce PDF&nbsp;: il fait partie des pièces demandées pour la prise en charge.</p>
+    <p>Préparez ces informations pour votre appel découverte. Gardez le PDF pour vos démarches auprès du financeur.</p>
   </div>
-  <div class="bloc">
-    <h2>Le calcul&nbsp;: de votre chiffre d'affaires à votre plafond</h2>
-    <p>En micro-entreprise, la CFP est un pourcentage du chiffre d'affaires encaissé&nbsp;: <strong>0,20&nbsp;%</strong> pour une activité libérale (BNC, cas de la plupart des agents commerciaux) et <strong>0,10&nbsp;%</strong> pour une activité commerciale. Pour atteindre les 7&nbsp;€ qui ouvrent le plafond de 3&nbsp;000&nbsp;€, il suffit donc d'environ <strong>3&nbsp;500&nbsp;€ de chiffre d'affaires annuel en BNC</strong>, ou 7&nbsp;000&nbsp;€ en activité commerciale.</p>
-    <ul class="points">
-      <li><strong>Exemple 1</strong>&nbsp;: agent commercial en micro-BNC, 30&nbsp;000&nbsp;€ de chiffre d'affaires en 2025. CFP&nbsp;: 30&nbsp;000 × 0,20&nbsp;% = <strong>60&nbsp;€</strong>. Si son attestation indique l'AGEFICE, son plafond 2026 est de <strong>3&nbsp;000&nbsp;€</strong>.</li>
-      <li><strong>Exemple 2</strong>&nbsp;: mandataire qui démarre, 2&nbsp;000&nbsp;€ de chiffre d'affaires en 2025. CFP&nbsp;: <strong>4&nbsp;€</strong>, sous le seuil de 7&nbsp;€. Plafond AGEFICE&nbsp;: <strong>600&nbsp;€</strong>.</li>
-    </ul>
-    <p>Ces calculs sont théoriques&nbsp;: c'est le montant réellement versé, inscrit sur l'attestation, qui compte. <a class="lien-texte" href="/financement-formation-immobilier/#simulateur-financement">Faire le calcul avec notre simulateur</a></p>
-  </div>
-  <div class="bloc">
-    <h2>Ce que financent les 3&nbsp;000&nbsp;€ en pratique</h2>
-    <p>L'AGEFICE paie les frais de formation dans la limite d'un <strong>coût horaire maximum</strong>&nbsp;: <strong>42&nbsp;€&nbsp;HT de l'heure en présentiel</strong>, 35&nbsp;€ en classe virtuelle et 20&nbsp;€ en e-learning. Nos formations sont à 42&nbsp;€&nbsp;HT de l'heure&nbsp;: en présentiel, le taux est donc couvert en entier.</p>
-    <ul class="points">
-      <li><strong>Exemple pour une formation IA de 21&nbsp;heures en présentiel</strong>&nbsp;: 882&nbsp;€, pris en charge en totalité.</li>
-      <li><strong>Exemple pour un parcours IA de 72&nbsp;heures en présentiel</strong>&nbsp;: 3&nbsp;024&nbsp;€. L'AGEFICE couvre 3&nbsp;000&nbsp;€, il reste <strong>24&nbsp;€</strong> à votre charge.</li>
-      <li><strong>La même formation de 21&nbsp;heures en classe virtuelle</strong>&nbsp;: plafond de 35&nbsp;€ de l'heure, soit 735&nbsp;€ pris en charge et 147&nbsp;€ à votre charge.</li>
-    </ul>
-    <p>En plus, l'AGEFICE prévoit une <strong>indemnité pour perte de ressources</strong> de 8&nbsp;€ par heure de formation en présentiel ou en classe virtuelle, proportionnelle à la CFP versée. Elle ne s'impute pas sur l'enveloppe de 3&nbsp;000&nbsp;€.</p>
-    <p>Montants calculés sur une enveloppe 2026 non encore utilisée et sous réserve de l'accord de l'AGEFICE.</p>
+  <div class="bloc" id="agefice">
+    <h2>Comprendre les conditions AGEFICE</h2>
+    <p>Ce dispositif concerne les ressortissants AGEFICE. Le montant attesté de CFP, le programme et la date de dépôt font partie des éléments examinés.</p>
+    ''' + agefice_guide + '''
   </div>
   <div class="bloc" id="fif-pl">
-    <h2>Si votre attestation indique le FIF PL</h2>
-    <p>Pour 2026, les critères du FIF PL pour les agents immobiliers (code NAF 6831Z) prévoient une prise en charge plafonnée à <strong>900&nbsp;€ par an</strong> et <strong>300&nbsp;€ par jour</strong>. Pour les micro-entrepreneurs, la prise en charge est <strong>proportionnelle à la CFP versée</strong>&nbsp;: une petite contribution donne droit à une partie seulement de ces plafonds. <a class="lien-texte" href="/financement-formation-immobilier/#fif-pl">Le détail sur notre page financement</a></p>
+    <h2>Comprendre les conditions FIF PL</h2>
+    <p>Les agents immobiliers et les agents commerciaux exerçant dans l’immobilier peuvent relever de fiches professionnelles différentes. Vérifiez le rattachement, le code d’activité et le thème de formation. Pour une micro-entreprise, demandez la règle de proratisation applicable à votre dossier.</p>
+    ''' + fifpl_guide + '''
   </div>
   <div class="bloc">
-    <h2>Les démarches, dans l'ordre</h2>
-    <ol class="points numerotes">
-      <li><strong>Vérifiez votre fonds et votre CFP</strong> sur l'attestation URSSAF.</li>
-      <li><strong>Demandez le devis et le programme</strong> à l'organisme de formation, qui doit être déclaré et certifié Qualiopi. Start Academia l'est.</li>
-      <li><strong>Déposez la demande de prise en charge au moins 15&nbsp;jours avant le début de la formation</strong>, auprès de votre point d'accueil AGEFICE (souvent la CCI). Une demande tardive est refusée.</li>
-      <li><strong>Suivez la formation</strong>, puis récupérez la facture acquittée et l'attestation d'assiduité.</li>
-      <li><strong>Envoyez la demande de remboursement</strong> dans les 4&nbsp;mois qui suivent la fin de la formation.</li>
-    </ol>
-    <p>Nous préparons avec vous tous les documents&nbsp;: devis, programme, convention et attestations.</p>
+    <h2>OPCO ou fonds d’assurance formation&nbsp;?</h2>
+    <p>Le FAF intervient pour la formation d’un indépendant qui relève de ses critères. L’OPCO intervient notamment pour les formations des salariés, à la demande de l’employeur, selon la branche et le dispositif. Si vous êtes à la fois indépendant et employeur, vérifiez quel dispositif correspond au bénéficiaire de la formation.</p>
   </div>
   <div class="bloc">
-    <h2>Les erreurs qui font perdre la prise en charge</h2>
+    <h2>Du devis au reste à charge</h2>
     <ul class="points">
-      <li><strong>Chercher son OPCO.</strong> Un auto-entrepreneur n'en a pas&nbsp;: c'est le fonds de l'attestation CFP qui compte.</li>
-      <li><strong>Déposer la demande après le début de la formation.</strong> C'est le premier motif de refus.</li>
-      <li><strong>Oublier une CFP impayée ou nulle.</strong> Sans CFP versée, pas de prise en charge AGEFICE.</li>
-      <li><strong>Consommer son enveloppe sur une formation sans lien avec son activité.</strong> Elle est annuelle&nbsp;: choisissez la formation qui vous fera rentrer des mandats.</li>
-      <li><strong>Signer différemment d'un jour à l'autre.</strong> Les feuilles d'émargement doivent porter la même signature, au nom de votre pièce d'identité. Nous avons vu un dossier bloqué pour un nom de jeune fille&nbsp;: il a fallu une attestation sur l'honneur et un certificat de mariage.</li>
+      <li><strong>Prix au devis</strong>&nbsp;: tarif du programme retenu, consultable dans le <a class="lien-texte" href="/formations/">catalogue des formations</a> et sur le devis.</li>
+      <li><strong>Plafond du financeur</strong>&nbsp;: limite de prise en charge fixée par le dispositif, par exemple à l’heure ou à la journée.</li>
+      <li><strong>Enveloppe disponible</strong>&nbsp;: budget qui peut rester pour la campagne après les financements déjà mobilisés.</li>
+      <li><strong>Montant accordé</strong>&nbsp;: somme confirmée sur votre notification, selon les dépenses et les heures retenues.</li>
+      <li><strong>Reste à charge et avance de frais</strong>&nbsp;: vérifiez la différence entre le coût et la somme accordée, ainsi que l’éventuel paiement à avancer avant remboursement.</li>
     </ul>
+  </div>
+  <div class="bloc">
+    <h2>Préparer sa demande de financement</h2>
+    <p>Choisissez un parcours, relevez la durée et la modalité indiquées sur sa fiche, puis demandez le devis et le programme. Confirmez auprès du financeur les pièces, les délais de dépôt et les modalités de remboursement. Lors de l’appel découverte, apportez le nom du fonds, la période de l’attestation CFP et le programme qui vous intéresse.</p>
+    <p><a class="lien-texte" href="/documents/certificat-qualiopi.pdf">Consulter le certificat Qualiopi de Start Academia</a>.</p>
   </div>
   <div class="bloc">
     <h2>Sources officielles</h2>
-    <ul class="points">
-      <li><a class="lien-texte" href="https://communication-agefice.fr/plafonds-financiers-annee-2026/" rel="noopener">AGEFICE&nbsp;: plafonds financiers 2026</a></li>
-      <li><a class="lien-texte" href="https://communication-agefice.fr/les-ressortissants-de-lagefice/" rel="noopener">AGEFICE&nbsp;: qui sont les ressortissants</a></li>
-      <li><a class="lien-texte" href="https://entreprendre.service-public.gouv.fr/vosdroits/R72935" rel="noopener">Service-public&nbsp;: demande de prise en charge d'une formation pour un commerçant</a></li>
-      <li><a class="lien-texte" href="https://www.fifpl.fr/" rel="noopener">FIF PL</a></li>
-    </ul>
-    <p>Critères en vigueur au 11 novembre 2026. Ils changent chaque année&nbsp;: nous les vérifions avec vous au moment de votre demande.</p>
-  </div>
-''' + PREUVES_BREF,
- [("Un auto-entrepreneur a-t-il un OPCO&nbsp;?", "Non. Les OPCO financent la formation des salariés. Un auto-entrepreneur dépend d'un fonds d'assurance formation : l'AGEFICE, le FIF PL ou un autre fonds selon son activité. Le nom figure sur l'attestation de contribution à la formation professionnelle, dans l'espace URSSAF."),
-  ("Qui a droit aux 3 000 € de l'AGEFICE&nbsp;?", "Les dirigeants non salariés qui dépendent de l'AGEFICE, auto-entrepreneurs compris, à jour de leur contribution à la formation professionnelle et dont la CFP de l'année atteint au moins 7 €. En dessous de 7 €, le plafond est de 600 € par an."),
-  ("Quel chiffre d'affaires faut-il pour atteindre 7 € de CFP&nbsp;?", "En micro-entreprise, environ 3 500 € de chiffre d'affaires annuel pour une activité libérale (taux de 0,20 %) et 7 000 € pour une activité commerciale (taux de 0,10 %). Le montant réellement versé, inscrit sur l'attestation URSSAF, fait foi."),
-  ("Un agent commercial immobilier dépend-il de l'AGEFICE&nbsp;?", "Pas toujours. Beaucoup d'agents commerciaux et de mandataires dépendent du FIF PL, d'autres de l'AGEFICE selon leur code d'activité. Seule l'attestation CFP permet de le savoir."),
-  ("Quand déposer la demande&nbsp;?", "Au moins 15 jours avant le début de la formation, auprès de votre point d'accueil AGEFICE. Une demande déposée après le début de la formation est refusée."),
-  ("Faut-il bloquer des journées entières de formation&nbsp;?", "Non. Nous privilégions les demi-journées, espacées de trois semaines à un mois&nbsp;: vous gardez vos journées de production, et chaque séance reprend la précédente pour ancrer les acquis."),
-  ("Combien reste-t-il à payer sur une formation Start Academia&nbsp;?", "Nos formations sont à 42 € HT de l'heure, le coût horaire maximum de l'AGEFICE en présentiel. Dans la limite de votre enveloppe annuelle, une formation en présentiel est donc prise en charge en totalité. En classe virtuelle, le plafond est de 35 € de l'heure : il reste 7 € de l'heure à votre charge."),
-  ("Les formations Start Academia sont-elles éligibles au CPF&nbsp;?", "Pas à ce jour. Elles sont finançables par l'AGEFICE, le FIF PL ou l'OPCO, et comptent pour la formation continue loi ALUR.")])
+    <p>''' + sources_guide_financement + '''</p>
+  </div>''',
+ [("Où trouver l’attestation CFP&nbsp;?", "Téléchargez-la dans la rubrique des attestations de votre espace URSSAF. Relevez le fonds, la période de référence et le montant attesté."),
+  ("Mon statut de mandataire détermine-t-il mon fonds&nbsp;?", "Vérifiez le fonds indiqué sur votre attestation. Le rattachement et la fiche applicable dépendent de votre situation et de votre activité."),
+  ("Puis-je obtenir une formation sans reste à charge&nbsp;?", "Cela dépend du devis, de l’enveloppe disponible, des critères du financeur et de son accord. Vérifiez aussi l’avance éventuelle de frais."),
+  ("Quels barèmes s’appliquent à ma demande&nbsp;?", "Vérifiez la campagne, la date d’effet de la fiche et les critères de votre financeur. Les montants des campagnes précédentes ne sont pas reconduits automatiquement.")],
+ libelle_appel="Faire le point sur mon financement")
 
 
 # ================================================================ Guide : prospecter sans pige (fin du démarchage téléphonique, 11 août 2026)
@@ -2065,7 +2099,7 @@ PROMESSES = {
     'ia-decouverte-acquereur/': "+50 % de transformation chez Mickael",
     'ia-visite-immobiliere/': "Le compte rendu de visite en 1 minute",
     'ia-negociation-immobiliere/': "Défendre l'offre avec le marché, pas à l'instinct",
-    'financement-formation-auto-entrepreneur/': "Jusqu'à 3 000 € par an avec l'AGEFICE",
+    'financement-formation-auto-entrepreneur/': "Identifier son fonds et préparer sa demande de financement",
 }
 # Guide mis à la une quand plusieurs guides ont la même date (sinon : le plus récent).
 UNE_PAR_DEFAUT = 'ia-mandat-exclusif/'

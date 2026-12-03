@@ -1,72 +1,22 @@
-"""Contrat du registre des financeurs et de sa future sélection automatique.
-
-Les fonctions de sélection servent aux tests. Aucun générateur ni simulateur
-ne charge ce fichier.
-"""
+"""Contrat du registre des financeurs utilisé par le générateur."""
 
 from copy import deepcopy
 from datetime import date
-import json
-from pathlib import Path
 import unittest
 from urllib.parse import urlsplit
 
+from baremes_financement import (
+    bareme_documente, date_iso, lire_registre, palier, plafond_agefice_general, selection_automatique,
+)
 
-REGISTRE = Path(__file__).resolve().parents[1] / 'data' / 'baremes-financement.json'
+
 CAMPAGNE = date(2026, 12, 3)
-
-
-def sans_doublon(paires):
-    objet = {}
-    for cle, valeur in paires:
-        if cle in objet:
-            raise ValueError(f'Clé JSON dupliquée : {cle}')
-        objet[cle] = valeur
-    return objet
-
-
-def date_iso(valeur):
-    resultat = date.fromisoformat(valeur)
-    if resultat.isoformat() != valeur:
-        raise ValueError(f'Date ISO attendue : {valeur}')
-    return resultat
-
-
-def selection_automatique(baremes, *, financeur, public, jour, rattachement_confirme):
-    """Sélection stricte, à reproduire lors de l’intégration du registre."""
-    if rattachement_confirme is not True:
-        return None
-
-    candidats = []
-    for bareme in baremes:
-        if (bareme['financeur'], bareme['public']['id'], bareme['annee']) != (financeur, public, jour.year):
-            continue
-        if (bareme['verification']['statut'] != 'valide'
-                or bareme['utilisation'] != 'estimation_conditionnelle'):
-            continue
-        periode = bareme['periode']
-        if not (periode['du'] and periode['au']):
-            continue
-        if date_iso(periode['du']) <= jour <= date_iso(periode['au']):
-            candidats.append(bareme)
-    return candidats[0] if len(candidats) == 1 else None
-
-
-def palier(paliers, valeur, axe):
-    """Les minima et maxima sont inclusifs, dans l’unité de l’axe."""
-    if type(valeur) is not int or valeur < 0:
-        return None
-    return next(
-        (p for p in paliers if p[f'{axe}_min'] <= valeur
-         and (p[f'{axe}_max'] is None or valeur <= p[f'{axe}_max'])),
-        None,
-    )
 
 
 class RegistreFinancement(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.registre = json.loads(REGISTRE.read_text(encoding='utf-8'), object_pairs_hook=sans_doublon)
+        cls.registre = lire_registre()
         cls.baremes = cls.registre['baremes']
         cls.campagne_2026 = {b['id']: b for b in cls.baremes if b['annee'] == 2026}
         cls.agefice = cls.campagne_2026['agefice-dispositif-general']
@@ -210,6 +160,28 @@ class RegistreFinancement(unittest.TestCase):
         entree['periode']['du'] = None
         self.assertIsNone(self.selection_agefice(baremes=[entree]))
         self.assertIsNone(self.selection_agefice(baremes=[self.agefice, self.agefice]))
+
+
+    def test_plafond_reel_sans_exception_ni_reconduction(self):
+        params = dict(public=self.agefice['public']['id'], jour=CAMPAGNE, rattachement_confirme=True)
+        for cfp, plafond in ((0, 0), (1, 60000), (699, 60000), (700, 300000), (20000, 300000)):
+            self.assertEqual(plafond_agefice_general(self.baremes, cfp_attestee=cfp, **params), plafond)
+        params['jour'] = date(2027, 1, 1)
+        self.assertIsNone(plafond_agefice_general(self.baremes, cfp_attestee=700, **params))
+
+    def test_documentation_seulement_si_periode_connue(self):
+        immo = self.campagne_2026['fifpl-agents-immobiliers']
+        args = dict(financeur='FIF PL', public=immo['public']['id'])
+        self.assertIs(bareme_documente(self.baremes, jour=CAMPAGNE, **args), immo)
+        self.assertIsNone(bareme_documente(self.baremes, jour=date(2026, 6, 30), **args))
+        self.assertIsNone(bareme_documente(self.baremes, jour=date(2027, 1, 1), **args))
+
+    def test_chevauchement_de_seuils_refuse_le_calcul(self):
+        b = deepcopy(self.agefice)
+        b['regles']['plafonds_annuels_par_cfp'][1]['cfp_max'] = 700
+        self.assertIsNone(plafond_agefice_general(
+            [b], public=b['public']['id'], jour=CAMPAGNE, rattachement_confirme=True, cfp_attestee=700,
+        ))
 
 
 if __name__ == '__main__':
