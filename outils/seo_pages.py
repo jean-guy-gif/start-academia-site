@@ -304,38 +304,144 @@ html_ia = html_ia.replace('<link rel="stylesheet" href="/styles.css">\n',
 html_ia = html_ia.replace(f'<h1>{titre_ia}</h1>', f'<h1 class="titre-ia-immobilier">{groupes_ia}</h1>', 1)
 page_ia.write_text(html_ia)
 
+def parcours_publics_avec_outil(codes, outil):
+    from formations import depuis_qualiof
+    from sync_qualiof import lire_export
+
+    export = lire_export()
+    catalogue = depuis_qualiof(export)
+    par_code = {programme['code']: programme for programme in export['programmes']}
+    for code in codes:
+        programme = par_code.get(code)
+        if not programme or not re.search(rf'\b{re.escape(outil)}\b', programme.get('programme') or '', re.I):
+            continue
+        fiches = depuis_qualiof({'programmes': [programme]})
+        if fiches and fiches[0] in catalogue:
+            yield code, fiches[0]
+
+
 # ---------------------------------------------------------------- 2. Formation ChatGPT immobilier
-ecrire('formation-chatgpt-immobilier/',
- 'Formation ChatGPT pour agents immobiliers | Start Academia',
- "Formation ChatGPT pour agents immobiliers et agences : prompts métier, annonces conformes, prospection, comptes rendus et relances. Certifié Qualiopi.",
- "Formation ChatGPT pour les agents immobiliers.",
- "Apprenez à faire travailler ChatGPT sur votre quotidien d'agent&nbsp;: annonces, scripts de prospection, préparation de rendez-vous, comptes rendus et relances. Avec des prompts prêts à l'emploi pour votre métier.",
- '''  <div class="bloc">
-    <h2>Le programme</h2>
-    <ol class="points numerotes">
-      <li><strong>Les bases utiles.</strong> Comment ChatGPT raisonne, ce qu'il fait bien, ce qu'il invente, et comment le vérifier.</li>
-      <li><strong>Le prompt métier.</strong> La structure Rôle, Contexte, Tâche, Format appliquée à l'immobilier, avec vos propres exemples.</li>
-      <li><strong>Annonces et descriptifs.</strong> Des textes qui donnent envie, avec les mentions obligatoires (honoraires, DPE, copropriété).</li>
-      <li><strong>Prospection.</strong> Courriers, messages et scripts d'appel personnalisés selon le secteur et le profil du propriétaire.</li>
-      <li><strong>Rendez-vous et suivi.</strong> Préparer un premier rendez-vous vendeur, rédiger un compte rendu de visite, relancer au bon moment.</li>
-      <li><strong>Aller plus loin.</strong> Créer ses assistants personnalisés (GPTs) pour les tâches qui reviennent chaque semaine.</li>
-    </ol>
+def cartes_chatgpt_immobilier():
+    from fiches_map import FICHES
+    from formations import duree
+
+    reperes = {
+        'PROD-0058': 'Découvrir et maîtriser les fondamentaux',
+        'PROD-0066': "Intégrer l’IA dans son quotidien",
+        'PROD-0042': 'Transformer ses méthodes de travail',
+        'PROD-0044': 'Améliorer ses annonces et son suivi vendeur',
+    }
+    cartes = []
+    for code, fiche in parcours_publics_avec_outil(reperes, 'ChatGPT'):
+        identifiant = fiche['id']
+        slug = FICHES.get(identifiant)
+        lien = f'/formations/{slug}/' if slug else f'/formations/#{identifiant}'
+        objectifs = ''.join(
+            f'<li>{h.escape(objectif.strip().lstrip("●• ").strip())}</li>'
+            for objectif in fiche['obj']
+            if not objectif.rstrip().endswith(':')
+        )
+        cartes.append(f'''    <article data-code-qualiof="{code}">
+        <p><strong>{reperes[code]}</strong></p>
+        <h3><a class="lien-texte" href="{h.escape(lien, quote=True)}">{h.escape(fiche['titre'])}</a></h3>
+        <p><strong>Durée</strong> {duree(fiche['heures'])}</p>
+        <p><strong>Public</strong><br>{fiche['public']}</p>
+        <details><summary>Objectifs du parcours</summary><ul class="points">{objectifs}</ul></details>
+      </article>''')
+    return '\n'.join(cartes)
+
+
+chemin_chatgpt = 'formation-chatgpt-immobilier/'
+titre_chatgpt = "Formation ChatGPT pour les professionnels de l'immobilier"
+intro_chatgpt = "Appliquez ChatGPT à vos méthodes de transaction."
+SCRIPTS_PAGE[chemin_chatgpt] = ['copier.js']
+ecrire(chemin_chatgpt,
+ 'Formation ChatGPT immobilier | Start Academia',
+ "Apprenez à utiliser ChatGPT pour prospecter, préparer vos rendez-vous, rédiger vos annonces et suivre vos clients. Découvrez nos formations IA pour l'immobilier.",
+ titre_chatgpt,
+ intro_chatgpt,
+ '''  <div class="bloc" id="parcours-chatgpt">
+    <h2>Choisir le parcours adapté à votre activité</h2>
+    <p>Nous sommes d'abord des professionnels de l'immobilier. Notre objectif n'est pas de faire de vous un expert de ChatGPT, mais de vous aider à devenir un meilleur professionnel de l'immobilier grâce à lui.</p>
+    <p>ChatGPT vous aide à préparer vos échanges et à structurer votre travail. Vous gardez la responsabilité des informations et des conseils transmis à vos clients.</p>
+    <p>Les durées ci-dessous sont celles des parcours IA complets. Consultez les programmes pour repérer les exercices consacrés à ChatGPT et les autres outils abordés.</p>
+    <div class="parcours-chatgpt">
+''' + cartes_chatgpt_immobilier() + '''
+    </div>
+    <p><a class="lien-texte" href="/formations/">Voir le catalogue et les autres parcours qui intègrent ChatGPT</a>.</p>
+    <p><a class="lien-texte" href="/formation-ia-immobilier/">Comparer les usages des outils IA dans l'immobilier</a> · <a class="lien-texte" href="/formation-ia-nice/">Formation IA à Nice</a> · <a class="lien-texte" href="/formation-claude-immobilier/">Découvrir les usages de Claude</a>.</p>
   </div>
   <div class="bloc">
-    <h2>Un exemple de ce que vous repartez avec</h2>
-    <p class="preuve-texte">«&nbsp;Tu es un agent immobilier expérimenté sur [ville]. Contexte&nbsp;: [type de bien, surface, points forts, DPE]. Tâche&nbsp;: rédige une annonce de 120 mots qui donne envie de visiter, sans superlatifs vides. Format&nbsp;: un titre, un paragraphe, puis les mentions obligatoires.&nbsp;»</p>
-    <p>Chaque prompt est livré dans un livret tactique, avec les zones à personnaliser entre crochets et les erreurs à éviter.</p>
+    <h2>Cinq façons d'utiliser ChatGPT dans l'immobilier</h2>
+    <p>Ces exemples montrent comment travailler sur une situation de transaction. Les fiches ci-dessus précisent ce qui est enseigné dans chaque parcours.</p>
+    <h3>Préparer une annonce immobilière</h3>
+    <p>Un nouveau mandat doit être publié. Donnez à ChatGPT les caractéristiques vérifiées du bien pour obtenir un brouillon et une version courte. Contrôlez les faits et les mentions applicables avant diffusion. <a class="lien-texte" href="/ia-annonce-immobiliere/">Voir le guide des annonces</a>.</p>
+    <h3>Faire un compte rendu de suivi vendeur</h3>
+    <p>Après plusieurs visites, le vendeur attend un point clair. À partir de notes fictives ou autorisées, demandez à ChatGPT de séparer les retours observés, les hypothèses et les prochaines actions. Relisez le compte rendu, vérifiez les chiffres et validez les suites proposées. <a class="lien-texte" href="/ia-visite-immobiliere/">Voir le guide du suivi après visite</a>.</p>
+    <h3>Préparer un rendez-vous d'estimation</h3>
+    <p>Vous préparez un premier rendez-vous. Demandez à ChatGPT une trame de questions et une liste de pièces à vérifier. Contrôlez ensuite les comparables, leurs dates et les caractéristiques du bien avant d'établir votre avis de valeur. <a class="lien-texte" href="/ia-estimation-immobiliere/">Voir le guide de l'estimation</a>.</p>
+    <h3>Synthétiser un document immobilier</h3>
+    <p>Un acquéreur vous interroge sur des travaux en copropriété. À partir d'un extrait fictif ou autorisé, demandez une synthèse séparant faits, points à confirmer et questions au syndic. Relisez les documents originaux et vérifiez les dates, pages et décisions citées. <a class="lien-texte" href="/pv-assemblee-generale-gemini-notebook/">Voir la méthode de lecture des PV d'AG</a>.</p>
+    <h3>Préparer un contact de prospection vendeur</h3>
+    <p>Vous avez repéré un sujet utile pour les propriétaires d'un quartier. Demandez à ChatGPT un premier message à partir de faits vérifiés, avec une proposition de prise de contact. Vérifiez le contexte, les règles de prospection et le droit d'utiliser les coordonnées avant tout envoi. <a class="lien-texte" href="/ia-prospection-immobiliere/">Voir le guide de prospection</a>.</p>
+  </div>
+  <div class="bloc b-prompt" id="prompt-annonce">
+    <h2>Prompt à copier pour rédiger une annonce immobilière</h2>
+    <p>Exemple entièrement fictif. Copiez le prompt et testez-le tel quel.</p>
+    <pre class="prompt-bloc">Rôle : tu aides un conseiller immobilier à préparer un brouillon d'annonce de vente.
+Contexte fictif : appartement de 3 pièces à Clairval-sur-Orme, commune imaginaire. Surface de 64 m², au 2e étage, balcon exposé ouest, cuisine séparée. Prix affiché de 248 000 €. Ces caractéristiques sont les seules données disponibles.
+Tâche : rédige un titre et un brouillon commercial qui mettent en valeur les faits, puis une version courte en deux phrases. N'invente aucune caractéristique. N'ajoute ni distance, ni équipement, ni information sur l'immeuble qui ne figure dans les données.
+Format : titre, brouillon, version courte, puis liste « À compléter ou à vérifier avant diffusion ». Identifie les informations manquantes et les mentions à contrôler, notamment les honoraires, le DPE et les informations sur la copropriété. Signale chaque donnée absente comme « à vérifier ».</pre>
   </div>
   <div class="bloc">
-    <h2>Durée et format</h2>
-    <p>Module ChatGPT de 4&nbsp;heures en version débutant, complété par un module avancé (assistants personnalisés, automatisations). Consultez la modalité du programme dans le catalogue ou les formations pour les équipes de <a class="lien-texte" href="/formation-immobilier-nice/">Nice et alentours</a>. Le module peut aussi être combiné avec Claude, Gemini ou Gemini Notebook dans un parcours plus complet. <a class="lien-texte" href="/formation-ia-immobilier/">Voir la formation IA immobilier complète</a></p>
+    <h2>Vérifier les réponses et protéger les dossiers clients</h2>
+    <p>Utilisez les outils et comptes autorisés par votre agence. Limitez les données au nécessaire et retirez les éléments identifiants inutiles, y compris dans les pièces jointes. En cas de doute sur la confidentialité, testez la méthode sur un dossier fictif.</p>
+    <p>Une réponse convaincante peut contenir des erreurs ou des détails inventés. Vérifiez toujours les caractéristiques du bien, les chiffres et les citations dans les sources. Faites valider les questions juridiques par un professionnel habilité.</p>
   </div>
-''' + GARANTIES,
- [("ChatGPT gratuit suffit-il pour suivre la formation&nbsp;?", "Oui pour démarrer. Nous montrons aussi ce qu'apportent les versions payantes, pour que vous décidiez en connaissance de cause."),
-  ("Peut-on rédiger une annonce conforme avec ChatGPT&nbsp;?", "Oui, à condition de lui donner les bonnes informations et de vérifier les mentions obligatoires (honoraires, DPE, copropriété). C'est un point travaillé pendant la formation."),
-  ("Combien de temps dure la formation ChatGPT&nbsp;?", "Le module de base dure 4 heures. Il peut être complété par un module avancé ou intégré dans un parcours IA plus complet."),
-  ("La formation est-elle finançable&nbsp;?", "Une prise en charge peut être possible selon votre statut et les critères de votre OPCO ou de votre fonds d’assurance formation. Elle n'est pas éligible au CPF à ce jour.")],
- ("Formation ChatGPT pour les agents immobiliers", "Maîtriser ChatGPT pour les tâches de l'agent immobilier : annonces conformes, prospection, préparation de rendez-vous, comptes rendus et relances."))
+  <div class="bloc">
+    <h2>Accompagnement et possibilités de financement</h2>
+    <p>Nous vous accompagnons dans vos démarches de financement. Une prise en charge peut être possible selon votre situation, le parcours et les critères de votre financeur. Le montant accordé dépend de sa décision.</p>
+    <p><a class="lien-texte" href="/financement-formation-auto-entrepreneur/">Lire le guide du financement</a> · <a class="lien-texte" href="/financement-formation-immobilier/#simulateur-financement">Découvrir les possibilités de financement</a>.</p>
+    <p><a class="lien-texte" href="#parcours-chatgpt">Comparer les parcours</a>.</p>
+  </div>''',
+ [("Quels parcours enseignent ChatGPT chez Start Academia&nbsp;?", "Les parcours affichés sur cette page sont issus du catalogue public et leur programme cite ChatGPT. Consultez chaque fiche pour connaître les exercices, les autres outils abordés et les conditions du parcours."),
+  ("Quel parcours choisir pour les annonces ou le suivi vendeur&nbsp;?", "Si votre priorité est la rédaction d’annonces ou le suivi vendeur, consultez le programme du parcours présenté pour ce besoin. Comparez les fiches si vous souhaitez travailler d’autres étapes de la transaction."),
+  ("Quel compte ChatGPT faut-il prévoir&nbsp;?", "Consultez les prérequis de la fiche du parcours retenu. Vous pouvez vérifier les conditions d’usage du compte lors de l’appel découverte."),
+  ("Puis-je utiliser des documents clients&nbsp;?", "Vérifiez les règles de votre agence et les conditions d’utilisation de l’outil. N’utilisez que des documents et des données autorisés, en limitant les informations transmises au strict nécessaire."),
+  ("Comment vérifier mes possibilités de financement&nbsp;?", "Consultez le guide du financement ou échangez avec nous lors de l’appel découverte. L’accord et le montant dépendent de votre situation, du parcours et de la décision du financeur.")],
+ libelle_appel="Échanger sur mon projet de formation")
+
+# Préserver les retours à la ligne du bandeau pendant le chargement des polices.
+page_chatgpt = racine / chemin_chatgpt / 'index.html'
+html_chatgpt = page_chatgpt.read_text()
+style_chatgpt = '''<style>
+.page-tete-chatgpt h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); text-wrap: wrap; }
+.page-tete-chatgpt h1 > span { display: block; }
+.page-tete-chatgpt .promesse { max-width: none; }
+.chatgpt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 740px) {
+  .chatgpt-actions .chatgpt-decouvrir { width: 280px; }
+  .chatgpt-actions .action:last-child { width: 392px; }
+}
+.parcours-chatgpt { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.parcours-chatgpt article { min-width: 0; border: 1px solid rgb(47 68 206 / .18); border-radius: 14px; padding: 16px; }
+.parcours-chatgpt article p { margin-block: 0 8px; }
+#parcours-chatgpt { scroll-margin-top: 85px; }
+@media (max-width: 640px) {
+  .page-tete-chatgpt h1 > span > span { display: block; }
+}
+</style>
+'''
+titre_chatgpt_html = """<span><span>Formation</span> ChatGPT</span> <span>pour les <span>professionnels</span></span> <span>de l'immobilier</span>"""
+appel_chatgpt = f'<a class="action" href="{CAL}" rel="noopener">Échanger sur mon projet de formation{fl}</a>'
+decouvrir_chatgpt = f'<a class="action chatgpt-decouvrir" href="#parcours-chatgpt">Découvrir les formations{fl}</a>'
+html_chatgpt = html_chatgpt.replace('</head>', style_chatgpt + '</head>', 1)
+html_chatgpt = html_chatgpt.replace('<section class="page-tete">', '<section class="page-tete page-tete-chatgpt">', 1)
+html_chatgpt = html_chatgpt.replace(f'<h1>{titre_chatgpt}</h1>', f'<h1>{titre_chatgpt_html}</h1>', 1)
+html_chatgpt = html_chatgpt.replace(
+    appel_chatgpt, f'<div class="chatgpt-actions">{decouvrir_chatgpt} {appel_chatgpt}</div>', 1,
+)
+page_chatgpt.write_text(html_chatgpt)
 
 # ---------------------------------------------------------------- 3. Formation IA Nice
 ecrire('formation-ia-nice/',
@@ -1341,21 +1447,10 @@ Format : déroulé en 5 étapes, puis un tableau objection / réponse.""") + '''
 
 # ---------------------------------------------------------------- Formation Claude immobilier
 def parcours_claude_immobilier():
-    from formations import depuis_qualiof, duree
-    from sync_qualiof import lire_export
+    from formations import duree
 
-    export = lire_export()
-    catalogue = depuis_qualiof(export)
-    par_code = {programme['code']: programme for programme in export['programmes']}
     cartes = []
-    for code in ('PROD-0673', 'PROD-0674', 'PROD-cdd22466'):
-        programme = par_code.get(code)
-        if not programme or not re.search(r'\bClaude\b', programme.get('programme') or '', re.I):
-            continue
-        fiches = depuis_qualiof({'programmes': [programme]})
-        if not fiches or fiches[0] not in catalogue:
-            continue
-        fiche = fiches[0]
+    for code, fiche in parcours_publics_avec_outil(('PROD-0673', 'PROD-0674', 'PROD-cdd22466'), 'Claude'):
         titre = h.escape(fiche['titre'])
         modalite = h.escape(fiche['modalite']['libelle'])
         role = 'Parcours immobilier recommandé&nbsp;: ' if code == 'PROD-0673' else 'Parcours complémentaire&nbsp;: '
