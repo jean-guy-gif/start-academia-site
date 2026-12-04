@@ -413,7 +413,7 @@ def carte(f, noms):
             <div><dt>Prérequis</dt><dd>{f['prereq']}</dd></div>
             <div><dt>Durée</dt><dd>{duree(f['heures'])}</dd></div>
             <div><dt>Modalité</dt><dd>{libelle_modalite(f['modalite'], 'catalogue')}</dd></div>
-            <div><dt>Tarif</dt><dd>À partir de {prix(f['heures'])[4:]} ({TAUX_HORAIRE}&nbsp;€&nbsp;HT de l'heure), finançable OPCO, AGEFICE ou FIF PL</dd></div>{pedagogie}
+            <div><dt>Tarif</dt><dd>À partir de {prix(f['heures'])[4:]} ({TAUX_HORAIRE}&nbsp;€&nbsp;HT de l'heure). Prise en charge possible sous réserve d’accord du financeur.</dd></div>{pedagogie}
           </dl>
         </div>
       </details>

@@ -58,8 +58,8 @@ def ecrire(chemin, titre, desc, h1, intro, corps, faq, cours=None, *, libelle_ap
 # plus que quelques lignes (Google recommande de limiter le contenu dupliqué). Le détail est sur les pages liées.
 GARANTIES = '''  <div class="bloc">
     <h2>Financement et garanties</h2>
-    <p>Formation finançable par votre <strong>OPCO</strong> ou votre fonds d'assurance formation (<a class="lien-texte" href="/financement-formation-auto-entrepreneur/">AGEFICE, FIF PL</a>), non éligible au CPF à ce jour. Les heures comptent pour la <strong>loi ALUR</strong>. Organisme certifié <strong>Qualiopi</strong>&nbsp;: <span data-qualiof="apprenantsFormes">274</span> agents et collaborateurs formés, 239 avis Google.</p>
-    <p><a class="lien-texte" href="/financement-formation-immobilier/#simulateur-financement">Calculer mes droits</a> &nbsp; <a class="lien-texte" href="/formation-loi-alur/">Loi ALUR</a> &nbsp; <a class="lien-texte" href="/resultats/">Résultats et avis</a></p>
+    <p>Selon votre statut et le parcours, vous pouvez solliciter votre <strong>OPCO</strong> ou votre fonds d’assurance formation (<a class="lien-texte" href="/financement-formation-auto-entrepreneur/">AGEFICE, FIF PL</a>). Toute prise en charge est soumise à l’accord du financeur. Formation non éligible au CPF à ce jour. Les heures comptent pour la <strong>loi ALUR</strong>. Organisme certifié <strong>Qualiopi</strong>&nbsp;: <span data-qualiof="apprenantsFormes">274</span> agents et collaborateurs formés, 239 avis Google.</p>
+    <p><a class="lien-texte" href="/financement-formation-immobilier/#simulateur-financement">Découvrez vos possibilités de financement</a> &nbsp; <a class="lien-texte" href="/formation-loi-alur/">Loi ALUR</a> &nbsp; <a class="lien-texte" href="/resultats/">Résultats et avis</a></p>
   </div>'''
 
 # Variante pour les pages Financement, qui détaillent déjà la prise en charge.
@@ -334,7 +334,7 @@ ecrire('formation-chatgpt-immobilier/',
  [("ChatGPT gratuit suffit-il pour suivre la formation&nbsp;?", "Oui pour démarrer. Nous montrons aussi ce qu'apportent les versions payantes, pour que vous décidiez en connaissance de cause."),
   ("Peut-on rédiger une annonce conforme avec ChatGPT&nbsp;?", "Oui, à condition de lui donner les bonnes informations et de vérifier les mentions obligatoires (honoraires, DPE, copropriété). C'est un point travaillé pendant la formation."),
   ("Combien de temps dure la formation ChatGPT&nbsp;?", "Le module de base dure 4 heures. Il peut être complété par un module avancé ou intégré dans un parcours IA plus complet."),
-  ("La formation est-elle finançable&nbsp;?", "Oui, par votre OPCO, l'AGEFICE ou le FIF PL selon votre statut. Elle n'est pas éligible au CPF à ce jour.")],
+  ("La formation est-elle finançable&nbsp;?", "Une prise en charge peut être possible selon votre statut et les critères de votre OPCO ou de votre fonds d’assurance formation. Elle n'est pas éligible au CPF à ce jour.")],
  ("Formation ChatGPT pour les agents immobiliers", "Maîtriser ChatGPT pour les tâches de l'agent immobilier : annonces conformes, prospection, préparation de rendez-vous, comptes rendus et relances."))
 
 # ---------------------------------------------------------------- 3. Formation IA Nice
@@ -560,7 +560,7 @@ ecrire('formation-loi-alur/',
   ("Qui contrôle les heures de formation&nbsp;?", "La CCI, lors du renouvellement de la carte professionnelle tous les 3 ans. Le titulaire de la carte vérifie de son côté les heures de ses collaborateurs."),
   ("Où suivre sa formation loi ALUR à Nice&nbsp;?", "La modalité figure dans le catalogue. Start Academia est installé à Cagnes-sur-Mer et forme les équipes d'agence comme les mandataires indépendants, avec une attestation pour chaque participant."),
   ("Combien coûte une formation loi ALUR&nbsp;?", "À partir de 42 € HT de l'heure, soit à partir de 588 € pour 14 heures. Le devis précis est établi après l'appel découverte, et la formation peut être prise en charge par votre OPCO ou votre fonds d'assurance formation."),
-  ("Comment financer sa formation loi ALUR&nbsp;?", "Par l'OPCO de l'agence pour les salariés, par le FIF PL ou l'AGEFICE pour les indépendants. Start Academia est certifié Qualiopi. Nos formations ne sont pas éligibles au CPF à ce jour.")],
+  ("Comment financer sa formation loi ALUR&nbsp;?", "L’agence peut solliciter son OPCO pour ses salariés. Les indépendants peuvent se tourner vers leur fonds d’assurance formation. La prise en charge dépend de l’accord du financeur. Start Academia est certifié Qualiopi. Nos formations ne sont pas éligibles au CPF à ce jour.")],
  ("Formation continue loi ALUR pour agents immobiliers", "Formations immobilier et IA sur mesure validant les heures de formation continue obligatoires des professionnels de l'immobilier, à Nice et dans les Alpes-Maritimes."))
 
 
@@ -1582,7 +1582,7 @@ Format : déroulé en 4 temps, puis 5 questions ouvertes à poser au conseiller.
  [("Cette formation est-elle réservée aux directeurs&nbsp;?", "Elle s'adresse aux directeurs, managers, responsables d'équipe et animateurs de réseau de mandataires, c'est-à-dire à toute personne qui accompagne des conseillers."),
   ("Faut-il déjà utiliser l'IA&nbsp;?", "Non. La formation existe en version débutant et en version avancée. Le but est de piloter l'agence et d'encadrer les usages, pas de devenir technicien."),
   ("Peut-on former toute l'équipe ensuite&nbsp;?", "Oui. Nous construisons un plan de formation par poste. Les fiches du catalogue précisent les modalités des programmes."),
-  ("Combien coûte la formation&nbsp;?", "À partir de 42 € HT de l'heure, finançable par l'OPCO de l'agence ou par le fonds d'assurance formation du dirigeant (AGEFICE, FIF PL). Le devis précis est établi après l'appel découverte.")],
+  ("Combien coûte la formation&nbsp;?", "À partir de 42 € HT de l'heure. Le devis précis est établi après l'appel découverte. L’OPCO de l’agence ou le fonds d’assurance formation du dirigeant peut intervenir selon la situation et ses critères.")],
  ("Formation IA pour directeurs et managers d'agence immobilière", "Piloter une agence immobilière avec l'IA : indicateurs, entretiens individuels, recrutement et déploiement de l'IA dans l'équipe."))
 
 # ---------------------------------------------------------------- Formation IA réseaux de mandataires
@@ -1672,8 +1672,8 @@ ecrire('formation-ia-reseau-mandataires/',
   <div class="bloc">
     <h2>Deux façons de financer</h2>
     <ul class="points">
-      <li><strong>Partenariat réseau.</strong> Le réseau prend en charge la formation pour tout ou partie de ses mandataires. Le devis est établi après l'appel découverte.</li>
-      <li><strong>Financement individuel.</strong> Chaque mandataire indépendant mobilise son fonds d'assurance formation (AGEFICE, FIF PL selon son statut). Nous montons le dossier avec lui.</li>
+      <li><strong>Partenariat réseau.</strong> Le réseau peut financer la formation pour tout ou partie de ses mandataires. Le devis est établi après l'appel découverte.</li>
+      <li><strong>Financement individuel.</strong> Les mandataires indépendants peuvent solliciter leur fonds d’assurance formation, selon leur situation et les critères du fonds. Nous montons le dossier avec eux. Le financeur décide de la prise en charge.</li>
     </ul>
   </div>
 ''' + prompt_bloc("Prompt gratuit : préparer le plan de montée en compétence du réseau", """Rôle : tu es un animateur de réseau de mandataires immobiliers expérimenté, responsable de la formation.
@@ -1692,7 +1692,7 @@ Format : un tableau par parcours, puis 5 règles d'usage de l'IA à faire respec
 ''' + formation_bloc("Pour un réseau, le programme est construit avec vous à partir de nos formations existantes. Les animateurs et managers de réseau peuvent suivre en complément la <a class=\"lien-texte\" href=\"/formation-ia-directeur-agence-immobiliere/\">formation IA pour directeurs et managers</a>.") + '\n' + GARANTIES,
  [("Comment connaître la modalité proposée pour mon réseau&nbsp;?", "La modalité est indiquée sur la fiche du programme. Les choix du simulateur servent à explorer des scénarios."),
   ("Nos mandataires n'ont pas tous le même niveau. Comment faites-vous&nbsp;?", "Chacun fait d'abord son diagnostic avec Academia Parcours. Le diagnostic sert à adapter les exercices, avec une version débutant et une version avancée du programme."),
-  ("Qui finance la formation&nbsp;?", "Soit le réseau, dans le cadre d'un partenariat, soit chaque mandataire par son fonds d'assurance formation (AGEFICE, FIF PL selon son statut). Nous montons les dossiers avec vous. La formation n'est pas éligible au CPF à ce jour."),
+  ("Qui finance la formation&nbsp;?", "Le réseau peut financer la formation dans le cadre d’un partenariat. Un mandataire indépendant peut solliciter son fonds d’assurance formation, sous réserve de son accord. Nous montons les dossiers avec vous. La formation n'est pas éligible au CPF à ce jour."),
   ("Les outils restent-ils accessibles après la formation&nbsp;?", "Oui. Les outils maison utilisés pendant la formation restent accessibles ensuite. Les conditions sont précisées dans le devis."),
   ("Combien coûte la formation&nbsp;?", "À partir de 42 € HT de l'heure. Le devis dépend du nombre de mandataires, du format et de la durée&nbsp;: il est établi après l'appel découverte.")],
  ("Formation IA pour réseaux de mandataires immobiliers", "Déployer l'IA dans un réseau de mandataires immobiliers : diagnostic par mandataire, groupes de niveau, outils fournis et cadre d'usage commun."))
@@ -2175,7 +2175,7 @@ SITUATIONS = {
     'ia-decouverte-acquereur/': "Mes acquéreurs ne savent pas ce qu'ils veulent",
     'ia-visite-immobiliere/': "J'enchaîne les visites sans offre",
     'ia-negociation-immobiliere/': "Je dois défendre une offre basse au vendeur",
-    'financement-formation-auto-entrepreneur/': "Je suis indépendant : qui paie ma formation ?",
+    'financement-formation-auto-entrepreneur/': "Quelles solutions de financement pour les indépendants ?",
 }
 PROMESSES = {
     'prospecter-avec-le-dpe/': "Un motif de contact daté, sans démarchage",
