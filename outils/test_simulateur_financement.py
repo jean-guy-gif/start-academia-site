@@ -178,6 +178,20 @@ class BudgetAnnuelFinancement(unittest.TestCase):
         self.assertEqual(self.estimer(jour=date(2026, 7, 1))['reste'], 70000)
         self.assertEqual(self.estimer(jour=date(2026, 12, 31))['reste'], 70000)
 
+    def test_fifpl_total_transversal_deja_mobilise_et_conditions_communes(self):
+        # 200 € cœur de métier et 150 € transversaux prélevés sur la même enveloppe.
+        resultat = self.estimer(mobilise=35000)
+        self.assertEqual(resultat, {'plafond': 90000, 'mobilise': 35000, 'reste': 55000})
+        self.assertEqual(self.estimer(micro=True, cfp=2100, mobilise=35000)['reste'], 19000)
+        for micro in (True, False):
+            self.assertIsNone(self.estimer(micro=micro, cfp=2100, rattachement_confirme=False))
+        bloc = simulateur_fifpl(self.registre)
+        self.assertIn('aria-describedby="fif-eligibilite"', bloc)
+        self.assertIn('installé et en exercice, à jour de vos cotisations', bloc)
+        self.assertIn('vous avez acquitté votre CFP', bloc)
+        self.assertIn('Ces conditions s’appliquent aussi hors micro-entreprise.', bloc)
+        self.assertIn('formations transversales incluses', bloc)
+
     def test_fifpl_refuse_une_fenetre_ambigue_et_verifie_la_periode_du_prorata(self):
         immobilier = next(b for b in self.registre['baremes'] if b['id'] == 'fifpl-agents-immobiliers')
         self.registre['baremes'].append(deepcopy(immobilier))

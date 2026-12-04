@@ -188,8 +188,9 @@
             <p class="simu-note" id="fif-campagne" aria-live="polite">Le calcul vérifie la période applicable en heure de Paris.</p>
             <div id="fif-conditions" hidden>
               <div class="simu-champ">
-                <label for="fif-rattachement">Votre attestation confirme-t-elle le FIF PL et la fiche choisie s’applique-t-elle à votre activité&nbsp;?</label>
-                <select id="fif-rattachement" class="simu-select">
+                <label for="fif-rattachement">Confirmez-vous remplir les conditions FIF PL ci-dessous&nbsp;?</label>
+                <p class="simu-aide" id="fif-eligibilite">Vous êtes installé et en exercice, à jour de vos cotisations, et vous avez acquitté votre CFP. Le FIF PL figure sur votre attestation URSSAF et la fiche choisie s’applique à votre activité. Ces conditions s’appliquent aussi hors micro-entreprise. <a href="https://fifpl.fr/professions-liberales/suis-je-eligible/" rel="noopener">Vérifier les conditions du FIF PL</a>.</p>
+                <select id="fif-rattachement" class="simu-select" aria-describedby="fif-eligibilite">
                   <option value="">Je ne sais pas</option>
                   <option value="oui">Oui</option>
                   <option value="non">Non</option>
@@ -218,7 +219,7 @@
               <div class="simu-champ">
             <label for="fif-mobilise">Budget FIF PL déjà mobilisé</label>
             <div class="simu-saisie"><input id="fif-mobilise" type="text" inputmode="decimal" autocomplete="off" aria-describedby="fif-mobilise-aide fif-mobilise-erreur"><span aria-hidden="true">€</span></div>
-            <p class="simu-aide" id="fif-mobilise-aide">Indiquez le total déjà mobilisé sur l’enveloppe cœur de métier de la même campagne, ou 0 si aucun montant n’a été mobilisé.</p>
+            <p class="simu-aide" id="fif-mobilise-aide">Indiquez le total prélevé sur l’enveloppe annuelle principale de la même campagne, formations transversales incluses. Si votre relevé les inclut déjà, reprenez le total sans les ajouter une seconde fois. Saisissez 0 si rien n’a été mobilisé.</p>
             <p class="simu-erreur" id="fif-mobilise-erreur" hidden>Saisissez un montant valide, positif ou nul (ex. 12,50).</p>
           </div>
             </div>
@@ -234,7 +235,7 @@
             <div><dt>Budget déjà mobilisé</dt><dd id="fif-deja">—</dd></div>
           </dl>
           <p class="simu-message" id="fif-message" role="status">Sélectionnez votre fiche professionnelle.</p>
-          <p class="simu-reserve">Le financement d’une formation dépend des critères de la fiche et de l’accord du FIF PL. Vérifiez le montant accordé et le prix au devis pour connaître votre reste à charge.</p>
+          <p class="simu-reserve">Cette estimation porte sur l’enveloppe annuelle principale. Des limites spécifiques s’appliquent aux formations transversales et au e-learning. Vérifiez les critères de la fiche, le montant accordé et le prix au devis pour connaître votre reste à charge.</p>
           <div class="simu-suite">
           <a class="action" href="https://meet.brevo.com/jean-guy-ourmieres/appel-decouverte" rel="noopener">Étudier mon financement<svg aria-hidden="true"><use href="#fleche"/></svg></a>
         </div>

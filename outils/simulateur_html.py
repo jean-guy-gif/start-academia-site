@@ -103,8 +103,9 @@ def simulateur_fifpl(registre):
             <p class="simu-note" id="fif-campagne" aria-live="polite">Le calcul vérifie la période applicable en heure de Paris.</p>
             <div id="fif-conditions" hidden>
               <div class="simu-champ">
-                <label for="fif-rattachement">Votre attestation confirme-t-elle le FIF PL et la fiche choisie s’applique-t-elle à votre activité&nbsp;?</label>
-                <select id="fif-rattachement" class="simu-select">
+                <label for="fif-rattachement">Confirmez-vous remplir les conditions FIF PL ci-dessous&nbsp;?</label>
+                <p class="simu-aide" id="fif-eligibilite">Vous êtes installé et en exercice, à jour de vos cotisations, et vous avez acquitté votre CFP. Le FIF PL figure sur votre attestation URSSAF et la fiche choisie s’applique à votre activité. Ces conditions s’appliquent aussi hors micro-entreprise. <a href="https://fifpl.fr/professions-liberales/suis-je-eligible/" rel="noopener">Vérifier les conditions du FIF PL</a>.</p>
+                <select id="fif-rattachement" class="simu-select" aria-describedby="fif-eligibilite">
                   <option value="">Je ne sais pas</option>
                   <option value="oui">Oui</option>
                   <option value="non">Non</option>
@@ -125,7 +126,7 @@ def simulateur_fifpl(registre):
               <div id="fif-micro" hidden>
                 {montant("fif-cfp", "CFP inscrite sur votre attestation URSSAF", "Utilisez l’attestation de la campagne indiquée. Certains montants ne sont couverts par aucun intervalle documenté.")}
               </div>
-              {montant("fif-mobilise", "Budget FIF PL déjà mobilisé", "Indiquez le total déjà mobilisé sur l’enveloppe cœur de métier de la même campagne, ou 0 si aucun montant n’a été mobilisé.")}
+              {montant("fif-mobilise", "Budget FIF PL déjà mobilisé", "Indiquez le total prélevé sur l’enveloppe annuelle principale de la même campagne, formations transversales incluses. Si votre relevé les inclut déjà, reprenez le total sans les ajouter une seconde fois. Saisissez 0 si rien n’a été mobilisé.")}
             </div>
           </fieldset>
           <noscript><p>Le calcul FIF PL nécessite JavaScript. Les sources et le lien vers l’appel découverte restent accessibles.</p></noscript>
@@ -139,7 +140,7 @@ def simulateur_fifpl(registre):
             <div><dt>Budget déjà mobilisé</dt><dd id="fif-deja">—</dd></div>
           </dl>
           <p class="simu-message" id="fif-message" role="status">Sélectionnez votre fiche professionnelle.</p>
-          <p class="simu-reserve">Le financement d’une formation dépend des critères de la fiche et de l’accord du FIF PL. Vérifiez le montant accordé et le prix au devis pour connaître votre reste à charge.</p>
+          <p class="simu-reserve">Cette estimation porte sur l’enveloppe annuelle principale. Des limites spécifiques s’appliquent aux formations transversales et au e-learning. Vérifiez les critères de la fiche, le montant accordé et le prix au devis pour connaître votre reste à charge.</p>
           {appel()}
         </aside>
       </div>

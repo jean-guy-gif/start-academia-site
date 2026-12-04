@@ -43,7 +43,7 @@ class RegistreFinancement(unittest.TestCase):
         for source in sources.values():
             self.assertEqual(urlsplit(source['url']).scheme, 'https')
             self.assertTrue(urlsplit(source['url']).hostname and source['titre'])
-            for champ in ('publication_le', 'mise_a_jour_le', 'document_date_du'):
+            for champ in ('publication_le', 'mise_a_jour_le', 'document_date_du', 'conseil_gestion_le'):
                 if source.get(champ) is not None:
                     date_iso(source[champ])
         for b in self.baremes:
@@ -116,14 +116,31 @@ class RegistreFinancement(unittest.TestCase):
         self.assertEqual(immobilier['estimation_annuelle']['statut'], 'valide')
         self.assertEqual(commercial['estimation_annuelle']['statut'], 'a_confirmer')
         for fiche, annuel, journalier in ((immobilier, 90000, 30000), (commercial, 105000, 35000)):
-            self.assertEqual(fiche['regles'], {
-                'plafond_annuel_coeur_de_metier': annuel,
-                'plafond_journalier_coeur_de_metier': journalier,
-            })
+            self.assertEqual(fiche['regles']['plafond_annuel_coeur_de_metier'], annuel)
+            self.assertEqual(fiche['regles']['plafond_journalier_coeur_de_metier'], journalier)
             self.assertIsNone(selection_automatique(
                 self.baremes, financeur='FIF PL', public=fiche['public']['id'],
                 jour=CAMPAGNE, rattachement_confirme=True,
             ))
+
+    def test_complements_documentaires_fifpl_sans_activation(self):
+        immobilier = self.campagne_2026['fifpl-agents-immobiliers']
+        commercial = self.campagne_2026['fifpl-agents-commerciaux-immobilier']
+        self.assertEqual(immobilier['regles']['formations_transversales'], {
+            'plafond_annuel': 30000, 'plafond_demi_journee': 15000,
+            'deduites_enveloppe_annuelle_principale': True,
+        })
+        for fiche in (immobilier, commercial):
+            self.assertEqual(fiche['regles']['e_learning'], {
+                'pourcentage_plafond_annuel': 50, 'pourcentage_plafond_journalier': 50,
+            })
+            self.assertIn('fifpl_eligibilite', fiche['sources'])
+        recente = commercial['sources'][0]
+        self.assertEqual(self.registre['sources'][recente]['conseil_gestion_le'], '2026-04-23')
+        self.assertIsNone(commercial['periode']['du'])
+        self.assertEqual(commercial['regles']['thematiques_exclues_confirmees'], ['Informatique générale'])
+        self.assertIn('Intelligence artificielle', commercial['regles']['thematiques_eligibles_confirmees'])
+        self.assertIsNone(self.opco['periode']['du'])
 
     def test_opco_effectifs_et_assiette_conventionnelle(self):
         paliers = self.opco['regles']['plafonds_entreprise_par_effectif']

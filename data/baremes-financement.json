@@ -40,6 +40,19 @@
       "mise_a_jour_le": null,
       "document_date_du": "2026-03-25"
     },
+    "fifpl_commerciaux_conseil_2026": {
+      "titre": "FIF PL — Agents commerciaux, critères modifiés par le Conseil de gestion du 23 avril 2026",
+      "url": "https://fifpl.fr/wp-content/uploads/2025/12/AGENTS1.pdf",
+      "publication_le": null,
+      "mise_a_jour_le": null,
+      "conseil_gestion_le": "2026-04-23"
+    },
+    "fifpl_eligibilite": {
+      "titre": "FIF PL — Êtes-vous éligible à une prise en charge ?",
+      "url": "https://fifpl.fr/professions-liberales/suis-je-eligible/",
+      "publication_le": null,
+      "mise_a_jour_le": null
+    },
     "fifpl_micro_2026": {
       "titre": "FIF PL — Prises en charge des micro-entrepreneurs au 1er janvier 2026",
       "url": "https://fifpl.fr/hausse-des-prises-en-charge-des-micro-entrepreneurs-au-1er-janvier-2026/",
@@ -73,6 +86,7 @@
       "periode": {"du": "2026-01-01", "au": "2026-12-31"},
       "verification": {"statut": "valide", "verifie_le": "2026-12-03"},
       "source": "fifpl_micro_2026",
+      "precision": "Nouveaux pourcentages applicables aux sessions se déroulant à compter du 1er janvier 2026. La projection de cet enregistrement est limitée à la campagne 2026.",
       "paliers_cfp": [
         {"cfp_min": 100, "cfp_max": 2000, "pourcentage": 20},
         {"cfp_min": 2100, "cfp_max": 4000, "pourcentage": 60},
@@ -159,19 +173,26 @@
         "provenance": "Plafonds cœur de métier confirmés lors de la vérification communiquée par le demandeur."
       },
       "utilisation": "documentation_uniquement",
-      "sources": ["fifpl_immobiliers_2026"],
+      "sources": ["fifpl_immobiliers_2026", "fifpl_eligibilite"],
       "criteres_eligibilite": [
         "Rattachement au FIF PL confirmé et fiche 6831Z effectivement applicable.",
+        "Bénéficiaire installé, en exercice, à jour de ses cotisations et ayant acquitté sa CFP. Le FIF PL doit figurer sur l’attestation URSSAF, y compris hors micro-entreprise.",
         "Formation relevant des critères cœur de métier de la fiche."
       ],
       "regles": {
         "plafond_annuel_coeur_de_metier": 90000,
-        "plafond_journalier_coeur_de_metier": 30000
+        "plafond_journalier_coeur_de_metier": 30000,
+        "formations_transversales": {
+          "plafond_annuel": 30000,
+          "plafond_demi_journee": 15000,
+          "deduites_enveloppe_annuelle_principale": true
+        },
+        "e_learning": {"pourcentage_plafond_annuel": 50, "pourcentage_plafond_journalier": 50}
       },
       "exceptions": [],
       "points_a_confirmer": [
         "Traitement des montants de CFP non couverts par les intervalles documentés.",
-        "Critères et plafonds applicables à chaque modalité à distance.",
+        "Critères applicables aux autres modalités à distance.",
         "Conditions de dépôt et de remboursement applicables."
       ]
     },
@@ -189,7 +210,7 @@
       "periode": {
         "du": null,
         "au": "2026-12-31",
-        "precision": "Barème 2026. La date d’effet initiale de cette fiche n’a pas été communiquée."
+        "precision": "Barème 2026. Le 23 avril est la date du Conseil de gestion et la date d’effet reste à confirmer."
       },
       "verification": {
         "statut": "valide",
@@ -197,21 +218,24 @@
         "provenance": "Plafonds cœur de métier confirmés lors de la vérification communiquée par le demandeur."
       },
       "utilisation": "documentation_uniquement",
-      "sources": ["fifpl_commerciaux_2026"],
+      "sources": ["fifpl_commerciaux_conseil_2026", "fifpl_commerciaux_2026", "fifpl_eligibilite"],
       "criteres_eligibilite": [
-        "Rattachement au FIF PL confirmé.",
+        "Bénéficiaire installé, en exercice, à jour de ses cotisations et ayant acquitté sa CFP. Le FIF PL doit figurer sur l’attestation URSSAF, y compris hors micro-entreprise.",
         "Code d’activité et activité immobilière couverts par la fiche applicable.",
         "Formation relevant des critères cœur de métier de la fiche."
       ],
       "regles": {
         "plafond_annuel_coeur_de_metier": 105000,
-        "plafond_journalier_coeur_de_metier": 35000
+        "plafond_journalier_coeur_de_metier": 35000,
+        "thematiques_eligibles_confirmees": ["Intelligence artificielle", "Action commerciale", "Marketing", "Vente", "Management"],
+        "thematiques_exclues_confirmees": ["Informatique générale"],
+        "e_learning": {"pourcentage_plafond_annuel": 50, "pourcentage_plafond_journalier": 50}
       },
       "exceptions": [],
       "points_a_confirmer": [
-        "Date d’effet initiale de la fiche du 25 mars 2026.",
+        "Date d’effet des critères modifiés par le Conseil de gestion du 23 avril 2026.",
         "Traitement des montants de CFP non couverts par les intervalles documentés.",
-        "Critères par modalité à distance et conditions de dépôt et de remboursement."
+        "Critères applicables aux autres modalités à distance et conditions de dépôt et de remboursement."
       ]
     },
     {
@@ -232,7 +256,7 @@
       "verification": {
         "statut": "valide",
         "verifie_le": "2026-12-03",
-        "provenance": "Paliers confirmés lors de la vérification communiquée par le demandeur."
+        "provenance": "Paliers confirmés, dont la borne de 50 salariés incluse dans le palier à 4 500 € HT, d’après la version du 19 novembre communiquée par le demandeur."
       },
       "utilisation": "documentation_uniquement",
       "sources": ["opco_ep_immobilier_2026"],
@@ -249,7 +273,7 @@
       },
       "exceptions": [],
       "points_a_confirmer": [
-        "Date d’effet de la version des critères et confirmation des paliers, notamment à 50 salariés.",
+        "Date d’effet exacte de la version des critères.",
         "Conditions de mobilisation de la cotisation conventionnelle et critères détaillés de financement."
       ]
     }
