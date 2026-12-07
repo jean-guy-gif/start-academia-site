@@ -432,6 +432,60 @@
         "sha256": "1a507d790ea42401a820534f385bcd3c18a0d96a6b790ba16ad47bdbb05a3af6"
       }
     },
+    "FRM-0021": {
+      "delaiAcces": {
+        "dateApprobation": "2026-12-07",
+        "exportSha256": "5cab8782fa6fdf1ac504143b01b208cb8f84d33877334f05caa5fc6409afa26e",
+        "sha256": "2b26c53d2e7f15b02d1d9263fc876eedf1aeb39c8f7d9d406b4848d40adaa2d5"
+      },
+      "methodesPedagogiques": {
+        "dateApprobation": "2026-12-07",
+        "exportSha256": "5cab8782fa6fdf1ac504143b01b208cb8f84d33877334f05caa5fc6409afa26e",
+        "sha256": "0074c8889599f065f1b068622c6372ccd5297b1d7aaeac5ae18d90618b0765b4"
+      },
+      "modalitesEvaluation": {
+        "dateApprobation": "2026-12-07",
+        "exportSha256": "5cab8782fa6fdf1ac504143b01b208cb8f84d33877334f05caa5fc6409afa26e",
+        "sha256": "39cb742c813280d0159d1f9fcdd5be23fcf2b65e63a6f2fbb37004ac1838783c"
+      },
+      "profilFormateur": {
+        "dateApprobation": "2026-12-07",
+        "exportSha256": "5cab8782fa6fdf1ac504143b01b208cb8f84d33877334f05caa5fc6409afa26e",
+        "sha256": "d92afcbf70a7457665f42213b7fe230453d277c8ec659c59e8b207192d6b4810"
+      },
+      "supportsPedagogiques": {
+        "dateApprobation": "2026-12-07",
+        "exportSha256": "5cab8782fa6fdf1ac504143b01b208cb8f84d33877334f05caa5fc6409afa26e",
+        "sha256": "704cff1acd866e12cd424baf8d5b006dbc0212653089281d91479c2631dc82ca"
+      }
+    },
+    "FRM-0022": {
+      "delaiAcces": {
+        "dateApprobation": "2026-12-07",
+        "exportSha256": "5cab8782fa6fdf1ac504143b01b208cb8f84d33877334f05caa5fc6409afa26e",
+        "sha256": "8a30ab5256f0ab815a86aa56aa20d4741668a368aa13453a4fab0567ac330919"
+      },
+      "methodesPedagogiques": {
+        "dateApprobation": "2026-12-07",
+        "exportSha256": "5cab8782fa6fdf1ac504143b01b208cb8f84d33877334f05caa5fc6409afa26e",
+        "sha256": "cdebd69d631d65527c3cd48a81ba97646c6c8b7efc14e9d365e89dd827098454"
+      },
+      "modalitesEvaluation": {
+        "dateApprobation": "2026-12-07",
+        "exportSha256": "5cab8782fa6fdf1ac504143b01b208cb8f84d33877334f05caa5fc6409afa26e",
+        "sha256": "0ae12cbac3688fe8a10c1ec6cf4c0589ccb0dfd772be22d3720206aaa073755b"
+      },
+      "profilFormateur": {
+        "dateApprobation": "2026-12-07",
+        "exportSha256": "5cab8782fa6fdf1ac504143b01b208cb8f84d33877334f05caa5fc6409afa26e",
+        "sha256": "5df87672800b6e738c4b2a2f8b0096913d7130b5b54e8fc1afb25ad87d1f1d90"
+      },
+      "supportsPedagogiques": {
+        "dateApprobation": "2026-12-07",
+        "exportSha256": "5cab8782fa6fdf1ac504143b01b208cb8f84d33877334f05caa5fc6409afa26e",
+        "sha256": "cdec0ce961b407132f908081f52f48247b1e6a59fbb39000ae6fb4fe2535a2f8"
+      }
+    },
     "PROD-0003": {
       "delaiAcces": {
         "dateApprobation": "2026-12-01",
