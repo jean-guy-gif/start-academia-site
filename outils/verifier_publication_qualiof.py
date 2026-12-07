@@ -9,9 +9,9 @@ import xml.etree.ElementTree as ET
 
 from approbations_qualiof import verifier_approbations
 from chiffres import appliquer, valeurs
+from course_jsonld import mentions_cours, noeud_cours
 from fiches_map import FICHES, FICHES_FAQ_MODALITE, QUESTION_MODALITE
 from formations import catalogue
-from modalites_qualiof import instances_cours
 from pedagogie_qualiof import LIBELLES
 from sync_qualiof import Invalide, horodatage, lire_export
 
@@ -112,16 +112,28 @@ def verifier_pedagogie(contenu, donnees, emplacement):
         raise Invalide(f'{emplacement} : balise inattendue dans le texte pédagogique')
 
 
-def verifier_fiche(contenu, slug, modalite, pedagogie):
+def cours_jsonld(objets):
+    for objet in objets:
+        if isinstance(objet, dict):
+            if objet.get('@type') in ('Course', 'CourseInstance'):
+                yield objet
+            yield from cours_jsonld(objet.values())
+        elif isinstance(objet, list):
+            yield from cours_jsonld(objet)
+
+
+def verifier_fiche(contenu, slug, fiche, cours):
+    modalite, pedagogie = fiche['modalite'], fiche['pedagogie']
     verifier_pedagogie(contenu, pedagogie, 'fiche')
     verifier_libelle(contenu, 'fiche', modalite['libelle'])
     (format_visible,) = re.findall(r'<li><strong>Format&nbsp;:</strong>(.*?)</li>', contenu, re.S)
     if texte(format_visible) != ' '.join(modalite['libelle'].split()):
         raise Invalide(f'fiche {slug} : format visible différent de QualiOF')
     objets = list(objets_jsonld(contenu))
-    (cours,) = [obj for obj in objets if obj.get('@type') == 'Course']
-    if cours.get('hasCourseInstance') != instances_cours(modalite, cours['timeRequired']):
-        raise Invalide(f'fiche {slug} : CourseInstance différent de QualiOF')
+    (page,) = [obj for obj in objets if obj.get('@type') == 'WebPage']
+    if (list(cours_jsonld(objets)) != [cours] or cours not in objets
+            or page.get('mainEntity') != {'@id': cours['@id']}):
+        raise Invalide(f'fiche {slug} : Course ou référence différent du catalogue QualiOF')
     if slug in FICHES_FAQ_MODALITE:
         verifier_libelle(contenu, 'faq', modalite['libelle'])
         attendu = ' '.join(f'{modalite["libelle"]}.{FICHES_FAQ_MODALITE[slug]}'.split())
@@ -164,16 +176,24 @@ def verifier():
     if any(texte(t) in {'Méthodes', 'Évaluation', 'Délai d’accès', 'Formateurs', *LIBELLES.values()}
            for t in re.findall(r'<dt>(.*?)</dt>', communs, re.S)):
         raise Invalide('catalogue : données pédagogiques génériques dans le bloc commun')
-    (liste,) = [x for x in objets_jsonld(html) if x.get('@type') == 'ItemList']
-    cours_attendus = {f'{SITE}/formations/#{ident}': instances_cours(modalite)
-                      for ident, modalite in modalites.items()}
-    cours = {e['item']['url']: e['item'].get('hasCourseInstance') for e in liste['itemListElement']}
-    if (liste['numberOfItems'] != len(fiches) or len(liste['itemListElement']) != len(fiches)
-            or cours != cours_attendus):
-        raise Invalide('catalogue : ItemList ou CourseInstance différent de QualiOF')
+    objets = list(objets_jsonld(html))
+    (liste,) = [x for x in objets if x.get('@type') == 'ItemList']
+    cours_attendus = {fiche['id']: noeud_cours(fiche) for fiche in fiches}
+    cours = list(cours_jsonld(objets))
+    ids = {programme['@id'] for programme in cours}
+    if (cours != list(cours_attendus.values()) or len(ids) != len(fiches)
+            or any(programme not in objets for programme in cours)):
+        raise Invalide('catalogue : nœuds Course différents de QualiOF')
+    elements = [
+        {'@type': 'ListItem', 'position': i, 'url': programme['url'], 'item': {'@id': programme['@id']}}
+        for i, programme in enumerate(cours, start=1)
+    ]
+    if liste['numberOfItems'] != len(fiches) or liste['itemListElement'] != elements:
+        raise Invalide('catalogue : ItemList ou référence Course différente de QualiOF')
 
     sitemap = ET.parse(RACINE / 'sitemap.xml')
     urls_sitemap = [e.text for e in sitemap.findall('.//{*}loc')]
+    fiches_par_ancre = {fiche['id']: fiche for fiche in fiches}
     for ident, slug in FICHES.items():
         url = f'{SITE}/formations/{slug}/'
         chemin = RACINE / 'formations' / slug / 'index.html'
@@ -184,7 +204,7 @@ def verifier():
             contenu_fiche = chemin.read_text(encoding='utf-8')
             if urls_sitemap.count(url) != 1 or f'<link rel="canonical" href="{url}">' not in contenu_fiche:
                 raise Invalide(f'fiche {slug} : canonical ou sitemap incohérent')
-            verifier_fiche(contenu_fiche, slug, modalites[ident], pedagogies[ident])
+            verifier_fiche(contenu_fiche, slug, fiches_par_ancre[ident], cours_attendus[ident])
 
     fiches_publics = {f'formations/{slug}/index.html' for slug in FICHES.values()}
 
@@ -196,8 +216,16 @@ def verifier():
         chemin = page.relative_to(RACINE).as_posix()
         if chemin not in fiches_publics and chemin != 'formations/index.html':
             objets = list(objets_jsonld(contenu))
-            if any(obj.get('@type') == 'Course' and 'hasCourseInstance' in obj for obj in objets):
-                raise Invalide('page sans programme QualiOF : CourseInstance non justifié')
+            if list(cours_jsonld(objets)):
+                raise Invalide('page sans programme QualiOF : Course ou CourseInstance non justifié')
+            mentions = mentions_cours(chemin.removesuffix('index.html'), fiches)
+            mentions_cours_page = [
+                mention for obj in objets if obj.get('@type') == 'WebPage'
+                for mention in obj.get('mentions', [])
+                if mention.get('@id', '').startswith(f'{SITE}/formations/#course-')
+            ]
+            if mentions_cours_page != mentions:
+                raise Invalide('page éditoriale : références Course non concordantes')
             if chemin in FAQS_OFFRE:
                 verifier_faq(contenu, objets, FAQS_OFFRE[chemin])
         for champ, valeur in compteurs.items():

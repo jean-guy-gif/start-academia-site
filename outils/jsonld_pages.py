@@ -2,7 +2,7 @@
 À lancer après pages.py, formations.py et seo_pages.py."""
 import pathlib, json, re
 from formations import catalogue
-from modalites_qualiof import instances_cours
+from course_jsonld import noeud_cours
 
 SITE = 'https://www.start-academia.fr'
 ORG = {"@id": f"{SITE}/#organisation"}
@@ -20,20 +20,12 @@ def base(chemin, nom, desc):
     ]
 
 
-def cours(nom, desc, modalite, heures):
-    c = {"@type": "Course", "name": nom, "description": desc, "provider": ORG, "inLanguage": "fr",
-         "hasCourseInstance": instances_cours(modalite),
-         "offers": {"@type": "Offer", "category": "Paid", "availability": "https://schema.org/InStock"}}
-    if heures:
-        c["timeRequired"] = f"PT{int(round(heures))}H"
-    return c
-
-
 def injecter(chemin, graph):
     p = RACINE / chemin / 'index.html'
     t = p.read_text()
     t = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '', t, flags=re.S)
-    bloc = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + '</script>'
+    document = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", r"\u003c")
+    bloc = '<script type="application/ld+json">' + document + '</script>'
     p.write_text(t.replace('</head>', bloc + '\n</head>', 1))
     print(chemin, len(graph), 'blocs')
 
@@ -43,21 +35,15 @@ def desc_de(chemin):
     return re.search(r'<meta name="description" content="([^"]*)"', t).group(1)
 
 
-def resume(f):
-    """Description lisible : les objectifs réels, sans les phrases d'introduction (« … sera capable de : »)."""
-    objs = [str(o).strip().rstrip(' ;.') for o in f['obj'] if str(o).strip() and not str(o).strip().endswith(':')]
-    return (f"{f['titre']} : " + ' ; '.join(objs[:3]) + '.') if objs else f['titre']
-
-
 # Catalogue : liste des formations
 d = desc_de('formations/')
-liste = {"@type": "ItemList", "name": "Catalogue des formations Start Academia", "numberOfItems": len(F),
+cours = [noeud_cours(fiche) for fiche in F]
+liste = {"@type": "ItemList", "name": "Catalogue des formations Start Academia", "numberOfItems": len(cours),
          "itemListElement": [
-             {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/formations/#{f['id']}",
-              "item": cours(f['titre'], resume(f), f['modalite'], f['heures'])} for i, f in enumerate(F)]}
-for el in liste["itemListElement"]:
-    el["item"]["url"] = el.pop("url")
-injecter('formations/', base('formations/', 'Catalogue des formations', d) + [liste])
+             {"@type": "ListItem", "position": i, "url": programme["url"],
+              "item": {"@id": programme["@id"]}}
+             for i, programme in enumerate(cours, start=1)]}
+injecter('formations/', base('formations/', 'Catalogue des formations', d) + [liste] + cours)
 
 c = 'coaching-pour-directeur-dagence-immobiliere-dans-le-06/'
 d = desc_de(c)

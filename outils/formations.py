@@ -245,7 +245,7 @@ def depuis_qualiof(d):
         if ancre in vus or ancre in NOMS_CATS:
             ancre = f'{ancre}-{cle(p["code"]).replace(" ", "-")}'
         vus.add(ancre)
-        fiches.append({'cat': categorie(p), 'id': ancre, 'titre': p['titre'], 'heures': p['dureeHeures'], 'modalite': p['modalite'],
+        fiches.append({'cat': categorie(p), 'id': ancre, 'code': p['code'], 'titre': p['titre'], 'heures': p['dureeHeures'], 'modalite': p['modalite'],
                        'pedagogie': {champ: p.get(champ) for champ in CHAMPS_PEDAGOGIQUES},
                        'public': texte(p.get('public')), 'prereq': texte(p.get('prerequis')) or 'Aucun',
                        'obj': [o for o in p['objectifs'] if str(o).strip()], 'av': False,

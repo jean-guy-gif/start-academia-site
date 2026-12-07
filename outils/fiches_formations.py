@@ -9,8 +9,9 @@ OUTILS = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(OUTILS))
 with contextlib.redirect_stdout(io.StringIO()):
     import formations as fo                       # catalogue(), duree(), prix(), TAUX_HORAIRE
+from course_jsonld import noeud_cours, objectifs_propres
 from fiches_map import FICHES, FICHES_FAQ_MODALITE, QUESTION_MODALITE
-from modalites_qualiof import instances_cours, libelle_modalite
+from modalites_qualiof import libelle_modalite
 from pedagogie_qualiof import blocs_pedagogiques
 
 _src = (OUTILS / 'seo_pages.py').read_text()
@@ -162,38 +163,18 @@ TEXTES.update({
 })
 
 
-def objectifs_propres(obj):
-    """Objectifs QualiOF nettoyés : sans phrase d'introduction, sans puce, sans doublon, lignes coupées recollées."""
-    out = []
-    for o in obj:
-        s = re.sub(r'^[●•\-–\s]+', '', str(o)).strip()
-        if not s or s.endswith(':'):
-            continue
-        if out and s[0].islower():
-            out[-1] = out[-1] + ' ' + s
-            continue
-        if s not in out:
-            out.append(s)
-    return out
-
-
 def euros(hh):
     return f'{round(hh * fo.TAUX_HORAIRE):,}'.replace(',', ' ') + '&nbsp;€'
 
 
 def jsonld(chemin, f, t, faq):
     url = f'{SITE}/{chemin}'
-    heures = f'PT{int(round(f["heures"]))}H'
-    desc = h.unescape(re.sub('<[^>]+>', '', t['intro'])).replace('\xa0', ' ')
+    cours = noeud_cours(f)
     graph = [
         {"@type": "WebPage", "@id": url, "url": url, "name": f['titre'], "description": t['desc'], "inLanguage": "fr-FR",
-         "isPartOf": {"@id": f"{SITE}/#site"}, "about": {"@id": f"{SITE}/#organisation"}},
-        {"@type": "Course", "name": f['titre'], "description": desc, "url": url, "inLanguage": "fr",
-         "provider": {"@id": f"{SITE}/#organisation"}, "timeRequired": heures,
-         "teaches": [o.rstrip('.;') for o in objectifs_propres(f['obj'])],
-         "hasCourseInstance": instances_cours(f["modalite"], heures),
-         "offers": {"@type": "Offer", "category": "Paid", "price": round(f['heures'] * fo.TAUX_HORAIRE), "priceCurrency": "EUR",
-                    "availability": "https://schema.org/InStock"}},
+         "isPartOf": {"@id": f"{SITE}/#site"}, "about": {"@id": f"{SITE}/#organisation"},
+         "mainEntity": {"@id": cours["@id"]}},
+        cours,
         {"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": h.unescape(q).replace('\xa0', ' '),
              "acceptedAnswer": {"@type": "Answer", "text": h.unescape(r).replace('\xa0', ' ')}} for q, r in faq]},
@@ -202,7 +183,8 @@ def jsonld(chemin, f, t, faq):
             {"@type": "ListItem", "position": 2, "name": "Formations", "item": f"{SITE}/formations/"},
             {"@type": "ListItem", "position": 3, "name": f['titre'], "item": url}]},
     ]
-    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + '</script>'
+    document = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", r"\u003c")
+    return '<script type="application/ld+json">' + document + '</script>'
 
 
 def generer():

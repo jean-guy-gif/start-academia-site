@@ -17,6 +17,7 @@ import unittest
 from unittest.mock import patch
 
 from approbations_qualiof import REGISTRE, empreinte
+from course_jsonld import mentions_cours, noeud_cours
 from fiches_map import FICHES
 from qualiof_mapping import CODE_VERS_SLUG_SITE
 import urllib.error
@@ -70,6 +71,27 @@ def registre_fictif(donnees):
 def git(dossier, *args):
     return subprocess.check_output(['git', '-C', str(dossier), *args], text=True,
                                    stderr=subprocess.STDOUT).strip()
+
+
+class SchemaCours(unittest.TestCase):
+    def test_identite_stable_apres_changement_de_titre_et_ancre(self):
+        fiche = {'id': 'ancienne-ancre', 'code': 'PROD-cdd22466', 'titre': 'Titre initial',
+                 'obj': ['Comprendre les usages.'], 'heures': 1.5, 'modalite': {'libelle': 'Présentiel'}}
+        avant = noeud_cours(fiche)
+        apres = noeud_cours({**fiche, 'id': 'nouvelle-ancre', 'titre': 'Titre actualisé'})
+        self.assertEqual(avant['@id'], 'https://www.start-academia.fr/formations/#course-PROD-cdd22466')
+        self.assertEqual(avant['@id'], apres['@id'])
+        self.assertNotEqual(avant['name'], apres['name'])
+        self.assertTrue(apres['url'].endswith('#nouvelle-ancre'))
+        self.assertEqual(apres['timeRequired'], 'PT1.5H')
+        self.assertNotIn('inLanguage', apres)
+
+    def test_mentions_limitees_aux_programmes_publics_identifies(self):
+        fiches = [{'code': 'PROD-0058'}, {'code': 'PROD-0062'}, {'code': 'TEST-123'}]
+        self.assertEqual(mentions_cours('formation-ia-nice/', fiches), [
+            {'@id': 'https://www.start-academia.fr/formations/#course-PROD-0058'}
+        ])
+        self.assertEqual(mentions_cours('ia-prospection-immobiliere/', fiches), [])
 
 
 class Export(unittest.TestCase):
@@ -464,10 +486,16 @@ class Publication(unittest.TestCase):
         carte = catalogue.split('id="test-programme-cali"', 1)[1].split('</article>', 1)[0]
         self.assertIn('data-qualiof-modalite="catalogue">Présentiel (en agence ou dans nos locaux)', carte)
         bloc = re.search(r'<script type="application/ld\+json">(.*?)</script>', catalogue, re.S)
-        items = next(obj['itemListElement'] for obj in json.loads(bloc[1])['@graph'] if obj['@type'] == 'ItemList')
-        nouveau_item = next(e['item'] for e in items if e['item']['url'].endswith('#test-programme-cali'))
-        self.assertEqual(nouveau_item['hasCourseInstance'], [{'@type': 'CourseInstance', 'courseMode': 'onsite'}])
-
+        graph = json.loads(bloc[1])['@graph']
+        items = next(obj['itemListElement'] for obj in graph if obj['@type'] == 'ItemList')
+        nouveau_item = next(e for e in items if e['url'].endswith('#test-programme-cali'))
+        identifiant = 'https://www.start-academia.fr/formations/#course-TEST-123'
+        self.assertEqual(nouveau_item['item'], {'@id': identifiant})
+        cours = next(obj for obj in graph if obj.get('@id') == identifiant)
+        self.assertEqual(cours['url'], nouveau_item['url'])
+        self.assertIn('Modalité : Présentiel (en agence ou dans nos locaux).', cours['description'])
+        self.assertNotIn('offers', cours)
+        self.assertNotIn('hasCourseInstance', cours)
 
     def test_statistiques_et_push_unique(self):
         self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
@@ -565,30 +593,30 @@ if __name__ == '__main__':
         ):
             html = git(self.distant, 'show', f'HEAD:{chemin}')
             self.assertIn(f'data-qualiof-modalite="{marqueur}">Présentiel (en agence ou dans nos locaux)', html)
-            self.assertIn('"courseMode": "onsite"', html)
-            self.assertNotIn('"courseMode": "online"', html)
+            self.assertIn('Modalité : Présentiel (en agence ou dans nos locaux).', html)
+            self.assertNotIn('"hasCourseInstance"', html)
             self.assertNotIn('"location": "Alpes-Maritimes, France"', html)
 
     def test_changement_distanciel_et_mixte(self):
         editions = (
-            ('PROD-0058', 'formation-ia-conseillers-immobiliers-8h', 'DISTANCIEL', 'À distance', 'online'),
-            ('PROD-0042', 'formation-ia-conseillers-immobiliers-72h', 'MIXTE', 'Modalité mixte', 'blended'),
+            ('PROD-0058', 'formation-ia-conseillers-immobiliers-8h', 'DISTANCIEL', 'À distance'),
+            ('PROD-0042', 'formation-ia-conseillers-immobiliers-72h', 'MIXTE', 'Modalité mixte'),
         )
         programmes = {p['code']: p for p in self.donnees['programmes']['programmes']}
-        for code, _, modalite, libelle, _ in editions:
+        for code, _, modalite, libelle in editions:
             programmes[code]['modalite'] = {'code': modalite, 'libelle': libelle}
         retour, sortie = self.lancer()
         self.assertEqual(retour, 0, sortie)
         self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), self.base)
         catalogue = git(self.distant, 'show', 'HEAD:formations/index.html')
-        for _, slug, _, libelle, mode in editions:
+        for _, slug, _, libelle in editions:
             fiche = git(self.distant, 'show', f'HEAD:formations/{slug}/index.html')
             self.assertIn(f'data-qualiof-modalite="catalogue">{libelle}', catalogue)
             self.assertIn(f'data-qualiof-modalite="fiche">{libelle}', fiche)
             self.assertIn(f'data-qualiof-modalite="faq">{libelle}', fiche)
             self.assertIn(f'"text": "{libelle}."', fiche)
-            self.assertIn(f'"courseMode": "{mode}"', catalogue)
-            self.assertIn(f'"courseMode": "{mode}"', fiche)
+            self.assertIn(f'Modalité : {libelle}.', catalogue)
+            self.assertIn(f'Modalité : {libelle}.', fiche)
 
     def test_modalite_absente_conserve_la_reference(self):
         del self.donnees['programmes']['programmes'][0]['modalite']
@@ -622,7 +650,29 @@ if __name__ == '__main__':
 
     def test_catalogue_jsonld_contradictoire(self):
         self.verifier_corruption_modalites(
-            'formations/index.html', '"courseMode": "onsite"', '"courseMode": "online"', 'CourseInstance',
+            'formations/index.html', 'Modalité : Présentiel', 'Modalité : Distanciel', 'nœuds Course',
+        )
+
+    def test_reference_itemlist_orpheline_sans_publication(self):
+        self.verifier_corruption_modalites(
+            'formations/index.html', '"item": {"@id": "https://www.start-academia.fr/formations/#course-PROD-',
+            '"item": {"@id": "https://www.start-academia.fr/formations/#course-INCONNU-', 'ItemList ou référence Course',
+        )
+
+    def test_fiche_liee_a_un_autre_programme_sans_publication(self):
+        self.verifier_corruption_modalites(
+            'formations/formation-ia-conseillers-immobiliers-8h/index.html',
+            '"mainEntity": {"@id": "https://www.start-academia.fr/formations/#course-PROD-0058"}',
+            '"mainEntity": {"@id": "https://www.start-academia.fr/formations/#course-PROD-0042"}',
+            'Course ou référence différent du catalogue',
+        )
+
+    def test_offre_non_justifiee_sans_publication(self):
+        self.verifier_corruption_modalites(
+            'formations/formation-ia-conseillers-immobiliers-8h/index.html',
+            '"@type": "Course",',
+            '"@type": "Course", "offers": {"@type": "Offer", "availability": "https://schema.org/InStock"},',
+            'Course ou référence différent du catalogue',
         )
 
     def test_fiche_visible_contradictoire(self):
@@ -691,6 +741,15 @@ if __name__ == '__main__':
             PEDAGOGIE_FICTIVE['methodesPedagogiques'], 'Texte inventé.',
             'données pédagogiques visibles différentes de QualiOF',
         )
+
+    def test_recodage_sans_confirmation_bloque_la_publication(self):
+        programme = next(p for p in self.donnees['programmes']['programmes'] if p['code'] == 'PROD-0058')
+        programme['code'] = 'TEST-RECODE'
+        code, sortie = self.lancer()
+        self.assertNotEqual(code, 0, sortie)
+        self.assertIn('retraits autorisés', sortie)
+        self.assertIn('PROD-0058', sortie)
+        self.assertEqual(self.tete(), self.base)
 
     def test_fiche_residuelle_bloque_meme_si_retrait_confirme(self):
         programmes = self.donnees['programmes']['programmes']

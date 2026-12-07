@@ -3,6 +3,7 @@ Chaque page : H1 descriptif, programme, outils, public, financement, preuves, FA
 import pathlib, json, html as h, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from baremes_financement import bareme_documente, date_du_site, lire_registre
+from course_jsonld import PROGRAMMES_MENTIONNES, mentions_cours
 from simulateur_html import simulateur_fifpl, simulateur_financement
 src = (pathlib.Path(__file__).resolve().parent / 'pages.py').read_text()
 exec(src[:src.index("\npage('")])
@@ -17,7 +18,7 @@ def faq_html(faq):
     </div>
   </div>'''
 
-def jsonld(chemin, titre_page, desc, faq, cours=None):
+def jsonld(chemin, titre_page, desc, faq, mentions):
     graph = [
         {"@type": "WebPage", "@id": f"{SITE}/{chemin}", "url": f"{SITE}/{chemin}", "name": titre_page,
          "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": f"{SITE}/#site"},
@@ -34,23 +35,26 @@ def jsonld(chemin, titre_page, desc, faq, cours=None):
         graph[0]["author"] = {"@type": "Person", "@id": AUTEURS[GUIDES[chemin][1]][2], "name": AUTEURS[GUIDES[chemin][1]][0]}
         if chemin in CAPTURES:
             graph[0]["primaryImageOfPage"] = {"@type": "ImageObject", "url": f"{SITE}/img/{CAPTURES[chemin][0]}"}
-    if cours:
-        graph.append({"@type": "Course", "name": cours[0], "description": cours[1],
-                      "provider": {"@id": f"{SITE}/#organisation"}, "inLanguage": "fr",
-                      "offers": {"@type": "Offer", "category": "Paid", "availability": "https://schema.org/InStock"}})
+    if mentions:
+        graph[0]["mentions"] = mentions
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + '</script>'
 
 PAGES = {}  # chemin -> (titre affiché, description), rempli par ecrire() ; sert à la rubrique Guides
 
 
-def ecrire(chemin, titre, desc, h1, intro, corps, faq, cours=None, *, libelle_appel=None):
+def ecrire(chemin, titre, desc, h1, intro, corps, faq, *, libelle_appel=None):
     PAGES[chemin] = (h1.rstrip('.'), desc)
     if chemin in GUIDES:
         corps = habiller_guide(chemin, corps)
     page(chemin, titre, desc, h1, intro, corps + '\n' + faq_html(faq), libelle_appel=libelle_appel)
     p = racine / chemin / 'index.html'
     t = p.read_text()
-    t = t.replace('</head>', jsonld(chemin, h.unescape(h1).rstrip('.'), desc, faq, cours) + '\n</head>', 1)
+    mentions = []
+    if chemin in PROGRAMMES_MENTIONNES:
+        from formations import catalogue
+        fiches, _ = catalogue()
+        mentions = mentions_cours(chemin, fiches)
+    t = t.replace('</head>', jsonld(chemin, h.unescape(h1).rstrip('.'), desc, faq, mentions) + '\n</head>', 1)
     p.write_text(t)
     print(chemin, len(titre), 'car. titre /', len(desc), 'car. description')
 
@@ -524,7 +528,6 @@ ecrire('formation-ia-nice/',
   ("Faut-il un niveau particulier en informatique&nbsp;?", "Non. Chaque parcours existe en version débutant et en version avancée."),
   ("Combien coûte une formation IA à Nice&nbsp;?", "À partir de 42 € HT de l’heure. Le devis est établi après l’appel découverte, selon le parcours retenu et les besoins de votre équipe."),
   ("Intervenez-vous à Antibes, Cannes ou Menton&nbsp;?", "Oui. Nous intervenons dans toutes les communes des Alpes-Maritimes, sur le littoral et dans l’arrière-pays.")],
- ("Formation IA pour les professionnels de l’immobilier à Nice et dans les Alpes-Maritimes", "Formation à l’IA appliquée à la prospection, à l’estimation et au suivi vendeur, sur les dossiers des participants."),
  libelle_appel="Préparer une formation IA pour mon agence")
 
 
@@ -672,7 +675,7 @@ ecrire('formation-loi-alur/',
   ("Où suivre sa formation loi ALUR à Nice&nbsp;?", "La modalité figure dans le catalogue. Start Academia est installé à Cagnes-sur-Mer et forme les équipes d'agence comme les mandataires indépendants, avec une attestation pour chaque participant."),
   ("Combien coûte une formation loi ALUR&nbsp;?", "À partir de 42 € HT de l'heure, soit à partir de 588 € pour 14 heures. Le devis précis est établi après l'appel découverte, et la formation peut être prise en charge par votre OPCO ou votre fonds d'assurance formation."),
   ("Comment financer sa formation loi ALUR&nbsp;?", "L’agence peut solliciter son OPCO pour ses salariés. Les indépendants peuvent se tourner vers leur fonds d’assurance formation. La prise en charge dépend de l’accord du financeur. Start Academia est certifié Qualiopi. Nos formations ne sont pas éligibles au CPF à ce jour.")],
- ("Formation continue loi ALUR pour agents immobiliers", "Formations immobilier et IA sur mesure validant les heures de formation continue obligatoires des professionnels de l'immobilier, à Nice et dans les Alpes-Maritimes."))
+)
 
 
 # ---------------------------------------------------------------- 4. Financement (reprend l'ancienne page OPCO)
@@ -874,7 +877,7 @@ Format : un objet, le courrier, une signature avec [TON NOM], [TON AGENCE], [TA 
   ("Quel outil utiliser pour prospecter avec l'IA&nbsp;?", "ChatGPT ou Claude pour écrire, et un outil de dossier d'adresse comme Academia Secteur pour préparer le terrain. Nous choisissons toujours l'outil le plus simple pour la tâche."),
   ("Peut-on envoyer des e-mails de prospection à des particuliers&nbsp;?", "Seulement avec leur accord préalable. Le courrier postal reste possible, avec un moyen simple de s'opposer à la sollicitation. Pour le téléphone, il faut le consentement préalable du particulier depuis le 11 août 2026."),
   ("Combien de temps faut-il pour voir des résultats&nbsp;?", "La prospection reste un travail de régularité. La méthode vise une routine courte et tenue chaque jour plutôt que de gros efforts ponctuels.")],
- ("Prospection immobilière avec l'IA", "Méthode de prospection de secteur augmentée par l'IA : dossier d'adresse, signaux de vente, courriers personnalisés et routine quotidienne."))
+)
 
 # ---------------------------------------------------------------- Cas pratique 2 : estimation
 ecrire('ia-estimation-immobiliere/',
@@ -944,7 +947,7 @@ Format : 1. Le bien en 3 lignes. 2. Le marché en 5 lignes. 3. La fourchette arg
   ("Qu'est-ce qu'une ACM&nbsp;?", "Une analyse comparative de marché : la comparaison du bien avec des biens similaires vendus, en vente ou retirés du marché. C'est la base d'un prix argumenté."),
   ("Quel outil pour présenter une estimation&nbsp;?", "Gamma permet de mettre en forme un avis de valeur en quelques minutes. Nous montrons aussi comment garder la charte de votre agence."),
   ("Peut-on utiliser ChatGPT avec des données de vendeur&nbsp;?", "Évitez les données personnelles (nom, adresse exacte, situation). Décrivez le bien : c'est suffisant pour obtenir une bonne analyse.")],
- ("Estimation immobilière avec l'IA", "Construire une analyse comparative de marché et un avis de valeur argumenté avec l'IA, puis le présenter au vendeur."))
+)
 
 # ---------------------------------------------------------------- Cas pratique 3 : mandat exclusif
 ecrire('ia-mandat-exclusif/',
@@ -1075,7 +1078,7 @@ Format : un objet, 150 mots maximum, ton chaleureux et professionnel, vouvoiemen
   ("Qu'est-ce que l'outil Academia Profiling&nbsp;?", "Un outil maison de Start Academia qui aide à identifier le profil d'un vendeur pour adapter sa façon de lui parler. Il est utilisé pendant la formation."),
   ("Peut-on enregistrer un rendez-vous vendeur&nbsp;?", "Seulement avec l'accord explicite du vendeur, en lui expliquant à quoi sert l'enregistrement. Sinon, prenez des notes et dictez-les après."),
   ("Que dit la loi Hoguet sur le mandat exclusif&nbsp;?", "Le mandat doit être écrit et signé avant toute action de commercialisation, et la clause d'exclusivité doit apparaître en caractères très apparents.")],
- ("Rentrer un mandat exclusif avec l'IA", "Préparer le rendez-vous vendeur, comprendre le profil du vendeur, envoyer un compte rendu immédiat et suivre le vendeur avec l'IA."))
+)
 
 # ---------------------------------------------------------------- Cas pratique 4 : annonce
 ecrire('ia-annonce-immobiliere/',
@@ -1155,7 +1158,7 @@ Format : un titre de 60 caractères, l'annonce, la version courte. Laisse à la 
   ("Quelles sont les mentions obligatoires d'une annonce immobilière&nbsp;?", "Le prix, les honoraires et la partie qui les paie, les classes énergie et climat du DPE, l'estimation des coûts annuels d'énergie et, en copropriété, le nombre de lots, les charges annuelles et les procédures en cours."),
   ("ChatGPT ou Claude pour écrire une annonce&nbsp;?", "Les deux conviennent. Nous montrons les deux en formation et vous gardez celui qui écrit le plus comme vous."),
   ("Peut-on traduire une annonce avec l'IA&nbsp;?", "Oui, c'est un vrai gain sur la Côte d'Azur. Faites relire la version traduite si l'enjeu est important.")],
- ("Rédiger une annonce immobilière avec l'IA", "Rédiger une annonce immobilière conforme et efficace avec l'IA, la décliner par canal et en langue étrangère."))
+)
 
 
 # ---------------------------------------------------------------- Cas pratique 5 : découverte acquéreur
@@ -1288,7 +1291,7 @@ Format : 4 blocs de 3 questions, puis un modèle de fiche acquéreur à remplir.
   ("Et si l'acquéreur refuse le rendez-vous de découverte&nbsp;?", "Proposez plusieurs lieux&nbsp;: l'agence, chez lui, son lieu de travail, un café ou la visio. Expliquez ce qu'il y gagne&nbsp;: moins de visites inutiles et l'accès à vos biens et à vos partenaires. S'il refuse tout, restez en contact, sans engager vos recherches."),
   ("Comment parler des revenus sans braquer l'acquéreur&nbsp;?", "Une fois la confiance installée, pas au premier appel. Expliquez pourquoi vous posez la question&nbsp;: éviter de visiter des biens hors budget, puis de se heurter à un refus de prêt. Ces chiffres restent dans votre dossier, jamais dans une IA."),
   ("La découverte peut-elle se faire en visio&nbsp;?", "Oui, notamment pour les acquéreurs éloignés ou à l'étranger. L'important est d'y consacrer un vrai temps, pas cinq minutes entre deux appels.")],
- ("Découverte acquéreur avec l'IA", "Préparer et mener une découverte acquéreur avec l'IA : profil de décision, vrais critères, quartier, financement et fiche acquéreur."))
+)
 
 # ---------------------------------------------------------------- Cas pratique 6 : visite
 ecrire('ia-visite-immobiliere/',
@@ -1375,7 +1378,7 @@ Format : un e-mail avec un objet, 3 paragraphes courts, une signature avec [TON 
   ("Combien de biens faire visiter à un acquéreur&nbsp;?", "Trois biens bien choisis valent mieux que dix. Une sélection courte, tirée d'une vraie découverte, aide l'acquéreur à se décider et vous évite les visites pour rien."),
   ("Faut-il faire l'offre d'achat sur place&nbsp;?", "Si l'acquéreur veut se positionner, oui&nbsp;: venez avec le document prêt et réfléchissez le prix avec lui. Laissé seul, il fixe souvent une offre sans mesurer ses chances."),
   ("Que dire à l'acquéreur quand aucun bien ne correspond&nbsp;?", "La vérité, avec les biens écartés et la raison. Puis rouvrez la discussion&nbsp;: un balcon au lieu d'une terrasse, un autre quartier, un autre budget. C'est ce qui garde le lien.")],
- ("Préparer et suivre une visite immobilière avec l'IA", "Sélection des biens, préparation des objections, compte rendu au vendeur et relance acquéreur avec l'IA."))
+)
 
 # ---------------------------------------------------------------- Cas pratique 7 : négociation
 ecrire('ia-negociation-immobiliere/',
@@ -1447,7 +1450,7 @@ Format : déroulé en 5 étapes, puis un tableau objection / réponse.""") + '''
   ("Faut-il transmettre une offre très basse au vendeur&nbsp;?", "Oui. Le conseiller transmet toutes les offres qu'il reçoit. C'est la façon de les présenter, avec le marché, qui fait la différence."),
   ("Comment convaincre un vendeur de baisser son prix&nbsp;?", "Avec des faits : ventes comparables, temps passé sur le marché, retours de visites. Une analyse comparative de marché comme Academia ACM rend la discussion objective."),
   ("Peut-on rédiger une offre d'achat avec ChatGPT&nbsp;?", "L'IA peut aider à mettre en forme une lettre de présentation. Pour l'offre elle-même et le compromis, utilisez les modèles validés de votre agence ou du notaire.")],
- ("Négocier une offre immobilière avec l'IA", "Préparer la négociation d'une offre d'achat avec l'IA : arguments de marché, profil du vendeur, mise en forme et transmission de l'offre."))
+)
 
 
 # ---------------------------------------------------------------- Formation Claude immobilier
@@ -1683,7 +1686,7 @@ Format : déroulé en 4 temps, puis 5 questions ouvertes à poser au conseiller.
   ("Faut-il déjà utiliser l'IA&nbsp;?", "Non. La formation existe en version débutant et en version avancée. Le but est de piloter l'agence et d'encadrer les usages, pas de devenir technicien."),
   ("Peut-on former toute l'équipe ensuite&nbsp;?", "Oui. Nous construisons un plan de formation par poste. Les fiches du catalogue précisent les modalités des programmes."),
   ("Combien coûte la formation&nbsp;?", "À partir de 42 € HT de l'heure. Le devis précis est établi après l'appel découverte. L’OPCO de l’agence ou le fonds d’assurance formation du dirigeant peut intervenir selon la situation et ses critères.")],
- ("Formation IA pour directeurs et managers d'agence immobilière", "Piloter une agence immobilière avec l'IA : indicateurs, entretiens individuels, recrutement et déploiement de l'IA dans l'équipe."))
+)
 
 # ---------------------------------------------------------------- Formation IA réseaux de mandataires
 ecrire('formation-ia-reseau-mandataires/',
@@ -1795,7 +1798,7 @@ Format : un tableau par parcours, puis 5 règles d'usage de l'IA à faire respec
   ("Qui finance la formation&nbsp;?", "Le réseau peut financer la formation dans le cadre d’un partenariat. Un mandataire indépendant peut solliciter son fonds d’assurance formation, sous réserve de son accord. Nous montons les dossiers avec vous. La formation n'est pas éligible au CPF à ce jour."),
   ("Les outils restent-ils accessibles après la formation&nbsp;?", "Oui. Les outils maison utilisés pendant la formation restent accessibles ensuite. Les conditions sont précisées dans le devis."),
   ("Combien coûte la formation&nbsp;?", "À partir de 42 € HT de l'heure. Le devis dépend du nombre de mandataires, du format et de la durée&nbsp;: il est établi après l'appel découverte.")],
- ("Formation IA pour réseaux de mandataires immobiliers", "Déployer l'IA dans un réseau de mandataires immobiliers : diagnostic par mandataire, groupes de niveau, outils fournis et cadre d'usage commun."))
+)
 
 
 
