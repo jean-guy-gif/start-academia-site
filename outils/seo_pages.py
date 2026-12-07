@@ -91,6 +91,7 @@ GUIDES = {
     'ia-visite-immobiliere/': ('2026-11-28', 'lm'),
     'ia-negociation-immobiliere/': ('2026-11-12', 'jg'),
     'financement-formation-auto-entrepreneur/': ('2026-11-28', 'lm'),
+    'retouche-photo-immobiliere-ia/': ('2026-12-07', 'jg'),
 }
 # Capture d'un outil maison cité dans le guide : (fichier dans /img, largeur, hauteur, description, légende).
 # Elle est insérée après la première liste numérotée du guide (la méthode).
@@ -2148,6 +2149,73 @@ Format : 1. La copropriété en 5 lignes (nombre de lots, syndic, budget annuel)
   ("Peut-on y déposer les documents d'un client&nbsp;?", "Oui pour les documents du bien à vendre, dans le cadre de votre mandat. Informez votre vendeur des outils que vous utilisez et ne déposez pas de pièces d'identité ni de documents sans rapport avec la vente."),
   ("Combien de temps faut-il pour un dossier&nbsp;?", "Le dépôt des documents prend quelques minutes. Le plus long reste votre relecture : chaque réponse utilisée doit être vérifiée dans sa source.")])
 
+# ---------------------------------------------------------------- Guide : retoucher une photo d'annonce avec ChatGPT
+# Tiré des formations des 30 novembre, 1er et 4 décembre 2026 (démonstrations de retouche localisée).
+ecrire('retouche-photo-immobiliere-ia/',
+ "Retouche photo immobilière avec ChatGPT | Start Academia",
+ "Retoucher une photo d'annonce avec ChatGPT sans dénaturer le bien : la retouche par commentaire, ce qui est permis, la mention à afficher. Prompt gratuit.",
+ "Retoucher une photo d'annonce avec ChatGPT, sans tromper l'acquéreur.",
+ "Vous demandez à ChatGPT d'enlever un plaid, il vous rend une autre pièce&nbsp;: couleurs jaunies, fauteuil disparu, filigrane effacé. Il existe une façon plus précise de retoucher, que la plupart des agents n'ont jamais vue. Et une limite à ne pas franchir&nbsp;: la photo doit rester celle du bien.",
+ '''  <div class="bloc">
+    <h2>Le cas en agence</h2>
+    <p>Une stagiaire nous a montré les photos d'une maison qu'elle a en venteUne stagiaire nous a montré sa maison en vente&nbsp;:nbsp;: une bâche sur la piscine, un séjour sombre. Elle avait tout demandé d'un coup à ChatGPT&nbsp;: «&nbsp;enlève la bâche, éclaircis, ne touche à rien d'autre&nbsp;». Résultat&nbsp;: une trace de bâche restée dans l'eau, des détails changés ailleurs, et une question qu'elle se posait déjà&nbsp;: «&nbsp;ça fait un peu tricheur, je la publie ou pas&nbsp;?&nbsp;»</p>
+    <p>Un autre conseiller résumait ce que tout le monde vit&nbsp;: «&nbsp;Je lui demande une modification, il la fait, mais il me change un autre truc sur la photo.&nbsp;»</p>
+    <p class="preuve-texte">Une retouche réussie se voit sur l'annonce. Une retouche ratée se voit en visite.</p>
+  </div>
+  <div class="bloc">
+    <h2>La méthode classique, boostée à l'IA</h2>
+    <ol class="points numerotes">
+      <li><strong>Une photo, une conversation.</strong> Ouvrez une nouvelle conversation et déposez la photo, sans écrire de long texte. Gardez l'original dans le dossier du bien.</li>
+      <li><strong>Cliquer sur la photo, pas dans la zone de texte.</strong> Une barre d'outils apparaît sur l'image&nbsp;: ajouter un commentaire, effacer, redimensionner. C'est elle qui change tout.</li>
+      <li><strong>Pointer, puis écrire.</strong> Avec «&nbsp;ajouter un commentaire&nbsp;», vous placez un repère sur l'élément visé et vous écrivez la demande à cet endroit&nbsp;: «&nbsp;dresse la table comme si les invités allaient arriver&nbsp;», «&nbsp;enlève le plaid du canapé, pas le canapé&nbsp;». ChatGPT ne travaille alors que sur ce point&nbsp;: la photo garde ses couleurs, sa qualité et le reste de la pièce.</li>
+      <li><strong>Effacer un objet en un geste.</strong> L'outil «&nbsp;effacer&nbsp;» retire un objet personnel ou encombrant (un jouet, un appareil sur le plan de travail, un trampoline dans le jardin) sans retoucher le reste.</li>
+      <li><strong>Peu de demandes à la fois.</strong> Quelques commentaires par passage, pas davantage&nbsp;: au-delà, l'outil s'embrouille et une demande ratée peut faire échouer toutes les autres. Faites les choses une par une.</li>
+      <li><strong>Comparer avec l'original.</strong> Revenez sur la photo de départ et regardez les deux côte à côte. Si un élément a disparu (une montagne au loin, un meuble, votre filigrane), remettez-le avec un nouveau commentaire au bon endroit.</li>
+      <li><strong>Afficher la mention sur la photo.</strong> Dernier commentaire, dans un coin&nbsp;: «&nbsp;ajoute la mention Photo retouchée par IA&nbsp;». Elle reste sur l'image partout où elle sera diffusée.</li>
+      <li><strong>Montrer au vendeur avant de publier.</strong> Ce sont ses photos et son bien. Il valide la version retouchée, et il sait qu'elle est passée par un outil d'IA.</li>
+    </ol>
+  </div>
+  <div class="bloc">
+    <h2>Ce qui est permis, et ce qui ne l'est pas</h2>
+    <p>La règle est simple&nbsp;: vous pouvez mettre en valeur ce qui existe, vous ne pouvez pas changer ce que l'acquéreur va acheter.</p>
+    <ul class="points">
+      <li><strong>Oui, avec la mention</strong>&nbsp;: dresser une table, retirer des objets personnels ou du désordre, enlever une bâche ou un plaid, éclaircir une pièce sans en changer les couleurs, proposer un aménagement présenté comme une suggestion.</li>
+      <li><strong>Non, même avec la mention</strong>&nbsp;: effacer une fissure, une tache d'humidité ou un vis-à-vis, masquer une route, une antenne ou un bâtiment voisin, ajouter une vue, une piscine, une terrasse ou une fenêtre, agrandir une pièce, refaire une façade.</li>
+    </ul>
+    <p>Pourquoi «&nbsp;même avec la mention&nbsp;»&nbsp;? Parce qu'une photo qui cache un défaut ou invente un équipement altère une information essentielle sur le bien&nbsp;: c'est une pratique commerciale trompeuse. Le Gouvernement l'a rappelé en juillet 2026&nbsp;: les retouches par IA ne se distinguent pas des retouches classiques, et le Code de la consommation permet déjà de sanctionner un professionnel qui présente un bien de manière abusive. Depuis le 2&nbsp;août 2026, le règlement européen sur l'IA impose en plus de signaler une image modifiée par IA qui pourrait passer pour une représentation authentique d'un lieu.</p>
+    <p>Sources&nbsp;: <a class="lien-texte" href="https://www.assemblee-nationale.fr/dyn/17/questions/QANR5L17QE13930" rel="noopener">Assemblée nationale, question écrite n°&nbsp;13930 et réponse du ministère (14&nbsp;juillet 2026)</a></p>
+  </div>
+  <div class="bloc">
+    <h2>Ce que vous gagnez</h2>
+    <ul class="points">
+      <li><strong>Une retouche du premier coup</strong>, au lieu d'une série d'allers-retours avec l'outil pour réparer ce qu'il a changé sans qu'on le lui demande.</li>
+      <li><strong>Des photos qui restent naturelles</strong>, sans l'aspect jauni et uniforme qui trahit une image refaite par l'IA.</li>
+      <li><strong>Un vendeur qui voit son bien mis en valeur</strong>, et un acquéreur qui retrouve en visite ce qu'il a vu en ligne.</li>
+    </ul>
+  </div>
+''' + prompt_bloc("Prompt gratuit : la retouche qui ne touche qu'à ce que vous demandez", '''Rôle : tu es un retoucheur photo pour une agence immobilière. Ton travail : mettre en valeur un bien sans jamais le dénaturer.
+Contexte : voici la photo de [PIÈCE OU EXTÉRIEUR] d'un bien en vente. Le vendeur a accepté ces retouches : [RETOUCHES ACCEPTÉES PAR LE VENDEUR]. Mes demandes précises sont placées en commentaires sur l'image.
+Tâche : applique uniquement les demandes indiquées par mes commentaires. Ne modifie rien d'autre : ni les murs, les sols, les fenêtres, la vue, les dimensions, les couleurs générales, ni le filigrane [NOM DU FILIGRANE]. N'ajoute aucun élément permanent (piscine, vue, ouverture, matériau). Si une demande revient à cacher un défaut du bien, ne l'applique pas et dis-le-moi.
+Format : une image au même cadrage et à la même qualité que l'originale, avec la mention « [PHOTO RETOUCHÉE PAR IA / AMÉNAGEMENT SUGGÉRÉ PAR IA, MOBILIER NON PRÉSENT] » en bas à [DROITE OU GAUCHE], puis la liste de ce que tu as modifié.''') + '''
+  <div class="bloc">
+    <h2>Erreurs fréquentes et règles à respecter</h2>
+    <ul class="points">
+      <li><strong>Tout demander dans un seul texte.</strong> C'est la meilleure façon d'obtenir une autre photo que la vôtre. Pointez sur l'image, une demande à la fois.</li>
+      <li><strong>Publier sans mention.</strong> Une photo retouchée par IA porte sa mention, sur l'image elle-même, et l'annonce peut le préciser aussi.</li>
+      <li><strong>Cacher ce qui gêne.</strong> Un vis-à-vis effacé ou une nuisance masquée se découvre en visite&nbsp;: l'acquéreur se sent trompé, le vendeur aussi, et votre responsabilité est engagée.</li>
+      <li><strong>Envoyer des personnes ou des papiers à l'IA.</strong> Avant de déposer la photo, vérifiez qu'on n'y voit ni visage, ni photo de famille, ni courrier, ni plaque d'immatriculation. Ce sont des données personnelles du vendeur.</li>
+      <li><strong>Oublier le filigrane et l'original.</strong> L'outil peut effacer votre filigrane&nbsp;: vérifiez-le à chaque fois. Gardez toujours la photo d'origine au dossier.</li>
+      <li><strong>Toucher aux mentions obligatoires.</strong> La retouche concerne la photo. Le DPE, le prix, les honoraires et les mentions de copropriété restent ceux de l'annonce, vérifiés par vous. <a class="lien-texte" href="/ia-annonce-immobiliere/">Notre guide sur l'annonce et ses mentions</a></li>
+    </ul>
+  </div>
+''' + formation_bloc("La retouche des photos d'annonce est travaillée sur vos propres biens dans nos formations IA, notamment la journée <a class=\"lien-texte\" href=\"/formations/formation-ia-suivi-vendeur-annonces/\">suivi vendeur et annonces</a>&nbsp;: retouche par commentaire, effacement, mention, et ce qu'on ne retouche jamais.") + '\n' + AUTRES + '\n' + GARANTIES,
+ [("Pourquoi ChatGPT modifie-t-il autre chose que ce que je lui demande&nbsp;?", "Parce qu'une demande écrite dans la conversation l'amène souvent à refaire toute l'image. Cliquez plutôt sur la photo et utilisez « ajouter un commentaire » ou « effacer » : il ne travaille alors que sur la zone pointée."),
+  ("Faut-il indiquer qu'une photo d'annonce est retouchée&nbsp;?", "Oui, dès que la retouche par IA pourrait faire croire que la photo montre le bien tel qu'il est. Le plus simple est d'écrire la mention sur la photo elle-même, pour qu'elle la suive sur tous les portails et réseaux."),
+  ("Peut-on ajouter la mention directement avec ChatGPT&nbsp;?", "Oui. Ajoutez un commentaire dans le coin de votre choix avec « ajoute la mention Photo retouchée par IA ». Vérifiez ensuite que votre filigrane est toujours là."),
+  ("Éclaircir une pièce sombre, est-ce tricher&nbsp;?", "Une pièce un peu plus lumineuse, avec la mention, reste la même pièce. Une pièce sombre présentée comme baignée de soleil change l'information que l'acquéreur attend : dans le doute, montrez au vendeur les deux versions et gardez la plus fidèle."),
+  ("Peut-on revenir à la photo d'origine&nbsp;?", "Oui. Ressortez de la retouche et cliquez sur l'image précédente dans la conversation. Gardez aussi l'original dans le dossier du bien."),
+  ("La version gratuite de ChatGPT suffit-elle&nbsp;?", "Pour essayer, oui. Elle limite vite le nombre d'images retouchées : pour un usage chaque semaine en agence, un abonnement payant devient nécessaire.")])
+
 
 # ================================================================ Rubrique Guides (/guides/)
 # Liste tous les guides, rangés par étape du métier. Pour ajouter un guide : l'écrire avec ecrire() plus haut,
@@ -2155,7 +2223,7 @@ Format : 1. La copropriété en 5 lignes (nombre de lots, syndic, budget annuel)
 RUBRIQUES = [
     ('Prospection', ['prospecter-avec-le-dpe/', 'prospection-immobiliere-sans-pige/', 'ia-prospection-immobiliere/']),
     ('Estimation et prix', ['vendeur-parti-trop-cher-reprendre-mandat/', 'ia-estimation-immobiliere/']),
-    ('Mandat et annonce', ['ia-mandat-exclusif/', 'ia-annonce-immobiliere/']),
+    ('Mandat et annonce', ['ia-mandat-exclusif/', 'ia-annonce-immobiliere/', 'retouche-photo-immobiliere-ia/']),
     ('Acquéreurs', ['pv-assemblee-generale-gemini-notebook/', 'ia-decouverte-acquereur/', 'ia-visite-immobiliere/', 'ia-negociation-immobiliere/']),
     ('Financement', ['financement-formation-auto-entrepreneur/']),
 ]
@@ -2176,6 +2244,7 @@ SITUATIONS = {
     'ia-visite-immobiliere/': "J'enchaîne les visites sans offre",
     'ia-negociation-immobiliere/': "Je dois défendre une offre basse au vendeur",
     'financement-formation-auto-entrepreneur/': "Quelles solutions de financement pour les indépendants ?",
+    'retouche-photo-immobiliere-ia/': "ChatGPT abîme mes photos quand je les retouche",
 }
 PROMESSES = {
     'prospecter-avec-le-dpe/': "Un motif de contact daté, sans démarchage",
@@ -2190,6 +2259,7 @@ PROMESSES = {
     'ia-visite-immobiliere/': "Le compte rendu de visite en 1 minute",
     'ia-negociation-immobiliere/': "Défendre l'offre avec le marché, pas à l'instinct",
     'financement-formation-auto-entrepreneur/': "Identifier son fonds et préparer sa demande de financement",
+    'retouche-photo-immobiliere-ia/': "Retoucher une photo sans dénaturer le bien",
 }
 # Guide mis à la une quand plusieurs guides ont la même date (sinon : le plus récent).
 UNE_PAR_DEFAUT = 'ia-mandat-exclusif/'
