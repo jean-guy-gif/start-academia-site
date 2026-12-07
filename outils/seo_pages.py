@@ -426,6 +426,11 @@ style_chatgpt = '''<style>
 .parcours-chatgpt { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
 .parcours-chatgpt article { min-width: 0; border: 1px solid rgb(47 68 206 / .18); border-radius: 14px; padding: 16px; }
 .parcours-chatgpt article p { margin-block: 0 8px; }
+/* Les halos deviennent transparents avant ces limites. Garder les points répétés sur toute la section. */
+.texte-page:not(.page-catalogue) {
+  background-size: 100% 380px, 100% 900px, 24px 24px;
+  background-repeat: no-repeat, no-repeat, repeat;
+}
 #parcours-chatgpt { scroll-margin-top: 85px; }
 @media (max-width: 640px) {
   .page-tete-chatgpt h1 > span > span { display: block; }
