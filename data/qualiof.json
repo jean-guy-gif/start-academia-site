@@ -4,16 +4,16 @@
       {
         "annee": 2026,
         "apprenantsEnCours": 0,
-        "apprenantsFormes": 192,
-        "heuresFormation": 1939,
-        "heuresStagiaires": 8740,
-        "inscriptions": 227,
+        "apprenantsFormes": 210,
+        "heuresFormation": 2259,
+        "heuresStagiaires": 10260,
+        "inscriptions": 257,
         "satisfaction": {
-          "nbReponses": 231,
+          "nbReponses": 241,
           "note5": 5,
           "tauxRecommandation": 100
         },
-        "sessionsRealisees": 44
+        "sessionsRealisees": 51
       },
       {
         "annee": 2025,
@@ -46,16 +46,16 @@
     ],
     "total": {
       "apprenantsEnCours": 0,
-      "apprenantsFormes": 286,
-      "heuresFormation": 3674,
-      "heuresStagiaires": 15366,
-      "inscriptions": 380,
+      "apprenantsFormes": 304,
+      "heuresFormation": 3994,
+      "heuresStagiaires": 16886,
+      "inscriptions": 410,
       "satisfaction": {
-        "nbReponses": 386,
+        "nbReponses": 396,
         "note5": 5,
         "tauxRecommandation": 100
       },
-      "sessionsRealisees": 83
+      "sessionsRealisees": 90
     }
   },
   "methodeIndicateurs": "Apprenant formé = présent sur une session terminée (personnes distinctes). Satisfaction = questionnaires à chaud, échelle /5 (Très bien 5, Bien 4, Moyen 2,5, Mauvais 1). Taux de recommandation = part des réponses « Oui » à « Recommanderiez-vous cette formation ? ».",
@@ -273,16 +273,16 @@
       "dureeHeures": 64,
       "indicateurs": {
         "apprenantsEnCours": 0,
-        "apprenantsFormes": 18,
-        "heuresFormation": 64,
-        "heuresStagiaires": 1152,
-        "inscriptions": 18,
+        "apprenantsFormes": 20,
+        "heuresFormation": 128,
+        "heuresStagiaires": 1280,
+        "inscriptions": 20,
         "satisfaction": {
           "nbReponses": 18,
           "note5": 5,
           "tauxRecommandation": 100
         },
-        "sessionsRealisees": 1
+        "sessionsRealisees": 2
       },
       "methodesPedagogiques": "La formation se déroule en présentiel.\nLes formateurs proposeront des mises en situation professionnelles directement issues du terrain immobilier : ateliers pratiques sur poste informatique, jeux de rôle, études de cas réels, simulations de prospection et de relation client augmentées par l'IA. Chaque séquence théorique est immédiatement suivie d'une application pratique. Les participants travaillent sur leurs propres outils et données afin de produire des livrables directement réutilisables dans leur activité.",
       "misAJourLe": "2026-09-30T11:40:34.181Z",
@@ -928,16 +928,16 @@
       "dureeHeures": 72,
       "indicateurs": {
         "apprenantsEnCours": 0,
-        "apprenantsFormes": 50,
-        "heuresFormation": 936,
-        "heuresStagiaires": 3600,
-        "inscriptions": 50,
+        "apprenantsFormes": 67,
+        "heuresFormation": 1080,
+        "heuresStagiaires": 4824,
+        "inscriptions": 67,
         "satisfaction": {
-          "nbReponses": 51,
+          "nbReponses": 56,
           "note5": 4.9,
           "tauxRecommandation": 100
         },
-        "sessionsRealisees": 13
+        "sessionsRealisees": 15
       },
       "methodesPedagogiques": "La formation se déroule en présentiel, dans les locaux de l’agence.\nLes formateurs proposent des mises en situation professionnelles sur les techniques de prospection, les discours et la posture, ainsi que des échanges sur les pratiques actuelles.\nUn livret de formation est remis à chaque participant en début de formation. Le formateur déroule sa formation avec une présentation projetée.",
       "misAJourLe": "2026-10-02T11:40:40.992Z",
@@ -1222,16 +1222,16 @@
       "dureeHeures": 8,
       "indicateurs": {
         "apprenantsEnCours": 0,
-        "apprenantsFormes": 26,
-        "heuresFormation": 56,
-        "heuresStagiaires": 208,
-        "inscriptions": 26,
+        "apprenantsFormes": 36,
+        "heuresFormation": 80,
+        "heuresStagiaires": 288,
+        "inscriptions": 36,
         "satisfaction": {
-          "nbReponses": 26,
+          "nbReponses": 31,
           "note5": 5,
           "tauxRecommandation": 100
         },
-        "sessionsRealisees": 7
+        "sessionsRealisees": 10
       },
       "methodesPedagogiques": "Les formateurs proposeront des mises en situation professionnelles sur les techniques de prospection, les discours et la posture ainsi que des échanges sur les pratiques actuelles.",
       "misAJourLe": "2026-10-02T11:40:43.642Z",
@@ -1952,16 +1952,16 @@
       "dureeHeures": 88,
       "indicateurs": {
         "apprenantsEnCours": 0,
-        "apprenantsFormes": 11,
-        "heuresFormation": 264,
-        "heuresStagiaires": 968,
-        "inscriptions": 11,
+        "apprenantsFormes": 12,
+        "heuresFormation": 352,
+        "heuresStagiaires": 1056,
+        "inscriptions": 12,
         "satisfaction": {
           "nbReponses": 12,
           "note5": 5,
           "tauxRecommandation": 100
         },
-        "sessionsRealisees": 3
+        "sessionsRealisees": 4
       },
       "methodesPedagogiques": "Les formateurs proposeront des mises en situation professionnelles sur les cas concrets de l'agence (prospection, estimation, annonces, gestion locative, relation client) ainsi que des ateliers pratiques sur les outils d'IA et des échanges sur les pratiques actuelles. Chaque participant travaille sur ses propres dossiers et processus métier.",
       "misAJourLe": "2026-10-02T11:40:36.789Z",
