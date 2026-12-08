@@ -9,7 +9,7 @@
         "heuresStagiaires": 10260,
         "inscriptions": 257,
         "satisfaction": {
-          "nbReponses": 247,
+          "nbReponses": 254,
           "note5": 5,
           "tauxRecommandation": 100
         },
@@ -51,7 +51,7 @@
       "heuresStagiaires": 16886,
       "inscriptions": 410,
       "satisfaction": {
-        "nbReponses": 402,
+        "nbReponses": 409,
         "note5": 5,
         "tauxRecommandation": 100
       },
@@ -933,7 +933,7 @@
         "heuresStagiaires": 4824,
         "inscriptions": 67,
         "satisfaction": {
-          "nbReponses": 62,
+          "nbReponses": 69,
           "note5": 4.9,
           "tauxRecommandation": 100
         },
