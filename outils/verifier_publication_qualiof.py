@@ -13,6 +13,7 @@ from course_jsonld import mentions_cours, noeud_cours
 from fiches_map import FICHES, FICHES_FAQ_MODALITE, QUESTION_MODALITE
 from formations import catalogue
 from pedagogie_qualiof import LIBELLES
+from sitemap_lastmod import jour_paris, lire_sitemap
 from sync_qualiof import Invalide, horodatage, lire_export
 
 
@@ -191,8 +192,8 @@ def verifier():
     if liste['numberOfItems'] != len(fiches) or liste['itemListElement'] != elements:
         raise Invalide('catalogue : ItemList ou référence Course différente de QualiOF')
 
-    sitemap = ET.parse(RACINE / 'sitemap.xml')
-    urls_sitemap = [e.text for e in sitemap.findall('.//{*}loc')]
+    sitemap = lire_sitemap((RACINE / 'sitemap.xml').read_bytes(), jour_paris())
+    urls_sitemap = [f'{SITE}{chemin}' for chemin in sitemap]
     fiches_par_ancre = {fiche['id']: fiche for fiche in fiches}
     for ident, slug in FICHES.items():
         url = f'{SITE}/formations/{slug}/'

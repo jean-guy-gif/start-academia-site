@@ -3,7 +3,7 @@ Contenu factuel (titre, durée, public, prérequis, objectifs, programme, satisf
 via formations.catalogue() : il se met à jour à chaque synchronisation. Seuls l'accroche, le « pourquoi »,
 les liens et la FAQ sont écrits ici. Liste des formations concernées : fiches_map.py.
 À lancer après seo_pages.py (réutilise ses blocs Financement et Preuves)."""
-import io, json, re, sys, pathlib, contextlib, datetime, html as h
+import io, json, re, sys, pathlib, contextlib, html as h
 
 OUTILS = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(OUTILS))
@@ -189,7 +189,6 @@ def jsonld(chemin, f, t, faq):
 
 def generer():
     fiches = {f['id']: f for f in fo.catalogue()[0]}
-    faites = []
     for ident, slug in FICHES.items():
         f, t = fiches.get(ident), TEXTES.get(slug)
         if not f or not t:
@@ -249,18 +248,7 @@ def generer():
                             '<a href="/">Accueil</a> <span aria-hidden="true">/</span> <a href="/formations/">Formations</a> <span aria-hidden="true">/</span> ', 1)
         html = html.replace('</head>', jsonld(chemin, f, t, faq_structuree) + '\n</head>', 1)
         p.write_text(html)
-        faites.append(chemin)
         print(chemin, len(t['titre']), 'car. titre /', len(t['desc']), 'car. description')
-
-    # plan du site : une ligne par fiche
-    s = racine / 'sitemap.xml'
-    x = s.read_text()
-    for chemin in faites:
-        loc = f'<loc>{SITE}/{chemin}</loc>'
-        if loc not in x:
-            x = x.replace('</urlset>', f'  <url>{loc}<lastmod>{datetime.date.today().isoformat()}</lastmod></url>\n</urlset>')
-    s.write_text(x)
-
 
 if __name__ == '__main__':
     generer()

@@ -34,4 +34,6 @@ jobs:
       - name: Valider, générer et publier le candidat CaliOF
         env:
           CALIOF_RETRAITS_CONFIRMES: ${{ inputs.retraits_confirmes }}
-        run: bash outils/publier_qualiof.sh
+        run: |
+          export LASTMOD_DATE_PREPARATION="$(TZ=Europe/Paris date +%F)"
+          bash outils/publier_qualiof.sh

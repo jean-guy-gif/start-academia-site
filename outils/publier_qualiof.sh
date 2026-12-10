@@ -61,6 +61,10 @@ for tentative in 1 2 3; do
     etape='génération isolée'
     PYTHONDONTWRITEBYTECODE=1 python3 -B "$candidat/outils/build.py"
 
+    etape='mise à jour des dates lastmod'
+    date_preparation=${LASTMOD_DATE_PREPARATION:?La date explicite de préparation est requise}
+    (cd "$candidat" && python3 -B outils/sitemap_lastmod.py --base "$base" --date "$date_preparation" --prepare --publication)
+
     etape='vérification du candidat'
     python3 -B "$candidat/outils/verifier_publication_qualiof.py"
     git -C "$candidat" add -A -- data/qualiof.json index.html ':(glob)**/index.html' sitemap.xml
@@ -77,9 +81,11 @@ for tentative in 1 2 3; do
             signaler 'Candidat identique, aucune publication nécessaire.'
             exit 0
         fi
+        etape='validation de la date avant publication'
+        (cd "$candidat" && python3 -B outils/sitemap_lastmod.py --base "$base" --date "$date_preparation" --check --publication)
         etape='commit et push en avance rapide'
         git -C "$candidat" -c user.name='qualiof-sync[bot]' -c user.email='qualiof-sync[bot]@users.noreply.github.com' \
-            commit -qm 'sync: catalogue et indicateurs CaliOF'
+            commit -qm 'sync: catalogue et indicateurs CaliOF' -m "Lastmod-Date: $date_preparation"
         revision=$(git -C "$candidat" rev-parse HEAD)
         if git -C "$depot" push origin "$revision:refs/heads/main"; then
             notifier_publication

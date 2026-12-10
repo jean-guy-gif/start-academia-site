@@ -18,3 +18,54 @@ CaliOF fait autorité pour les données administratives, pédagogiques et statis
 - Ne jamais contourner ou dégrader la synchronisation. Appliquer les mêmes règles à tous les supports concernés, y compris au catalogue, aux fiches, aux FAQ, aux métadonnées et au JSON-LD.
 - En cas d’écart, faire prévaloir CaliOF et identifier le point où la restitution diverge, notamment le générateur, le gabarit, un texte statique, les données structurées ou la logique de synchronisation. Soumettre le diagnostic et la correction à validation avant de modifier la restitution publique. Corriger le site à la source sans modifier CaliOF.
 - Les titres, métadonnées, introductions, arguments commerciaux vérifiables, guides, liens internes, appels à l’action, présentations d’outils et de méthodes et améliorations de l’expérience utilisateur peuvent évoluer tant qu’ils respectent les données CaliOF.
+
+## Dates de modification du sitemap
+
+`sitemap.xml` contient les URL autorisées et leurs dates historiques. L'outil compare le HTML final,
+après `chiffres.py`, à un commit Git explicite de production. Une mise à jour significative concerne
+le contenu utile, les offres et tarifs affichés, les FAQ, le JSON-LD, une destination de CTA ou des
+paramètres fonctionnels. Une modification de CSS, de décoration saisonnière ou de compteur global
+accessoire ne suffit pas. Le total d'apprenants compte sur Résultats et dans le bloc Résultats de
+l'accueil. Les effectifs propres à un parcours comptent sur sa carte ou sa fiche.
+
+Pour une édition manuelle, actualiser la branche depuis `main`, effectuer le build si nécessaire,
+puis exécuter `python3 -B outils/sitemap_lastmod.py --base <SHA-main> --date AAAA-MM-JJ --prepare`.
+Fournir la date réelle de préparation en Europe/Paris. Vérifier la liste de pages signalées et
+intégrer le sitemap dans le même candidat. Ajouter un trailer `Lastmod-Date: AAAA-MM-JJ` au dernier
+commit significatif du candidat (le contrôle lit ce trailer dans le commit en tête). Avant publication,
+relancer `python3 -B outils/sitemap_lastmod.py --base <SHA-main> --check --publication` sur le candidat.
+Sans changement significatif, les dates historiques et les dates absentes restent telles quelles.
+Si une publication significative est différée à un autre jour à Paris, préparer et faire valider
+un nouveau candidat avec la date correcte. La vérification ne réécrit jamais une date.
+
+Toute nouvelle URL ou suppression doit faire l'objet d'une décision éditoriale explicite dans le
+sitemap. Une nouvelle entrée doit correspondre à un HTML indexable et canonique. Pour un retrait,
+supprimer la page de publication ou ajuster sa canonical ou son indexabilité selon la décision
+validée. Une fiche QualiOF doit également satisfaire le contrôle de concordance existant. Les
+générateurs n'inscrivent plus de nouvelles URL automatiquement.
+
+QualiOF fournit la date de préparation explicitement au début du job, en heure de Paris. Son
+script réutilise cette date lors des tentatives, après validation de l'export et des approbations.
+Il compare l'intégralité des sorties finales, contrôle le candidat avant le push et reprend
+depuis la nouvelle référence si main a avancé. Une publication après minuit à Paris est bloquée
+si une nouvelle date doit être appliquée. L'export, le HTML et le sitemap restent dans un seul commit.
+
+Le workflow de pull request est en lecture seule. Pour en faire un verrou GitHub, rendre la
+vérification « Vérifier les dates du candidat » obligatoire et la branche à jour avant intégration.
+Un fast-forward direct doit exécuter le même contrôle juste avant publication. Aucun webhook,
+droit d'écriture supplémentaire ou changement d'IndexNow n'est requis.
+
+### Rattrapage ponctuel du 8 décembre 2026
+
+Le premier candidat contient un commit de sitemap séparé. Il corrige les dates de six pages
+après rejeu des quatre publications QualiOF attestées sur Vercel. Le contrôle de pull request
+autorise cette correction seulement sur la base historique `2466ad7`, pour les mêmes URL dans
+le même ordre et sans différence de contenu significatif. Il recalcule et compare toutes les dates.
+L'option `--autoriser-rattrapage-20261208` n'accorde aucune dérogation sur les bases suivantes.
+Utiliser cette option également pour le contrôle local de ce premier candidat avant son intégration.
+
+Avant de rendre le job obligatoire sur GitHub, vérifier l'identité utilisée pour les pushes QualiOF.
+Le workflow actuel publie en avance rapide avec le jeton du dépôt, hors pull request. Un contrôle de
+pull request requis pour tous les pushes le bloquerait. Configurer d'abord une identité de publication
+autorisée à passer cette règle, ou adapter le workflow à des pull requests contrôlées dans un lot
+séparé. Le vérificateur de publication QualiOF reste obligatoire dans les deux cas.

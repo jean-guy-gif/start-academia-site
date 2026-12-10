@@ -20,6 +20,7 @@ from approbations_qualiof import REGISTRE, empreinte
 from course_jsonld import mentions_cours, noeud_cours
 from fiches_map import FICHES
 from qualiof_mapping import CODE_VERS_SLUG_SITE
+from sitemap_lastmod import jour_paris, lire_sitemap
 import urllib.error
 
 import sync_qualiof as sync
@@ -331,7 +332,7 @@ class Publication(unittest.TestCase):
         for relatif in ('outils', 'data'):
             shutil.copytree(RACINE / relatif, cls.modele / relatif,
                             ignore=shutil.ignore_patterns('__pycache__'))
-        for fichier in (*RACINE.glob('**/index.html'), RACINE / '404.html', RACINE / 'sitemap.xml', RACINE / '.gitignore'):
+        for fichier in (*RACINE.glob('**/index.html'), *RACINE.glob('*.js'), RACINE / '404.html', RACINE / 'sitemap.xml', RACINE / '.gitignore'):
             cible = cls.modele / fichier.relative_to(RACINE)
             cible.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(fichier, cible)
@@ -404,7 +405,8 @@ class Publication(unittest.TestCase):
                     env={**os.environ, 'QUALIOF_API_BASE': f'http://127.0.0.1:{api.server_port}',
                          'NO_PROXY': '127.0.0.1', 'no_proxy': '127.0.0.1',
                          'GITHUB_STEP_SUMMARY': str(self.dossier / 'resume'),
-                         'CALIOF_RETRAITS_CONFIRMES': confirmations},
+                         'CALIOF_RETRAITS_CONFIRMES': confirmations,
+                         'LASTMOD_DATE_PREPARATION': jour_paris().isoformat()},
                 )
             finally:
                 api.shutdown()
@@ -465,10 +467,12 @@ class Publication(unittest.TestCase):
         reference_enrichie = self.tete()
         if sync.PEDAGOGIE_VERSION not in REFERENCE:
             self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), self.base)
+        arbres = git(self.distant, 'ls-tree', '-r', reference_enrichie)
         code, sortie = self.lancer()
         self.assertEqual(code, 0, sortie)
         self.assertIn('Candidat identique', sortie)
         self.assertEqual(self.tete(), reference_enrichie)
+        self.assertEqual(git(self.distant, 'ls-tree', '-r', 'HEAD'), arbres)
 
     def test_nouveau_programme_et_indexnow(self):
         nouveau = copy.deepcopy(next(p for p in self.donnees['programmes']['programmes']
@@ -498,12 +502,22 @@ class Publication(unittest.TestCase):
         self.assertNotIn('hasCourseInstance', cours)
 
     def test_statistiques_et_push_unique(self):
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        reference_normalisee = self.tete()
         self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
         code, sortie = self.lancer()
         self.assertEqual(code, 0, sortie)
-        self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), self.base)
+        self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), reference_normalisee)
         nombre = self.donnees['indicateurs']['total']['apprenantsFormes']
         self.assertIn(f'{nombre} apprenants formés', git(self.distant, 'show', 'HEAD:index.html'))
+
+        jour = jour_paris()
+        avant = lire_sitemap(git(self.distant, 'show', reference_normalisee+':sitemap.xml').encode(), jour)
+        apres = lire_sitemap(git(self.distant, 'show', 'HEAD:sitemap.xml').encode(), jour)
+        self.assertEqual(list(avant), list(apres))
+        self.assertEqual(apres, {url: jour if url in ('/', '/resultats/') else date
+                                  for url, date in avant.items()})
 
     def test_api_echec_sans_generation(self):
         del self.donnees['indicateurs']

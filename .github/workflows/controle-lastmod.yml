@@ -1,0 +1,26 @@
+name: Contrôle lastmod
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lastmod:
+    name: Vérifier les dates du candidat
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Comparer avec la référence publiée
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 -B outils/sitemap_lastmod.py --base "$BASE" --check --publication --autoriser-rattrapage-20261208
