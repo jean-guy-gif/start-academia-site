@@ -66,7 +66,7 @@ for tentative in 1 2 3; do
     (cd "$candidat" && python3 -B outils/sitemap_lastmod.py --base "$base" --date "$date_preparation" --prepare --publication)
 
     etape='vérification du candidat'
-    python3 -B "$candidat/outils/verifier_publication_qualiof.py"
+    python3 -B "$candidat/outils/verifier_publication_qualiof.py" --date-preparation "$date_preparation"
     git -C "$candidat" add -A -- data/qualiof.json index.html ':(glob)**/index.html' sitemap.xml
     if ! git -C "$candidat" diff --quiet || [[ -n $(git -C "$candidat" ls-files --others --exclude-standard) ]]; then
         signaler 'Des fichiers hors du périmètre de génération ont changé.'

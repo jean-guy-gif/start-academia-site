@@ -1,11 +1,15 @@
 """Contrats de projection, de calendrier et de rejeu sur des versions publiées."""
 from datetime import date, datetime
+from pathlib import Path
+import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
 from contenu_significatif import empreinte
 from sitemap_lastmod import (SITE, arbre_git, changements, date_valide, dates_attendues,
                              jour_paris, lire_sitemap, rejouer_rattrapage, serialiser)
+from verifier_publication_qualiof import verifier_lastmod
 
 JOUR = date(2026, 12, 7)
 HISTORIQUE = date(2026, 11, 12)
@@ -181,3 +185,70 @@ class DatesSitemap(unittest.TestCase):
             '/formations/formation-ia-conseillers-immobiliers-72h/',
             '/formations/formation-non-discrimination-deontologie-tracfin/',
         ])
+
+
+class GardeFouDates(unittest.TestCase):
+    def setUp(self):
+        dossier = tempfile.TemporaryDirectory()
+        self.addCleanup(dossier.cleanup)
+        self.racine = Path(dossier.name)
+        self.git('init', '-b', 'main')
+        (self.racine / 'index.html').write_text(page(), encoding='utf-8')
+        self.sitemap = self.racine / 'sitemap.xml'
+        self.sitemap.write_bytes(serialiser({'/': HISTORIQUE}))
+        self.commit('base du test')
+        self.base = self.git('rev-parse', 'HEAD')
+        contexte = patch('verifier_publication_qualiof.RACINE', self.racine)
+        contexte.start()
+        self.addCleanup(contexte.stop)
+
+    def git(self, *args):
+        return subprocess.check_output(['git', *args], cwd=self.racine, text=True,
+                                       stderr=subprocess.STDOUT).strip()
+
+    def commit(self, message):
+        self.git('add', '-A')
+        self.git('-c', 'user.name=Test', '-c', 'user.email=test@example.test',
+                 'commit', '-m', message)
+
+    def modifier_contenu(self):
+        (self.racine / 'index.html').write_text(page('Une nouvelle information.'), encoding='utf-8')
+        self.sitemap.write_bytes(serialiser({'/': JOUR}))
+
+    def test_detache_date_perimee_a_minuit_a_paris(self):
+        self.git('checkout', '--detach', self.base)
+        self.modifier_contenu()
+        notee = self.sitemap.read_bytes()
+        with patch('sitemap_lastmod.datetime') as horloge:
+            horloge.now.side_effect = lambda zone: horloge.instant.astimezone(zone)
+            horloge.instant = datetime.fromisoformat('2026-12-07T22:59:59Z')
+            verifier_lastmod(date_preparation=JOUR.isoformat())
+            horloge.instant = datetime.fromisoformat('2026-12-07T23:00:00Z')
+            with self.assertRaisesRegex(ValueError, 'périmée'):
+                verifier_lastmod(date_preparation=JOUR.isoformat())
+        self.assertEqual(self.sitemap.read_bytes(), notee)
+
+    def test_candidat_commite_exige_un_trailer_et_une_base_distincte(self):
+        self.modifier_contenu()
+        self.commit('candidat sans trailer')
+        with patch('verifier_publication_qualiof.jour_paris', return_value=JOUR):
+            with self.assertRaisesRegex(ValueError, 'Date explicite requise'):
+                verifier_lastmod(base=self.base)
+            with self.assertRaisesRegex(ValueError, 'doit précéder'):
+                verifier_lastmod(base='HEAD')
+            self.git('-c', 'user.name=Test', '-c', 'user.email=test@example.test', 'commit',
+                     '--amend', '-m', 'candidat', '-m', f'Lastmod-Date: {JOUR}')
+            verifier_lastmod(base=self.base)
+            with self.assertRaisesRegex(ValueError, 'Rattrapage .* inapplicable'):
+                verifier_lastmod(base=self.base, rattrapage=True)
+            self.sitemap.write_bytes(serialiser({'/': HISTORIQUE}))
+            with self.assertRaisesRegex(ValueError, 'worktree propre'):
+                verifier_lastmod(base=self.base)
+
+    def test_dates_seules_refusees_sans_reecriture(self):
+        attendu = serialiser({'/': JOUR})
+        self.sitemap.write_bytes(attendu)
+        with patch('verifier_publication_qualiof.jour_paris', return_value=JOUR):
+            with self.assertRaisesRegex(ValueError, 'Dates non concordantes'):
+                verifier_lastmod()
+        self.assertEqual(self.sitemap.read_bytes(), attendu)

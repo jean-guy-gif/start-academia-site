@@ -20,13 +20,15 @@ from approbations_qualiof import REGISTRE, empreinte
 from course_jsonld import mentions_cours, noeud_cours
 from fiches_map import FICHES
 from qualiof_mapping import CODE_VERS_SLUG_SITE
-from sitemap_lastmod import jour_paris, lire_sitemap
+from sitemap_lastmod import jour_paris, lire_sitemap, serialiser
 import urllib.error
 
 import sync_qualiof as sync
 
 
 RACINE = Path(__file__).resolve().parents[1]
+LANCEUR_HISTORIQUE = '6418d5424fefaef361517ef3bb22951507448f31:outils/publier_qualiof.sh'
+CANDIDAT_GELE = '8c6975c391141a9d1d7c510c2b293d2ef0590c6d'
 REFERENCE = json.loads(sync.SORTIE.read_text(encoding='utf-8'))
 REFERENCE.pop(sync.PEDAGOGIE_VERSION, None)
 for programme in REFERENCE['programmes']:
@@ -377,8 +379,17 @@ class Publication(unittest.TestCase):
         git(depot, 'push', 'origin', 'main')
         return version
 
-    def lancer(self, confirmations=''):
+    def lancer(self, confirmations='', *, historique=False):
         cas = self
+        lanceur = 'outils/publier_qualiof.sh'
+        environnement = dict(os.environ)
+        if historique:
+            lanceur = self.dossier / 'lanceur-historique.sh'
+            lanceur.write_bytes(subprocess.check_output(['git', 'show', LANCEUR_HISTORIQUE], cwd=RACINE))
+            environnement.pop('LASTMOD_DATE_PREPARATION', None)
+        else:
+            environnement['LASTMOD_DATE_PREPARATION'] = jour_paris().isoformat()
+
         class API(BaseHTTPRequestHandler):
             def log_message(self, *args):
                 pass
@@ -400,13 +411,12 @@ class Publication(unittest.TestCase):
             thread.start()
             try:
                 resultat = subprocess.run(
-                    ['bash', 'outils/publier_qualiof.sh'], cwd=self.clone, text=True,
+                    ['bash', lanceur], cwd=self.clone, text=True,
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=40,
-                    env={**os.environ, 'QUALIOF_API_BASE': f'http://127.0.0.1:{api.server_port}',
+                    env={**environnement, 'QUALIOF_API_BASE': f'http://127.0.0.1:{api.server_port}',
                          'NO_PROXY': '127.0.0.1', 'no_proxy': '127.0.0.1',
                          'GITHUB_STEP_SUMMARY': str(self.dossier / 'resume'),
-                         'CALIOF_RETRAITS_CONFIRMES': confirmations,
-                         'LASTMOD_DATE_PREPARATION': jour_paris().isoformat()},
+                         'CALIOF_RETRAITS_CONFIRMES': confirmations},
                 )
             finally:
                 api.shutdown()
@@ -414,6 +424,110 @@ class Publication(unittest.TestCase):
         self.assertEqual(git(self.clone, 'status', '--porcelain'), '')
         self.assertEqual(git(self.clone, 'worktree', 'list', '--porcelain').count('worktree '), 1)
         return resultat.returncode, resultat.stdout
+
+    def normaliser_reference(self):
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        return self.tete()
+
+    def historique_refuse(self, motif, base):
+        code, sortie = self.lancer(historique=True)
+        self.assertNotEqual(code, 0, sortie)
+        self.assertIn(motif, sortie)
+        self.assertEqual(self.tete(), base)
+        self.assertNotIn('IndexNow simulé', sortie)
+        return sortie
+
+    def test_historique_recupere_garde_fou_avant_la_lecture_de_main(self):
+        self.normaliser_reference()
+        sitemap = git(self.distant, 'show', 'HEAD:sitemap.xml').encode()
+        dates = lire_sitemap(sitemap, jour_paris())
+        dates['/'] = dates['/resultats/'] = None
+        base = self.edition('sitemap.xml', serialiser(dates).decode())
+        self.assertNotEqual(git(self.clone, 'rev-parse', 'HEAD'), base)
+        self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
+        sortie = self.historique_refuse('lastmod : Dates non concordantes', base)
+        self.assertIn(f'Début de la tentative 1 sur {base[:12]}', sortie)
+        self.assertIn('/, /resultats/', sortie)
+
+    def test_historique_identique_sans_commit(self):
+        base = self.normaliser_reference()
+        code, sortie = self.lancer(historique=True)
+        self.assertEqual(code, 0, sortie)
+        self.assertIn('0 mises à jour significatives vérifiées', sortie)
+        self.assertIn('Candidat identique', sortie)
+        self.assertNotIn('IndexNow simulé', sortie)
+        self.assertEqual(self.tete(), base)
+
+    def test_historique_conforme_statistique_accessoire(self):
+        base = self.normaliser_reference()
+        self.donnees['indicateurs']['total']['heuresStagiaires'] += 1
+        code, sortie = self.lancer(historique=True)
+        self.assertEqual(code, 0, sortie)
+        self.assertIn('0 mises à jour significatives vérifiées', sortie)
+        self.assertEqual(sortie.count('IndexNow simulé'), 1)
+        self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), base)
+        self.assertEqual(git(self.distant, 'rev-parse', f'{base}:sitemap.xml'),
+                         git(self.distant, 'rev-parse', 'HEAD:sitemap.xml'))
+
+    def test_historique_significatif_meme_si_dates_du_jour(self):
+        base = self.normaliser_reference()
+        dates = lire_sitemap(git(self.distant, 'show', f'{base}:sitemap.xml').encode(), jour_paris())
+        dates['/'] = dates['/resultats/'] = jour_paris()
+        base = self.edition('sitemap.xml', serialiser(dates).decode())
+        self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
+        self.historique_refuse('Date explicite requise', base)
+
+    def test_historique_pedagogie_non_approuvee(self):
+        base = self.normaliser_reference()
+        self.donnees['programmes']['programmes'][0]['profilFormateur'] = 'Texte fictif non approuvé.'
+        self.historique_refuse('valeur non approuvée', base)
+
+    def test_historique_fichier_hors_perimetre(self):
+        self.normaliser_reference()
+        relatif = 'outils/chiffres.py'
+        code = git(self.distant, 'show', f'HEAD:{relatif}') + (
+            "\nif __name__ == '__main__':\n"
+            "    (RACINE / 'intrus.txt').write_text('hors périmètre')\n"
+        )
+        base = self.edition(relatif, code)
+        self.historique_refuse('Des fichiers hors du périmètre de génération ont changé', base)
+
+    def test_historique_refus_du_push_puis_revalidation_sans_ecrasement(self):
+        self.normaliser_reference()
+        self.requetes.clear()
+        relatif = 'outils/verifier_publication_qualiof.py'
+        ancien = git(RACINE, 'show', f'{CANDIDAT_GELE}:{relatif}')
+        self.edition(relatif, ancien)
+        depot = self.dossier / 'edition'
+        (depot / relatif).write_bytes((RACINE / relatif).read_bytes())
+
+        concurrent = copy.deepcopy(self.donnees)
+        concurrent['indicateurs']['total']['heuresStagiaires'] += 5
+        export = sync.normaliser(concurrent['programmes'], concurrent['indicateurs'])
+        (depot / 'data/qualiof.json').write_text(json.dumps(export), encoding='utf-8')
+        subprocess.run([sys.executable, '-B', 'outils/build.py'], cwd=depot, check=True, capture_output=True)
+        git(depot, 'add', '-A')
+        bascule = self.commit(depot, 'bascule avec une nouvelle statistique validée')
+        (self.clone / '.git/hooks/pre-push').write_text(
+            '#!/usr/bin/env bash\n'
+            'rm -- "$0"\n'
+            f'git -C "{depot}" push origin main\n',
+            encoding='utf-8',
+        )
+        (self.clone / '.git/hooks/pre-push').chmod(0o700)
+
+        self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
+        def reponse_apres_bascule(endpoint):
+            if endpoint == 'programmes' and self.requetes.count('programmes') == 2:
+                self.donnees['indicateurs']['total']['heuresStagiaires'] = concurrent['indicateurs']['total']['heuresStagiaires']
+        self.evenement = reponse_apres_bascule
+        sortie = self.historique_refuse('lastmod :', bascule)
+        self.assertIn('rejected', sortie)
+        self.assertIn('Main a changé', sortie)
+        self.assertIn(f'Début de la tentative 2 sur {bascule[:12]}', sortie)
+        self.assertEqual(self.requetes, ['programmes', 'indicateurs'] * 2)
+        self.assertEqual(json.loads(git(self.distant, 'show', 'HEAD:data/qualiof.json')), export)
 
     def refuser_publication(self, attendu, base=None):
         code, sortie = self.lancer()
@@ -509,6 +623,7 @@ class Publication(unittest.TestCase):
         code, sortie = self.lancer()
         self.assertEqual(code, 0, sortie)
         self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), reference_normalisee)
+        self.assertIn('2 mises à jour significatives vérifiées', sortie)
         nombre = self.donnees['indicateurs']['total']['apprenantsFormes']
         self.assertIn(f'{nombre} apprenants formés', git(self.distant, 'show', 'HEAD:index.html'))
 

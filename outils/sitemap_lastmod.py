@@ -72,24 +72,24 @@ def est_canonique(source, chemin):
     return canoniques==[SITE+chemin] and not any(re.search(r'\b(?:noindex|none)\b',x,re.I) for x in robots)
 
 
-def git(*args):
-    resultat = subprocess.run(['git', *args],capture_output=True,check=False)
+def git(*args, racine=None):
+    resultat = subprocess.run(['git', *args],cwd=racine,capture_output=True,check=False)
     if resultat.returncode:
         raise ValueError(f'Référence Git ou fichier inaccessible : {args[-1]}')
     return resultat.stdout
 
 
-def arbre_git(revision):
-    sha = git('rev-parse','--verify','--end-of-options',revision+'^{commit}').decode().strip()
+def arbre_git(revision, *, racine=None):
+    sha = git('rev-parse','--verify','--end-of-options',revision+'^{commit}',racine=racine).decode().strip()
 
     @lru_cache(maxsize=None)
     def lire(fichier):
-        return git('show',f'{sha}:{fichier}')
+        return git('show',f'{sha}:{fichier}',racine=racine)
     return sha,lire
 
 
-def arbre_candidat():
-    racine = Path(git('rev-parse','--show-toplevel').decode().strip()).resolve()
+def arbre_candidat(*, racine=None):
+    racine = Path(git('rev-parse','--show-toplevel',racine=racine).decode().strip()).resolve()
 
     def lire(fichier):
         chemin = (racine/fichier).resolve()
@@ -137,17 +137,35 @@ def dates_attendues(ancienne,nouvelle,modifies,preparation,aujourd_hui,publicati
     return attendues
 
 
-def rejouer_rattrapage(aujourd_hui):
+def comparer_sitemaps(lire_avant, lire_apres, aujourd_hui):
+    ancienne = lire_sitemap(lire_avant('sitemap.xml'), aujourd_hui)
+    nouvelle = lire_sitemap(lire_apres('sitemap.xml'), aujourd_hui)
+    return ancienne, nouvelle, changements(ancienne, nouvelle, lire_avant, lire_apres)
+
+
+def verifier_dates(nouvelle, attendues):
+    if nouvelle != attendues:
+        ecarts = [chemin for chemin in nouvelle if nouvelle[chemin] != attendues[chemin]]
+        raise ValueError('Dates non concordantes : '+', '.join(ecarts))
+
+
+def dates_rattrapage(sha, ancienne, nouvelle, modifies, aujourd_hui, *, racine=None):
+    if sha != PUBLICATIONS_RATTRAPAGE[-1][0] or modifies or list(ancienne) != list(nouvelle):
+        raise ValueError('Rattrapage du 8 décembre inapplicable à cette base ou à ce contenu')
+    return rejouer_rattrapage(aujourd_hui, racine=racine)[0]
+
+
+def rejouer_rattrapage(aujourd_hui, *, racine=None):
     """Retourne les dates corrigées et les changements par publication attestée."""
     parent = DEBUT_RATTRAPAGE
-    _, avant = arbre_git(parent)
+    _, avant = arbre_git(parent, racine=racine)
     historique = lire_sitemap(avant('sitemap.xml'), aujourd_hui)
     memoire = historique.copy()
     journal = []
     for sha, publication in PUBLICATIONS_RATTRAPAGE:
-        if git('rev-parse', sha+'^').decode().strip() != parent:
+        if git('rev-parse', sha+'^', racine=racine).decode().strip() != parent:
             raise ValueError('Historique du rattrapage interrompu')
-        _, apres = arbre_git(sha)
+        _, apres = arbre_git(sha, racine=racine)
         if lire_sitemap(apres('sitemap.xml'), aujourd_hui) != historique:
             raise ValueError('Le sitemap historique a évolué pendant le rattrapage')
         modifies = changements(historique, historique, avant, apres)
@@ -167,8 +185,8 @@ def serialiser(entrees):
     return ('\n'.join(lignes+['</urlset>',''])).encode()
 
 
-def date_du_commit():
-    message = git('show','-s','--format=%B','HEAD')
+def date_du_commit(*, racine=None):
+    message = git('show','-s','--format=%B','HEAD',racine=racine)
     resultat = subprocess.run(['git','interpret-trailers','--parse'],input=message,check=True,capture_output=True)
     dates = [l.partition(':')[2].strip() for l in resultat.stdout.decode().splitlines()
              if l.partition(':')[0].lower()=='lastmod-date']
@@ -194,10 +212,7 @@ def main():
         if subprocess.run(['git','merge-base','--is-ancestor',sha,'HEAD']).returncode:
             raise ValueError('La base doit être un ancêtre du candidat. Actualiser le candidat depuis main.')
         racine,lire_apres=arbre_candidat()
-        brut=lire_apres('sitemap.xml')
-        ancienne=lire_sitemap(lire_avant('sitemap.xml'),maintenant)
-        nouvelle=lire_sitemap(brut,maintenant)
-        modifies=changements(ancienne,nouvelle,lire_avant,lire_apres)
+        ancienne,nouvelle,modifies=comparer_sitemaps(lire_avant,lire_apres,maintenant)
         for chemin in modifies:
             print(f'Changement significatif : {chemin}')
         saisie=args.date or (date_du_commit() if args.check and modifies else None)
@@ -206,13 +221,12 @@ def main():
         if (nouvelle != attendues and args.check and args.autoriser_rattrapage_20261208
                 and sha == PUBLICATIONS_RATTRAPAGE[-1][0] and not modifies
                 and list(ancienne) == list(nouvelle)):
-            attendues, _ = rejouer_rattrapage(maintenant)
+            attendues = dates_rattrapage(sha,ancienne,nouvelle,modifies,maintenant)
             if nouvelle == attendues:
                 print('Rattrapage historique vérifié contre les quatre publications attestées.')
         if nouvelle!=attendues:
             if args.check:
-                ecarts=[c for c in nouvelle if nouvelle[c]!=attendues[c]]
-                raise ValueError('Dates non concordantes : '+', '.join(ecarts))
+                verifier_dates(nouvelle,attendues)
             (racine/'sitemap.xml').write_bytes(serialiser(attendues))
         print(f'lastmod : {len(nouvelle)} URL, {len(modifies)} mises à jour significatives.')
     except (OSError,ValueError,TypeError,ET.ParseError,subprocess.CalledProcessError) as erreur:

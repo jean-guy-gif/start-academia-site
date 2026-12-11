@@ -1,9 +1,11 @@
 """Contrôle la concordance des sorties QualiOF avant publication."""
+import argparse
 from html import unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
@@ -13,7 +15,10 @@ from course_jsonld import mentions_cours, noeud_cours
 from fiches_map import FICHES, FICHES_FAQ_MODALITE, QUESTION_MODALITE
 from formations import catalogue
 from pedagogie_qualiof import LIBELLES
-from sitemap_lastmod import jour_paris, lire_sitemap
+from sitemap_lastmod import (
+    arbre_candidat, arbre_git, comparer_sitemaps, date_du_commit, date_valide,
+    dates_attendues, dates_rattrapage, git, jour_paris, lire_sitemap, verifier_dates,
+)
 from sync_qualiof import Invalide, horodatage, lire_export
 
 
@@ -141,7 +146,39 @@ def verifier_fiche(contenu, slug, fiche, cours):
         verifier_faq(contenu, objets, texte(QUESTION_MODALITE), attendu)
 
 
-def verifier():
+def verifier_lastmod(base=None, date_preparation=None, rattrapage=False):
+    """Compare le worktree généré à son HEAD, ou un commit à sa base explicite."""
+    maintenant = jour_paris()
+    sha, lire_avant = arbre_git(base or 'HEAD', racine=RACINE)
+    if base:
+        tete, lire_apres = arbre_git('HEAD', racine=RACINE)
+        if sha == tete or subprocess.run(
+            ['git', 'merge-base', '--is-ancestor', sha, tete], cwd=RACINE, check=False,
+        ).returncode:
+            raise ValueError('La base doit précéder le candidat dans son historique Git')
+        if git('status', '--porcelain', '--untracked-files=all', racine=RACINE):
+            raise ValueError('Le contrôle d’un candidat commité exige un worktree propre')
+    else:
+        _, lire_apres = arbre_candidat(racine=RACINE)
+
+    ancienne, nouvelle, modifies = comparer_sitemaps(lire_avant, lire_apres, maintenant)
+    if not base and list(ancienne) != list(nouvelle):
+        raise ValueError('La synchronisation doit conserver les URL du sitemap et leur ordre')
+    if rattrapage:
+        attendues = dates_rattrapage(sha, ancienne, nouvelle, modifies, maintenant, racine=RACINE)
+    else:
+        if modifies and base:
+            date_preparation = date_du_commit(racine=RACINE)
+        if modifies and not date_preparation:
+            verifier_dates(nouvelle, dates_attendues(ancienne, nouvelle, modifies, maintenant, maintenant))
+            raise ValueError('Date explicite requise avant publication : ' + ', '.join(modifies))
+        preparation = date_valide(date_preparation, maintenant) if date_preparation else None
+        attendues = dates_attendues(ancienne, nouvelle, modifies, preparation, maintenant, publication=True)
+    verifier_dates(nouvelle, attendues)
+    print(f'lastmod : {len(nouvelle)} URL, {len(modifies)} mises à jour significatives vérifiées.')
+
+
+def verifier(base=None, date_preparation=None, rattrapage=False):
     export = lire_export()
     verifier_approbations(export)
     fiches, _ = catalogue()
@@ -232,14 +269,31 @@ def verifier():
         for champ, valeur in compteurs.items():
             if appliquer(contenu, champ, valeur)[0] != contenu:
                 raise Invalide(f'statistiques : valeur {champ} non synchronisée')
+    try:
+        verifier_lastmod(base, date_preparation, rattrapage)
+    except (OSError, ValueError, TypeError, ET.ParseError, subprocess.CalledProcessError) as erreur:
+        raise Invalide(f'lastmod : {erreur}') from erreur
     print(f'{horodatage()} · contrôle du candidat · {len(export["programmes"])} programmes, '
           f'{len(fiches)} cartes, modalités, FAQ, fiches, sitemap et compteurs concordants.')
 
 
-if __name__ == '__main__':
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    contexte = parser.add_mutually_exclusive_group()
+    contexte.add_argument('--base', help='Base Git du candidat commité')
+    contexte.add_argument('--date-preparation', help='Date de préparation du worktree en Europe/Paris')
+    parser.add_argument('--autoriser-rattrapage-20261208', action='store_true',
+                        help='Vérifier le rattrapage historique attesté sur sa base exacte')
+    args = parser.parse_args()
+    if args.autoriser_rattrapage_20261208 and not args.base:
+        parser.error('Le rattrapage historique exige une base Git explicite.')
     try:
-        verifier()
+        verifier(args.base, args.date_preparation, args.autoriser_rattrapage_20261208)
     except Invalide as erreur:
         sys.exit(f'{horodatage()} · contrôle du candidat · {erreur}.')
     except (OSError, ValueError, KeyError, TypeError, ET.ParseError):
         sys.exit(f'{horodatage()} · contrôle du candidat · fichier absent, illisible ou incomplet.')
+
+
+if __name__ == '__main__':
+    main()

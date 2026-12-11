@@ -50,6 +50,17 @@ Il compare l'intégralité des sorties finales, contrôle le candidat avant le p
 depuis la nouvelle référence si main a avancé. Une publication après minuit à Paris est bloquée
 si une nouvelle date doit être appliquée. L'export, le HTML et le sitemap restent dans un seul commit.
 
+Le vérificateur officiel contrôle également les dates sans les réécrire. Sans `--base`, il compare
+le worktree généré avec son `HEAD`, qui reste le commit récupéré depuis `main` pendant la génération.
+Une modification significative exige `--date-preparation AAAA-MM-JJ` avec le jour civil courant
+à Paris. Le lanceur officiel fournit cette date et la revérifie avant le push. Un lanceur historique
+sans date peut publier uniquement si le contenu significatif et les dates sont inchangés.
+
+Pour un candidat déjà commité, lancer le vérificateur depuis un worktree propre avec
+`--base <SHA-de-publication>`. La date d'un changement significatif est lue dans le trailer
+`Lastmod-Date` du candidat. Pour vérifier le rattrapage historique initial, ajouter
+`--autoriser-rattrapage-20261208` avec sa base attestée.
+
 Le workflow de pull request est en lecture seule. Pour en faire un verrou GitHub, rendre la
 vérification « Vérifier les dates du candidat » obligatoire et la branche à jour avant intégration.
 Un fast-forward direct doit exécuter le même contrôle juste avant publication. Aucun webhook,
