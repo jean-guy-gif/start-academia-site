@@ -129,19 +129,98 @@ class Selection(unittest.TestCase):
         self.assertEqual(registre['urls']['/']['statut'], 'a_envoyer')
         self.assertEqual(outil.preparer_etat(registre, C, HEURE+300, arbres=arbres, lire=http(apres)), ['/'])
 
+    def test_correction_du_marqueur_ne_perd_aucun_changement_depuis_la_simulation_initiale(self):
+        reference = '941dbcfb565da1fe1299f07c30e852306e2b1f39'
+        _, avant = arbre_git(reference)
+        config = json.loads(avant('vercel.json'))
+        config['headers'] = [r for r in config['headers'] if r['source'] != outil.MARQUEUR]
+        config['rewrites'] = [{'source': outil.MARQUEUR, 'destination': '/api/indexnow-version'}]
+
+        def apres(fichier):
+            return outil.encode(config) if fichier == 'vercel.json' else avant(fichier)
+
+        projets, anciennes, nouvelles = outil.projection(avant, apres, JOUR)
+        self.assertEqual(anciennes, nouvelles)
+        self.assertEqual(projets, dict.fromkeys(anciennes, 'controle'))
+        self.assertEqual(len(projets), 37)
+        registre = etat(reference, mode='simulation')
+        urls = outil.preparer_etat(registre, B, HEURE, arbres=lambda sha: (sha, avant if sha == reference else apres),
+                                   lire=http(apres))
+        self.assertEqual(urls, [])
+        self.assertEqual(registre['urls'], {})
+
 
 class Publication(unittest.TestCase):
     def test_marqueur_valide_manquant_perime_ou_cache(self):
-        entetes = {'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow'}
-        self.assertEqual(outil.sha_public(lambda _: (200, entetes, A.encode())), A)
+        entetes = {'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'content-type': 'text/plain'}
+        self.assertEqual(outil.sha_public(
+            lambda defi: (200, {**entetes, 'x-indexnow-verification': defi}, A.encode())), A)
         for code, variations, corps in ((404, {}, b''), (503, {}, b''), (200, {'age': '100'}, A.encode()),
-                                        (200, {'x-vercel-cache': 'HIT'}, A.encode()), (200, {}, b'invalide')):
+                                        (200, {'x-vercel-cache': 'HIT, MISS'}, A.encode()),
+                                        (200, {'x-vercel-cache': 'STALE'}, A.encode()),
+                                        (200, {'x-indexnow-verification': 'ancien'}, A.encode()),
+                                        (200, {'x-robots-tag': 'noindex'}, A.encode()),
+                                        (200, {'content-type': 'text/html'}, A.encode()), (200, {}, b'invalide')):
             with self.subTest(code=code, variations=variations), self.assertRaises(outil.Diagnostic):
-                outil.sha_public(lambda _: (code, {**entetes, **variations}, corps))
+                outil.sha_public(lambda defi: (code, {**entetes, 'x-indexnow-verification': defi, **variations}, corps))
+        with self.assertRaisesRegex(outil.Diagnostic, 'Défi de fraîcheur'):
+            outil.sha_public(lambda _: (200, entetes, A.encode()))
         with patch.object(outil, 'git', side_effect=(C, 'commit')), patch.object(
                 outil, 'ancetre', side_effect=(True, False)):
             with self.assertRaisesRegex(outil.Diagnostic, 'Recul'):
                 outil.valider_version(A, B)
+        with patch.object(outil, 'git', side_effect=(C, 'commit')), patch.object(outil, 'ancetre', return_value=False):
+            with self.assertRaisesRegex(outil.Diagnostic, 'ne fait pas partie de main'):
+                outil.valider_version(A, B)
+
+    def test_fonction_node_sans_cache_et_sans_information_sensible(self):
+        javascript = """
+import { strict as assert } from 'node:assert';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { setTimeout as attendre } from 'node:timers/promises';
+import handler from './api/indexnow-version.mjs';
+
+const serveur = createServer(handler).listen(0, '127.0.0.1');
+await once(serveur, 'listening');
+const url = `http://127.0.0.1:${serveur.address().port}/__indexnow-version.txt`;
+const sha = 'a'.repeat(40);
+process.env.VERCEL_GIT_COMMIT_SHA = sha;
+process.env.DONNEE_CONFIDENTIELLE = 'sentinelle-confidentielle';
+
+async function lire(suffixe, statut, verification) {
+  const rep = await fetch(url + suffixe);
+  assert.equal(rep.status, statut);
+  for (const nom of ['cache-control', 'cdn-cache-control', 'vercel-cdn-cache-control']) {
+    assert.equal(rep.headers.get(nom), 'no-store');
+  }
+  assert.equal(rep.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.equal(rep.headers.get('content-type'), 'text/plain; charset=utf-8');
+  assert.equal(rep.headers.get('x-indexnow-verification'), verification ?? null);
+  const corps = await rep.text();
+  if (statut === 200) assert.equal(corps, sha);
+  else assert.ok(!corps.includes('sentinelle-confidentielle') && !corps.includes(sha));
+}
+
+try {
+  await lire('', 200);
+  for (const defi of ['1'.repeat(32), '2'.repeat(32), '2'.repeat(32)]) {
+    await attendre(25);
+    await lire('?verification=' + defi, 200, defi);
+  }
+  await lire('', 200);
+  await lire('?verification=' + '1'.repeat(32) + '%0A', 400);
+  await lire('?verification=abc&verification=abc', 400);
+  delete process.env.VERCEL_GIT_COMMIT_SHA;
+  await lire('', 503);
+  process.env.VERCEL_GIT_COMMIT_SHA = sha + '\\n';
+  await lire('', 503);
+} finally {
+  serveur.close();
+}
+"""
+        subprocess.run(['node', '--input-type=module', '-e', javascript], cwd=outil.RACINE,
+                       check=True, capture_output=True, timeout=15)
 
     def test_version_remplacee_avant_post(self):
         envoi = Mock()
@@ -321,6 +400,8 @@ class Journal(unittest.TestCase):
             shutil.copyfile(outil.RACINE / script.relative_to(racine), script)
             (racine / 'data').mkdir()
             (racine / 'data/qualiof.json').write_text('privé')
+            (racine / 'api').mkdir()
+            (racine / 'api/indexnow-version.mjs').write_text('source privée au build')
             (racine / '.git').mkdir()
             (racine / 'index.html').write_bytes(b'<html>conserver ces octets</html>')
             (racine / outil.MARQUEUR.removeprefix('/')).write_text('marqueur parasite')
@@ -328,15 +409,10 @@ class Journal(unittest.TestCase):
             fichier = sortie / outil.MARQUEUR.removeprefix('/')
             subprocess.run(config['buildCommand'], shell=True, cwd=racine,
                            env={**os.environ, 'VERCEL_GIT_COMMIT_SHA': A}, check=True, capture_output=True)
-            self.assertEqual(fichier.read_bytes(), A.encode())
-            self.assertEqual(sorted(p.name for p in sortie.iterdir()), ['__indexnow-version.txt', 'index.html'])
-            self.assertEqual((sortie / 'index.html').read_bytes(), (racine / 'index.html').read_bytes())
-            subprocess.run(config['buildCommand'], shell=True, cwd=racine, check=True, capture_output=True,
-                           env={**os.environ, 'VERCEL_GIT_COMMIT_SHA': 'pas-un-sha'})
             self.assertFalse(fichier.exists())
-        marqueur = next(t for t in config['headers'] if t['source'] == outil.MARQUEUR)
-        self.assertEqual({h['key']: h['value'] for h in marqueur['headers']},
-                         {'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow'})
+            self.assertEqual(sorted(p.name for p in sortie.iterdir()), ['index.html'])
+            self.assertEqual((sortie / 'index.html').read_bytes(), (racine / 'index.html').read_bytes())
+        self.assertIn({'source': outil.MARQUEUR, 'destination': '/api/indexnow-version'}, config['rewrites'])
 
     def test_journal_renouvele_une_fois_par_jour_sans_changement(self):
         registre = etat(mode='simulation')
@@ -368,6 +444,12 @@ class Journal(unittest.TestCase):
                     outil, 'api', return_value={'name': 'indexnow-production-intention'}), patch.object(
                     outil, 'charger_artefact', return_value={**registre, 'sha': B}), patch.object(
                     outil, 'transmettre') as envoyer:
+                self.assertEqual(outil.main(), 1)
+                envoyer.assert_not_called()
+                fichier.unlink()
+                registre['mode'] = 'simulation'
+                outil.ecrire(fichier, registre)
+                argv[3] = 'simulation'
                 self.assertEqual(outil.main(), 1)
                 envoyer.assert_not_called()
 

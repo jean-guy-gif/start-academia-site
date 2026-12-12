@@ -6,7 +6,7 @@ const path = require('node:path');
 const racine = path.resolve(__dirname, '..');
 const sortie = path.join(racine, 'indexnow-public');
 const exclus = new Set([
-  'AGENTS.md', 'README.md', '__indexnow-version.txt', 'data', 'indexnow-public',
+  'AGENTS.md', 'README.md', '__indexnow-version.txt', 'api', 'data', 'indexnow-public',
   'node_modules', 'outils', 'vercel.json',
 ]);
 const publicable = (nom) => !nom.startsWith('.') && !exclus.has(nom);
@@ -27,10 +27,3 @@ function copier(source, destination) {
 
 fs.rmSync(sortie, { recursive: true, force: true });
 copier(racine, sortie);
-
-const sha = process.env.VERCEL_GIT_COMMIT_SHA || '';
-if (sha.length === 40 && /^[0-9a-f]{40}$/.test(sha)) {
-  fs.writeFileSync(path.join(sortie, '__indexnow-version.txt'), sha);
-} else {
-  console.warn('IndexNow : SHA Vercel indisponible, marqueur omis.');
-}

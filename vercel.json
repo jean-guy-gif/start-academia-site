@@ -345,14 +345,13 @@
       "permanent": true
     }
   ],
-  "headers": [
+  "rewrites": [
     {
       "source": "/__indexnow-version.txt",
-      "headers": [
-        {"key": "Cache-Control", "value": "no-store"},
-        {"key": "X-Robots-Tag", "value": "noindex, nofollow"}
-      ]
-    },
+      "destination": "/api/indexnow-version"
+    }
+  ],
+  "headers": [
     {
       "source": "/(.*)",
       "has": [

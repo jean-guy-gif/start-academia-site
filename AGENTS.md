@@ -84,12 +84,13 @@ séparé. Le vérificateur de publication QualiOF reste obligatoire dans les deu
 ## Notifications IndexNow
 
 Le workflow `indexnow.yml` rapproche le dernier SHA public traité et le SHA servi par
-`/__indexnow-version.txt` sur le domaine canonique. Le marqueur est produit au build Vercel à
-partir de `VERCEL_GIT_COMMIT_SHA`. La commande publie uniquement le répertoire généré
-`indexnow-public`. Le script de build et les données privées restent hors de ce répertoire.
-Vérifier en prévisualisation que le build statique sert le marqueur comme
-texte brut sans cache et avec `X-Robots-Tag: noindex, nofollow`. Le marqueur ne fait pas partie du
-sitemap. Son absence interdit l’envoi sans empêcher la publication du site.
+`/__indexnow-version.txt` sur le domaine canonique. Vercel réécrit cette URL vers la fonction
+`api/indexnow-version.mjs`, qui lit uniquement `VERCEL_GIT_COMMIT_SHA` de son propre déploiement.
+Le répertoire statique `indexnow-public` exclut tout marqueur concurrent, la source de la fonction,
+le script de build et les données privées. Vérifier les réponses successives en prévisualisation.
+Le marqueur renvoie le SHA exact en texte brut sans cache et avec `X-Robots-Tag: noindex, nofollow`.
+Le rapprochement vérifie aussi l’écho d’un identifiant aléatoire différent par requête.
+L’absence de preuve de fraîcheur interdit l’envoi. Le marqueur ne fait pas partie du sitemap.
 
 Le workflow est livré en mode `simulation`. Il se déclenche sur les pushes sur `main`, toutes les
 heures à la minute 23 et manuellement pour rapprocher les changements. Initialiser la simulation

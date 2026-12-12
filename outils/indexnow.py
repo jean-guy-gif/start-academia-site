@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+from secrets import token_hex
 import subprocess
 import sys
 import time
@@ -79,14 +80,25 @@ def lire_public(chemin):
     return requete(f'{SITE}{chemin}?verification={time.time_ns()}')
 
 
-def sha_public(lire=lire_public):
-    code, entetes, corps = lire(MARQUEUR)
+def lire_marqueur(verification):
+    return requete(f'{SITE}{MARQUEUR}?verification={verification}')
+
+
+def sha_public(lire=lire_marqueur):
+    verification = token_hex(16)
+    code, entetes, corps = lire(verification)
     directives = {x.strip().lower() for x in entetes.get('cache-control', '').split(',')}
-    if (code != 200 or 'no-store' not in directives or not bloquant(entetes.get('x-robots-tag', ''))
+    robots = {x.strip().lower() for x in entetes.get('x-robots-tag', '').split(',')}
+    cache = {x.strip().upper() for x in entetes.get('x-vercel-cache', '').split(',')}
+    if (code != 200 or 'no-store' not in directives or not {'noindex', 'nofollow'} <= robots
             or entetes.get('age', '0') != '0'
-            or entetes.get('x-vercel-cache', '').upper() in {'HIT', 'STALE', 'PRERENDER', 'REVALIDATED'}):
+            or cache & {'HIT', 'STALE', 'PRERENDER', 'REVALIDATED'}):
         raise Diagnostic('Marqueur public indisponible, indexable ou mis en cache')
-    valeur = corps.decode('ascii')
+    if entetes.get('x-indexnow-verification') != verification:
+        raise Diagnostic('Défi de fraîcheur du marqueur public absent ou différent')
+    if entetes.get('content-type', '').partition(';')[0].strip().lower() != 'text/plain':
+        raise Diagnostic('Type HTTP du marqueur public invalide')
+    valeur = corps.decode('ascii', errors='replace')
     if not SHA.fullmatch(valeur):
         raise Diagnostic('Format du marqueur public invalide')
     return valeur
