@@ -33,12 +33,9 @@ nettoyer() {
     fi
     rm -rf -- "$temporaire"
 }
-notifier_publication() {
+confirmer_publication() {
     publication='candidat validé publié'
     signaler "Candidat validé présent sur main (${revision:0:12})."
-    # GitHub n'enchaîne pas le workflow IndexNow après le push du robot.
-    python3 -B "$candidat/outils/indexnow.py" "$base" "$revision" ||
-        signaler 'Publication terminée. Vérifier la notification IndexNow.'
 }
 
 trap echec ERR
@@ -88,13 +85,13 @@ for tentative in 1 2 3; do
             commit -qm 'sync: catalogue et indicateurs CaliOF' -m "Lastmod-Date: $date_preparation"
         revision=$(git -C "$candidat" rev-parse HEAD)
         if git -C "$depot" push origin "$revision:refs/heads/main"; then
-            notifier_publication
+            confirmer_publication
             exit 0
         fi
         git -C "$depot" fetch --no-tags origin refs/heads/main
         distant=$(git -C "$depot" rev-parse FETCH_HEAD)
         if [[ "$distant" == "$revision" ]]; then
-            notifier_publication
+            confirmer_publication
             exit 0
         fi
         if [[ "$distant" == "$base" ]]; then

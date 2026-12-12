@@ -340,7 +340,6 @@ class Publication(unittest.TestCase):
             shutil.copy2(fichier, cible)
         (cls.modele / 'data/qualiof.json').write_text(json.dumps(REFERENCE), encoding='utf-8')
         (cls.modele / REGISTRE.relative_to(RACINE)).write_text(registre_fictif(reponses()), encoding='utf-8')
-        (cls.modele / 'outils/indexnow.py').write_text('print("IndexNow simulé")\n', encoding='utf-8')
         git(cls.modele, 'add', '.')
         cls.commit(cls.modele, 'référence de test')
 
@@ -435,7 +434,7 @@ class Publication(unittest.TestCase):
         self.assertNotEqual(code, 0, sortie)
         self.assertIn(motif, sortie)
         self.assertEqual(self.tete(), base)
-        self.assertNotIn('IndexNow simulé', sortie)
+        self.assertNotIn('IndexNow : réponse', sortie)
         return sortie
 
     def test_historique_recupere_garde_fou_avant_la_lecture_de_main(self):
@@ -456,7 +455,7 @@ class Publication(unittest.TestCase):
         self.assertEqual(code, 0, sortie)
         self.assertIn('0 mises à jour significatives vérifiées', sortie)
         self.assertIn('Candidat identique', sortie)
-        self.assertNotIn('IndexNow simulé', sortie)
+        self.assertNotIn('IndexNow : réponse', sortie)
         self.assertEqual(self.tete(), base)
 
     def test_historique_conforme_statistique_accessoire(self):
@@ -465,7 +464,8 @@ class Publication(unittest.TestCase):
         code, sortie = self.lancer(historique=True)
         self.assertEqual(code, 0, sortie)
         self.assertIn('0 mises à jour significatives vérifiées', sortie)
-        self.assertEqual(sortie.count('IndexNow simulé'), 1)
+        self.assertEqual(sortie.count('IndexNow historique : notification confiée'), 1)
+        self.assertNotIn('IndexNow : réponse', sortie)
         self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), base)
         self.assertEqual(git(self.distant, 'rev-parse', f'{base}:sitemap.xml'),
                          git(self.distant, 'rev-parse', 'HEAD:sitemap.xml'))
@@ -588,7 +588,7 @@ class Publication(unittest.TestCase):
         self.assertEqual(self.tete(), reference_enrichie)
         self.assertEqual(git(self.distant, 'ls-tree', '-r', 'HEAD'), arbres)
 
-    def test_nouveau_programme_et_indexnow(self):
+    def test_nouveau_programme_sans_envoi_indexnow_direct(self):
         nouveau = copy.deepcopy(next(p for p in self.donnees['programmes']['programmes']
                                       if p['indicateurs']['apprenantsFormes']))
         nouveau.update(code='TEST-123', slug='test-programme-cali')
@@ -597,7 +597,8 @@ class Publication(unittest.TestCase):
         code, sortie = self.lancer()
         self.assertEqual(code, 0, sortie)
         self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), base_approuvee)
-        self.assertIn('IndexNow simulé', sortie)
+        self.assertIn('Candidat validé présent sur main', sortie)
+        self.assertNotIn('IndexNow', sortie)
         self.assertIn('id="test-programme-cali"', git(self.distant, 'show', 'HEAD:formations/index.html'))
         self.assertIn('TEST-123', git(self.distant, 'show', 'HEAD:data/qualiof.json'))
         catalogue = git(self.distant, 'show', 'HEAD:formations/index.html')

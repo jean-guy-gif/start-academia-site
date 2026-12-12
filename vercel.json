@@ -1,4 +1,5 @@
 {
+  "buildCommand": "node -e 'const fs = require(\"node:fs\"); const sha = process.env.VERCEL_GIT_COMMIT_SHA || \"\"; const chemin = \"__indexnow-version.txt\"; if (/^[0-9a-f]{40}$/.test(sha)) fs.writeFileSync(chemin, sha); else { fs.rmSync(chemin, {force:true}); console.warn(\"IndexNow: SHA Vercel indisponible\"); }'",
   "trailingSlash": true,
   "redirects": [
     {
@@ -344,6 +345,13 @@
     }
   ],
   "headers": [
+    {
+      "source": "/__indexnow-version.txt",
+      "headers": [
+        {"key": "Cache-Control", "value": "no-store"},
+        {"key": "X-Robots-Tag", "value": "noindex, nofollow"}
+      ]
+    },
     {
       "source": "/(.*)",
       "has": [

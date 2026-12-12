@@ -1,34 +1,81 @@
-# Prévient Bing via IndexNow des pages modifiées à chaque mise en ligne sur main.
-# Lancement manuel possible (onglet Actions) pour signaler toutes les pages du sitemap.
-name: indexnow
+name: IndexNow · rapprochement
 
 on:
   push:
     branches: [main]
-    paths: ["**.html", "sitemap.xml"]
+  schedule:
+    - cron: '23 * * * *'
   workflow_dispatch:
+    inputs:
+      initialiser:
+        description: SHA public validé pour initialiser un journal neuf
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
 
 concurrency:
   group: indexnow
   cancel-in-progress: false
 
+env:
+  INDEXNOW_MODE: simulation
+  ETAT: indexnow-journal/etat.json
+
 jobs:
-  signaler:
+  rapprocher:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 0
-
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
-
-      - name: Signaler les pages à IndexNow
+          python-version: '3.12'
+      - name: Prouver la version publique et préparer le rapprochement
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INITIALISER: ${{ inputs.initialiser }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            python3 outils/indexnow.py --tout
-          else
-            python3 outils/indexnow.py "${{ github.event.before }}" "${{ github.sha }}"
-          fi
+          mkdir -p indexnow-journal
+          python3 -B outils/indexnow.py preparer --mode "$INDEXNOW_MODE" --journal "$ETAT" --initialiser "$INITIALISER"
+      - name: Sauvegarder l’intention avant envoi
+        id: intention
+        if: steps.plan.outputs.intention == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: indexnow-production-intention
+          path: indexnow-journal/etat.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Relire le SHA public et envoyer le lot
+        id: envoi
+        if: steps.intention.outcome == 'success' && steps.intention.outputs.artifact-id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IDENTIFIANT: ${{ steps.intention.outputs.artifact-id }}
+        run: python3 -B outils/indexnow.py envoyer --mode "$INDEXNOW_MODE" --journal "$ETAT" --artefact-intention "$IDENTIFIANT"
+      - name: Conserver le journal et les résultats partiels
+        id: journal
+        if: steps.plan.outputs.journal == 'true' || steps.envoi.outputs.journal == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: indexnow-${{ env.INDEXNOW_MODE }}-journal
+          path: indexnow-journal/etat.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Signaler les anomalies après sauvegarde
+        if: steps.journal.outcome == 'success'
+        run: python3 -B outils/indexnow.py verifier-resultat --mode "$INDEXNOW_MODE" --journal "$ETAT"
+      - name: Signaler les anomalies déjà journalisées
+        if: steps.plan.outputs.anomalie == 'true' && steps.plan.outputs.journal != 'true'
+        run: |
+          echo '::error title=IndexNow::Des anomalies restent ouvertes dans le journal.'
+          exit 1
