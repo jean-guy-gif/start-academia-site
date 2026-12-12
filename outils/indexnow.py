@@ -235,8 +235,9 @@ def decoder(donnees, mode, run_id):
     enveloppe = json.loads(donnees)
     etat = enveloppe['etat']
     if (enveloppe['empreinte'] != sha256(encode(etat)).hexdigest()
-            or etat['version'] != 1 or etat['mode'] != mode or etat['run'] != run_id
+            or etat['version'] != 2 or etat['mode'] != mode or etat['run'] != run_id
             or etat['depot'] != DEPOT or not SHA.fullmatch(etat['sha'])
+            or not SHA.fullmatch(etat['base_initiale'])
             or not isinstance(etat['reprendre_apres'], int)):
         raise Diagnostic('Journal incohérent, corrompu ou d’origine inattendue')
     for chemin, item in etat['urls'].items():
@@ -307,7 +308,7 @@ def charger_artefact(artefact, mode, *, lire_api=api):
 
 
 def nouveau_journal(mode, sha, maintenant):
-    return {'version': 1, 'mode': mode, 'depot': DEPOT, 'run': '', 'sha': sha,
+    return {'version': 2, 'mode': mode, 'depot': DEPOT, 'run': '', 'sha': sha, 'base_initiale': sha,
             'initialise': maintenant, 'sauvegarde': 0, 'reprendre_apres': 0, 'intentions': [], 'urls': {}}
 
 
@@ -433,6 +434,7 @@ def transmettre(etat, *, lire_sha=sha_public, envoyer=requete, horloge=time.time
 
 def resume(etat, maintenant):
     lignes = [f'## IndexNow · {etat["mode"]}', '', f'- Version publique `{etat["sha"]}`',
+              f'- Référence initiale de reprise `{etat["base_initiale"]}`',
               f'- Contrôle {maintenant_utc(maintenant)}']
     for chemin, item in sorted(etat['urls'].items()):
         trace = item['trace'][-1] if item['trace'] else {}
@@ -458,18 +460,37 @@ def en_anomalie(etat):
     return any(x['statut'] in anomalies for x in etat['urls'].values())
 
 
+def initialiser_journal(mode, reference, sha, maintenant):
+    if not SHA.fullmatch(reference):
+        raise Diagnostic('Journal absent ou expiré sans métadonnées. Aucune initialisation automatique')
+    if mode == 'simulation':
+        if reference != sha:
+            raise Diagnostic('Le SHA initial de simulation doit correspondre au SHA public')
+    else:
+        simulation = charger('simulation')
+        if simulation is None:
+            raise Diagnostic('Journal de simulation absent ou expiré. Activation bloquée')
+        if reference != simulation['base_initiale']:
+            raise Diagnostic('La référence doit correspondre à la base initiale de la simulation vérifiée')
+        valider_version(simulation['sha'], reference)
+        valider_version(sha, simulation['sha'])
+    valider_version(sha, reference)
+    verifier_sitemap_public(arbre_git(sha)[1], lire_public)
+    # Le journal de simulation atteste la base. Ses résultats ne valent pas
+    # accusé de réception et ne sont jamais copiés dans la file de production.
+    return nouveau_journal(mode, reference, maintenant)
+
+
 def preparer(args, run_id, maintenant):
     sha = sha_public()
     etat = charger(args.mode)
     if etat is None:
-        if args.initialiser != sha:
-            raise Diagnostic('Journal absent. Initialisation manuelle avec le SHA public validé requise')
-        valider_version(sha, sha)
-        verifier_sitemap_public(arbre_git(sha)[1], lire_public)
-        etat = nouveau_journal(args.mode, sha, maintenant)
+        etat = initialiser_journal(args.mode, args.initialiser, sha, maintenant)
     elif args.initialiser:
         raise Diagnostic('Un journal existe déjà. Utiliser le rapprochement ordinaire')
     valider_version(sha, etat['sha'])
+    if etat['base_initiale'] != etat['sha'] and not ancetre(etat['base_initiale'], etat['sha']):
+        raise Diagnostic('La référence initiale du journal n’est pas un ancêtre du SHA traité')
     initial = encode(etat)
     urls = preparer_etat(etat, sha, maintenant)
     if args.mode == 'simulation':
@@ -510,6 +531,8 @@ def main():
         run_id = os.environ['GITHUB_RUN_ID']
         maintenant = int(time.time())
         if args.action == 'preparer':
+            if args.initialiser and os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch':
+                raise Diagnostic('L’initialisation exige un déclenchement manuel')
             preparer(args, run_id, maintenant)
         else:
             etat = decoder(args.journal.read_bytes(), args.mode, run_id)

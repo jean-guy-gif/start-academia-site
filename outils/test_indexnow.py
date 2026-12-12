@@ -7,6 +7,7 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -246,20 +247,90 @@ class Journal(unittest.TestCase):
                     outil, 'arbre_git', return_value=(A, arbre({'/': page()}))), patch.object(
                     outil, 'verifier_sitemap_public'), patch.object(outil, 'sorties'), patch.object(outil, 'resume'):
                 args = Namespace(mode='simulation', initialiser='', journal=fichier)
-                with self.assertRaisesRegex(outil.Diagnostic, 'Initialisation manuelle'):
+                with self.assertRaisesRegex(outil.Diagnostic, 'Aucune initialisation automatique'):
                     outil.preparer(args, '71', HEURE)
                 self.assertFalse(fichier.exists())
                 args.initialiser = A
                 outil.preparer(args, '71', HEURE)
                 self.assertEqual(outil.decoder(fichier.read_bytes(), 'simulation', '71')['urls'], {})
 
+    def test_expiration_sans_artefact_ne_reinitialise_aucun_mode(self):
+        charger = outil.charger
+
+        def absent(mode):
+            return charger(mode, lire_api=lambda _: {'total_count': 0, 'artifacts': []})
+
+        with tempfile.TemporaryDirectory() as dossier, patch.object(
+                outil, 'sha_public', return_value=C), patch.object(outil, 'charger', side_effect=absent):
+            fichier = Path(dossier) / 'etat.json'
+            for mode in ('simulation', 'production'):
+                with self.subTest(mode=mode), self.assertRaisesRegex(outil.Diagnostic, 'Aucune initialisation automatique'):
+                    outil.preparer(Namespace(mode=mode, initialiser='', journal=fichier), '72', HEURE)
+            with self.assertRaisesRegex(outil.Diagnostic, 'Journal de simulation absent ou expiré'):
+                outil.preparer(Namespace(mode='production', initialiser=A, journal=fichier), '72', HEURE)
+            self.assertFalse(fichier.exists())
+
+    def test_activation_rejoue_plusieurs_versions_simulees_depuis_la_base(self):
+        pages = {'/': page(), '/stable/': page('/stable/')}
+        a = arbre(pages)
+        b = arbre({**pages, '/': page(texte='Publication B'), '/stable/': page('/stable/', 'État provisoire')})
+        c = arbre({**pages, '/': page(texte='Publication B'), '/nouvelle/': page('/nouvelle/', 'Publication C')})
+        arbres = lambda sha: (sha, {A: a, B: b, C: c}[sha])
+        simulation = etat(mode='simulation')
+        preparer = outil.preparer_etat
+        for sha, fichier in ((B, b), (C, c)):
+            urls = preparer(simulation, sha, HEURE, arbres=arbres, lire=http(fichier))
+            for url in urls:
+                outil.tracer(simulation['urls'][url], 'simule', HEURE)
+        self.assertEqual(simulation['base_initiale'], A)
+        self.assertEqual(simulation['sha'], C)
+        self.assertIn('/stable/', simulation['urls'])
+        self.assertEqual(simulation['urls']['/']['statut'], 'simule')
+
+        with tempfile.TemporaryDirectory() as dossier, patch.object(
+                outil, 'sha_public', return_value=C), patch.object(
+                outil, 'charger', side_effect=lambda mode: simulation if mode == 'simulation' else None), patch.object(
+                outil, 'valider_version'), patch.object(outil, 'ancetre', return_value=True), patch.object(
+                outil, 'arbre_git', side_effect=arbres), patch.object(outil, 'lire_public', side_effect=http(c)), patch.object(
+                outil, 'preparer_etat', side_effect=lambda journal, sha, date: preparer(
+                    journal, sha, date, arbres=arbres, lire=http(c))), patch.object(outil, 'sorties'), patch.object(
+                outil, 'resume'):
+            fichier = Path(dossier) / 'etat.json'
+            args = Namespace(mode='production', initialiser=C, journal=fichier)
+            with self.assertRaisesRegex(outil.Diagnostic, 'base initiale de la simulation'):
+                outil.preparer(args, '73', HEURE)
+            self.assertFalse(fichier.exists())
+            args.initialiser = A
+            outil.preparer(args, '73', HEURE)
+            production = outil.decoder(fichier.read_bytes(), 'production', '73')
+        self.assertEqual(production['base_initiale'], A)
+        self.assertEqual(production['sha'], C)
+        self.assertEqual(production['intentions'], ['/', '/nouvelle/'])
+        self.assertTrue(all(item['statut'] == 'intention' for item in production['urls'].values()))
+        self.assertFalse(any(trace['statut'] in {'simule', 'accepte'}
+                             for item in production['urls'].values() for trace in item['trace']))
+
     def test_commande_du_marqueur_vercel_sans_secret(self):
         config = json.loads((outil.RACINE / 'vercel.json').read_text())
-        with tempfile.TemporaryDirectory() as racine:
-            fichier = Path(racine) / outil.MARQUEUR.removeprefix('/')
+        self.assertEqual(config['buildCommand'], 'node outils/generer_marqueur_indexnow.cjs')
+        self.assertLessEqual(len(config['buildCommand']), 256)
+        with tempfile.TemporaryDirectory() as dossier:
+            racine = Path(dossier)
+            script = racine / 'outils/generer_marqueur_indexnow.cjs'
+            script.parent.mkdir()
+            shutil.copyfile(outil.RACINE / script.relative_to(racine), script)
+            (racine / 'data').mkdir()
+            (racine / 'data/qualiof.json').write_text('privé')
+            (racine / '.git').mkdir()
+            (racine / 'index.html').write_bytes(b'<html>conserver ces octets</html>')
+            (racine / outil.MARQUEUR.removeprefix('/')).write_text('marqueur parasite')
+            sortie = racine / config['outputDirectory']
+            fichier = sortie / outil.MARQUEUR.removeprefix('/')
             subprocess.run(config['buildCommand'], shell=True, cwd=racine,
                            env={**os.environ, 'VERCEL_GIT_COMMIT_SHA': A}, check=True, capture_output=True)
             self.assertEqual(fichier.read_bytes(), A.encode())
+            self.assertEqual(sorted(p.name for p in sortie.iterdir()), ['__indexnow-version.txt', 'index.html'])
+            self.assertEqual((sortie / 'index.html').read_bytes(), (racine / 'index.html').read_bytes())
             subprocess.run(config['buildCommand'], shell=True, cwd=racine, check=True, capture_output=True,
                            env={**os.environ, 'VERCEL_GIT_COMMIT_SHA': 'pas-un-sha'})
             self.assertFalse(fichier.exists())

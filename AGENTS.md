@@ -85,20 +85,26 @@ séparé. Le vérificateur de publication QualiOF reste obligatoire dans les deu
 
 Le workflow `indexnow.yml` rapproche le dernier SHA public traité et le SHA servi par
 `/__indexnow-version.txt` sur le domaine canonique. Le marqueur est produit au build Vercel à
-partir de `VERCEL_GIT_COMMIT_SHA`. Vérifier en prévisualisation que le build statique le sert comme
+partir de `VERCEL_GIT_COMMIT_SHA`. La commande publie uniquement le répertoire généré
+`indexnow-public`. Le script de build et les données privées restent hors de ce répertoire.
+Vérifier en prévisualisation que le build statique sert le marqueur comme
 texte brut sans cache et avec `X-Robots-Tag: noindex, nofollow`. Le marqueur ne fait pas partie du
 sitemap. Son absence interdit l’envoi sans empêcher la publication du site.
 
 Le workflow est livré en mode `simulation`. Il se déclenche sur les pushes sur `main`, toutes les
-heures à la minute 23 et manuellement pour rapprocher les changements. Pour initialiser chacun des
-journaux, utiliser le champ manuel `initialiser` avec le SHA exact du déploiement public contrôlé.
-Cette référence est un point de départ, sans présomption de notifications historiques acceptées.
+heures à la minute 23 et manuellement pour rapprocher les changements. Initialiser la simulation
+avec le champ manuel `initialiser` et le SHA exact du premier déploiement public contrôlé.
+La référence initiale reste distincte du dernier SHA traité. Pour activer plus tard l’envoi,
+utiliser cette même référence initiale et conserver le journal de simulation jusqu’à l’initialisation
+de la production. Le workflow authentifie le journal de simulation et recalcule les changements
+encore visibles depuis sa référence initiale jusqu’au SHA public courant. Il ne transfère aucun
+statut simulé dans le journal de production.
 Une tentative ordinaire sans journal valide échoue. La disparition ou l’expiration d’un journal
 demande une analyse des notifications en attente avant toute initialisation explicite.
 
 Le journal et l’intention sont des artefacts Actions propres à chaque mode. Le journal est remplacé
 logiquement à chaque changement et renouvelé au plus tôt après 24 h en l’absence de changement.
-Les artefacts expirent après sept jours. Le workflow vérifie leur origine et leurs empreintes. En
+Les artefacts expirent après 30 jours. Le workflow vérifie leur origine et leurs empreintes. En
 production, il dépose une intention avant le POST. Une intention sans résultat enregistré est reprise
 comme incertaine après un délai borné. IndexNow ne fournit pas de garantie d’envoi exactement unique.
 Les résultats `202` restent distincts des `200`, les `429` reportent les envois selon `Retry-After`,

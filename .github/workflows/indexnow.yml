@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       initialiser:
-        description: SHA public validé pour initialiser un journal neuf
+        description: SHA public initial de simulation ou référence validée pour le premier rapprochement de production
         required: false
         type: string
 
@@ -53,7 +53,7 @@ jobs:
         with:
           name: indexnow-production-intention
           path: indexnow-journal/etat.json
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: error
       - name: Relire le SHA public et envoyer le lot
         id: envoi
@@ -69,7 +69,7 @@ jobs:
         with:
           name: indexnow-${{ env.INDEXNOW_MODE }}-journal
           path: indexnow-journal/etat.json
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: error
       - name: Signaler les anomalies après sauvegarde
         if: steps.journal.outcome == 'success'

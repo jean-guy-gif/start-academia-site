@@ -1,4 +1,6 @@
-outils/
+outils/*
+!outils/generer_marqueur_indexnow.cjs
+/indexnow-public/
 README.md
 data/
 .github/

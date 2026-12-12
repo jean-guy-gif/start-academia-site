@@ -1,5 +1,6 @@
 {
-  "buildCommand": "node -e 'const fs = require(\"node:fs\"); const sha = process.env.VERCEL_GIT_COMMIT_SHA || \"\"; const chemin = \"__indexnow-version.txt\"; if (/^[0-9a-f]{40}$/.test(sha)) fs.writeFileSync(chemin, sha); else { fs.rmSync(chemin, {force:true}); console.warn(\"IndexNow: SHA Vercel indisponible\"); }'",
+  "buildCommand": "node outils/generer_marqueur_indexnow.cjs",
+  "outputDirectory": "indexnow-public",
   "trailingSlash": true,
   "redirects": [
     {
