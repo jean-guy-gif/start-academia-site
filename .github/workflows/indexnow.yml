@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  INDEXNOW_MODE: simulation
+  INDEXNOW_MODE: production
   ETAT: indexnow-journal/etat.json
 
 jobs:
