@@ -95,6 +95,7 @@ GUIDES = {
     'ia-visite-immobiliere/': ('2026-11-28', 'lm'),
     'ia-negociation-immobiliere/': ('2026-11-12', 'jg'),
     'financement-formation-auto-entrepreneur/': ('2026-11-28', 'lm'),
+    'convaincre-vendeur-baisser-prix/': ('2026-12-14', 'lm'),
 }
 # Capture d'un outil maison cité dans le guide : (fichier dans /img, largeur, hauteur, description, légende).
 # Elle est insérée après la première liste numérotée du guide (la méthode).
@@ -2251,13 +2252,86 @@ Format : 1. La copropriété en 5 lignes (nombre de lots, syndic, budget annuel)
   ("Peut-on y déposer les documents d'un client&nbsp;?", "Oui pour les documents du bien à vendre, dans le cadre de votre mandat. Informez votre vendeur des outils que vous utilisez et ne déposez pas de pièces d'identité ni de documents sans rapport avec la vente."),
   ("Combien de temps faut-il pour un dossier&nbsp;?", "Le dépôt des documents prend quelques minutes. Le plus long reste votre relecture : chaque réponse utilisée doit être vérifiée dans sa source.")])
 
+# ---------------------------------------------------------------- Guide : convaincre un vendeur de baisser son prix
+# Source : atelier et jeux de rôle « analyses comparatives et baisses de prix » (formation du 11 décembre 2026).
+ecrire('convaincre-vendeur-baisser-prix/',
+ "Convaincre un vendeur de baisser son prix | Start Academia",
+ "Mandat qui ne se vend pas : préparez le rendez-vous de baisse de prix avec un bilan de commercialisation fait avec l'IA. Méthode, prompt gratuit et règles.",
+ "Convaincre un vendeur de baisser son prix avec l'IA.",
+ "Les visites s'enchaînent, les offres ne viennent pas, et c'est à vous de parler prix. Ce rendez-vous se gagne avant d'arriver&nbsp;: avec un bilan de commercialisation où le marché et les acheteurs parlent à votre place. L'IA le prépare, vous le présentez.",
+ '''  <div class="bloc">
+    <h2>Votre mandat ne se vend pas. Qui doit parler du prix&nbsp;?</h2>
+    <p>Pas vous, et pas par e-mail. Envoyé seul, un bilan reçoit au mieux un pouce levé, au pire aucune réponse. Présenté en face à face, il ouvre une décision. C'est le principe travaillé en atelier&nbsp;: les biens concurrents et les retours des acheteurs disent que le prix ne passe pas. Vous, vous apportez la solution.</p>
+  </div>
+  <div class="bloc">
+    <h2>Le cas en agence</h2>
+    <p>Un appartement est en vente depuis plusieurs mois. Les visites ont eu lieu, aucune offre. Le conseiller sait que le prix bloque&nbsp;; le vendeur le sent aussi, sans vouloir l'entendre. Le conseiller appelle, énumère les défauts du bien, et le vendeur se braque&nbsp;: «&nbsp;C'est vous qui l'avez estimé, ce prix.&nbsp;»</p>
+    <p>En formation, nous rejouons ce rendez-vous sur les mandats des stagiaires. Ceux qui obtiennent l'accord du vendeur partent du marché, pas de leur avis, et arrivent avec un document préparé.</p>
+    <p class="preuve-texte">Ce n'est pas vous qui dites que le prix est trop haut. C'est le marché.</p>
+  </div>
+  <div class="bloc">
+    <h2>Les repères qu'on donne en formation</h2>
+    <ul class="points">
+      <li><strong>Commencer par le mandat qui clignote.</strong> Celui qui doit se vendre en priorité. Puis faites ce rendez-vous pour chacun de vos mandats.</li>
+      <li><strong>Une offre pour dix visites.</strong> C'est notre repère de travail. Quand les visites s'accumulent sans offre, la question du prix est posée.</li>
+      <li><strong>Un document présenté, pas envoyé.</strong> Il sert de support au rendez-vous. Sans vous pour l'expliquer, il ne déclenche pas de décision.</li>
+      <li><strong>Des points, pas des phrases.</strong> Plus la phrase est longue, plus le vendeur lit et moins il vous écoute. L'explication, c'est vous.</li>
+      <li><strong>Les défauts passent par les acheteurs.</strong> La règle des trois C&nbsp;: une caresse, un coup de poing, une comparaison. «&nbsp;Les acheteurs ont aimé la vue. Ils ont cependant regretté le vis-à-vis. Au même prix, ils ont trouvé un bien avec parking.&nbsp;» Ce n'est pas vous qui le dites.</li>
+    </ul>
+  </div>
+  <div class="bloc">
+    <h2>La méthode classique, boostée à l'IA</h2>
+    <ol class="points numerotes">
+      <li><strong>Rassembler la matière.</strong> La fiche commerciale du bien en PDF, sans nom ni coordonnées du vendeur, les comptes rendus de visite anonymisés et la liste des actions menées&nbsp;: diffusions, certificats de parution, visites, relances.</li>
+      <li><strong>Faire sortir les biens concurrents.</strong> Dans ChatGPT, avec les connecteurs de portails d'annonces ou les liens que vous collez vous-même, demandez les biens en vente qui attireraient le même acquéreur, dans la même gamme de prix, avec de meilleurs atouts&nbsp;: plus de surface, un jardin, un parking. Expliquez-lui comment vous feriez la recherche à la main.</li>
+      <li><strong>Trier vous-même.</strong> L'IA compare des prix au mètre carré. Elle ne sait pas qu'un plafond est bas, qu'il y a du vis-à-vis ou du bruit. Vous écartez ce qui n'est pas comparable, et les biens plus chers qu'elle propose parfois. Avancez par étapes&nbsp;: d'abord les biens, puis votre sélection, ensuite seulement le document.</li>
+      <li><strong>Situer le prix avec Academia ACM.</strong> Notre outil maison place le bien face à ses concurrents et suit l'écart entre le prix voulu par le vendeur et le prix du marché.</li>
+      <li><strong>Produire le bilan de commercialisation.</strong> Un document visuel, en cinq parties&nbsp;: les actions menées pour le vendeur, son projet, le marché aujourd'hui avec un bouton vers chaque annonce, les retours des acheteurs, la préconisation de prix en net vendeur. Aux couleurs de l'agence.</li>
+      <li><strong>Garder la recette dans un projet.</strong> Une fois satisfait, dans la même conversation, demandez&nbsp;: «&nbsp;Donne-moi le prompt parfait que j'aurais dû utiliser dès le départ pour arriver à ce résultat.&nbsp;» Collez la réponse dans les instructions d'un projet ChatGPT. Au mandat suivant, vous déposez la fiche commerciale et le bilan se refait.</li>
+      <li><strong>Mener le rendez-vous.</strong> D'abord le projet du vendeur, avec la question qui le fait réfléchir&nbsp;: «&nbsp;Que se passe-t-il pour vous si le bien n'est pas vendu à cette date&nbsp;?&nbsp;» Puis les concurrents, les actions, les retours d'acheteurs, et le prix, clairement. Dès que le vendeur accepte, vous n'ajoutez rien&nbsp;: vous sortez l'avenant.</li>
+    </ol>
+    <p>Pour poser le bon prix dès l'estimation, lisez notre guide <a class="lien-texte" href="/ia-estimation-immobiliere/">estimation immobilière avec l'IA</a>. Si votre vendeur a signé ailleurs, plus cher, voyez <a class="lien-texte" href="/vendeur-parti-trop-cher-reprendre-mandat/">comment reprendre le mandat</a>.</p>
+  </div>
+  <div class="bloc">
+    <h2>Ce que vous gagnez</h2>
+    <ul class="points">
+      <li><strong>Un bilan prêt à présenter</strong> sans recopier les annonces une par une&nbsp;: une fois le projet en place, la fiche commerciale suffit pour le refaire.</li>
+      <li><strong>Un vendeur qui décide sur des faits</strong>, et non contre votre avis.</li>
+      <li><strong>Un rendez-vous à tenir sur tous vos mandats</strong>&nbsp;: il mène à un prix réaliste, ou au passage d'un mandat simple en exclusif.</li>
+    </ul>
+  </div>
+''' + prompt_bloc("Prompt gratuit : le bilan de commercialisation", """Rôle : tu es l'assistant d'un conseiller immobilier qui prépare un rendez-vous de baisse de prix avec son vendeur.
+Contexte : bien = [TYPE, SURFACE, SECTEUR, ATOUTS ET DÉFAUTS], en vente depuis [DURÉE] à [PRIX AFFICHÉ HONORAIRES INCLUS], [NOMBRE] visites, [NOMBRE] offres. Projet du vendeur : [PROJET ET ÉCHÉANCE, SANS NOM]. Actions menées : [DIFFUSIONS, PHOTOS, VISITES, RELANCES]. Retours des acheteurs, sans nom : [RETOURS DE VISITE]. Biens concurrents que j'ai retenus : [LIEN, SURFACE, PRIX ET ATOUTS DE CHAQUE BIEN]. Ma préconisation : [NOUVEAU PRIX NET VENDEUR ET HONORAIRES].
+Tâche : prépare un bilan de commercialisation à présenter en face à face. N'invente aucune donnée, ne dénigre aucun bien ni aucun confrère, et ne cite les défauts du bien qu'à travers les retours des acheteurs : un point positif, une réserve, une comparaison.
+Format : 5 parties courtes, en points et non en phrases : 1. Les actions menées. 2. Le projet du vendeur. 3. Le marché aujourd'hui, un bien par ligne avec son lien. 4. Ce que disent les acheteurs. 5. La préconisation de prix. Puis, à part et pour moi seul : la question à poser sur l'échéance du projet, et 3 objections probables du vendeur avec une réponse pour chacune.""") + '''
+  <div class="bloc">
+    <h2>Erreurs fréquentes et règles à respecter</h2>
+    <ul class="points">
+      <li><strong>Envoyer le bilan au lieu de le présenter.</strong> Le document appuie votre discours, il ne le remplace pas.</li>
+      <li><strong>Lister vous-même les défauts du bien.</strong> Le vendeur défend son bien. Laissez parler le marché et les acheteurs.</li>
+      <li><strong>Noyer le prix sous les qualités du bien.</strong> Le vendeur attend le chiffre&nbsp;: déroulez le marché, puis donnez-le clairement.</li>
+      <li><strong>En rajouter après l'accord.</strong> «&nbsp;Vous faites une super affaire&nbsp;» est la phrase de trop, celle qui fait douter.</li>
+      <li><strong>Confondre prix affichés et prix de vente.</strong> Les annonces concurrentes montrent ce que voit l'acquéreur. Les ventes réelles disent à quel prix le marché a conclu. Présentez les deux sans les mélanger.</li>
+      <li><strong>Copier les photos des annonces concurrentes.</strong> Elles ne vous appartiennent pas&nbsp;: montrez chaque bien par le lien de son annonce.</li>
+      <li><strong>Mettre des données personnelles dans l'IA.</strong> Ni le nom du vendeur ni celui des acheteurs. Les retours de visite portent sur le bien, jamais sur le voisinage ou ses habitants.</li>
+      <li><strong>Changer le prix sans écrit.</strong> Le nouveau prix se formalise par un avenant au mandat signé par le vendeur. L'annonce est ensuite mise à jour partout, avec les honoraires et les mentions obligatoires, DPE compris.</li>
+    </ul>
+  </div>
+''' + formation_bloc("Le rendez-vous de baisse de prix est travaillé dans nos formations IA, en atelier sur vos propres mandats&nbsp;: analyse comparative avec ChatGPT et Academia ACM, bilan de commercialisation, projet réutilisable et jeux de rôle face au vendeur.") + '\n' + AUTRES + '\n' + GARANTIES,
+ [("Faut-il envoyer l'analyse comparative au vendeur par e-mail&nbsp;?", "Non. Envoyée seule, elle reste souvent sans réponse. Appelez le vendeur pour fixer un rendez-vous et présentez-la en face à face : c'est là que la décision se prend."),
+  ("Faut-il demander le document final à l'IA dès le départ&nbsp;?", "Non. L'IA travaille mieux par étapes : elle sort d'abord les biens concurrents, vous faites votre sélection, puis vous lui demandez le document avec une structure précise."),
+  ("L'IA me propose des biens plus chers que le mien. Que faire&nbsp;?", "Lui rappeler l'objectif : montrer à votre vendeur ce que l'acquéreur trouve au même prix, avec de meilleurs atouts. Elle ignore l'état intérieur, le vis-à-vis ou le bruit : c'est vous qui jugez ce qui est comparable."),
+  ("Comment refaire le même document pour un autre mandat&nbsp;?", "Dans la conversation où vous avez obtenu le bon résultat, demandez à l'IA le prompt qui l'aurait produit du premier coup. Collez-le dans les instructions d'un projet : il suffira ensuite d'y déposer la fiche commerciale du bien suivant."),
+  ("Comment parler des défauts du bien sans vexer le vendeur&nbsp;?", "Par les retours des acheteurs, avec la règle des trois C : un point positif, une réserve, une comparaison avec un bien au même prix. Le constat vient du marché, pas de vous."),
+  ("Que faire quand le vendeur accepte la baisse&nbsp;?", "Ne plus argumenter. Vous faites signer l'avenant au mandat, vous mettez l'annonce à jour et vous continuez à rendre compte des visites.")])
+
 
 # ================================================================ Rubrique Guides (/guides/)
 # Liste tous les guides, rangés par étape du métier. Pour ajouter un guide : l'écrire avec ecrire() plus haut,
 # l'inscrire dans GUIDES (date) et dans une rubrique ci-dessous.
 RUBRIQUES = [
     ('Prospection', ['prospecter-avec-le-dpe/', 'prospection-immobiliere-sans-pige/', 'ia-prospection-immobiliere/']),
-    ('Estimation et prix', ['vendeur-parti-trop-cher-reprendre-mandat/', 'ia-estimation-immobiliere/']),
+    ('Estimation et prix', ['vendeur-parti-trop-cher-reprendre-mandat/', 'ia-estimation-immobiliere/', 'convaincre-vendeur-baisser-prix/']),
     ('Mandat et annonce', ['ia-mandat-exclusif/', 'ia-annonce-immobiliere/']),
     ('Acquéreurs', ['pv-assemblee-generale-gemini-notebook/', 'ia-decouverte-acquereur/', 'ia-visite-immobiliere/', 'ia-negociation-immobiliere/']),
     ('Financement', ['financement-formation-auto-entrepreneur/']),
@@ -2272,6 +2346,7 @@ SITUATIONS = {
     'ia-prospection-immobiliere/': "Je veux devenir l'expert de mon quartier",
     'vendeur-parti-trop-cher-reprendre-mandat/': "Mon vendeur a signé ailleurs, plus cher",
     'ia-estimation-immobiliere/': "Mon vendeur trouve mon estimation trop basse",
+    'convaincre-vendeur-baisser-prix/': "Mon bien ne se vend pas, je dois parler prix au vendeur",
     'ia-mandat-exclusif/': "Je veux rentrer plus d'exclusifs",
     'ia-annonce-immobiliere/': "Mes annonces me prennent un temps fou",
     'pv-assemblee-generale-gemini-notebook/': "Mon acquéreur me questionne sur la copro",
@@ -2286,6 +2361,7 @@ PROMESSES = {
     'ia-prospection-immobiliere/': "Une routine de prospection en 45 minutes",
     'vendeur-parti-trop-cher-reprendre-mandat/': "Garder le lien, reprendre le mandat au bon prix",
     'ia-estimation-immobiliere/': "Un avis de valeur argumenté, prêt à présenter",
+    'convaincre-vendeur-baisser-prix/': "Le marché parle prix à votre place",
     'ia-mandat-exclusif/': "Préparer le R1 : 45 min → 10 min",
     'ia-annonce-immobiliere/': "Une annonce rédigée en 5 minutes",
     'pv-assemblee-generale-gemini-notebook/': "Une synthèse de copro vérifiable pour l'acquéreur",
