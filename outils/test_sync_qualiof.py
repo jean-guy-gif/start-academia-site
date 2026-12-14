@@ -1,6 +1,7 @@
 """Tests hors ligne. Les tests de publication utilisent exclusivement des dépôts Git temporaires."""
 from contextlib import redirect_stderr, redirect_stdout
 import copy
+from datetime import timedelta
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
@@ -20,7 +21,8 @@ from approbations_qualiof import REGISTRE, empreinte
 from course_jsonld import mentions_cours, noeud_cours
 from fiches_map import FICHES
 from qualiof_mapping import CODE_VERS_SLUG_SITE
-from sitemap_lastmod import jour_paris, lire_sitemap, serialiser
+from indexnow import projection
+from sitemap_lastmod import arbre_git, jour_paris, lire_sitemap, serialiser
 import urllib.error
 
 import sync_qualiof as sync
@@ -50,7 +52,7 @@ def reponses():
             programme.setdefault(champ, valeur)
     return {
         'programmes': {k: v for k, v in copie.items() if k != 'indicateurs'},
-        'indicateurs': {'version': '1', **copie['indicateurs']},
+        'indicateurs': {'version': '1', 'methode': copie['methodeIndicateurs'], **copie['indicateurs']},
     }
 
 
@@ -334,7 +336,7 @@ class Publication(unittest.TestCase):
         for relatif in ('outils', 'data'):
             shutil.copytree(RACINE / relatif, cls.modele / relatif,
                             ignore=shutil.ignore_patterns('__pycache__'))
-        for fichier in (*RACINE.glob('**/index.html'), *RACINE.glob('*.js'), RACINE / '404.html', RACINE / 'sitemap.xml', RACINE / '.gitignore'):
+        for fichier in (*RACINE.glob('**/index.html'), *RACINE.glob('*.js'), *(RACINE / nom for nom in ('404.html', 'sitemap.xml', '.gitignore', 'vercel.json', 'robots.txt'))):
             cible = cls.modele / fichier.relative_to(RACINE)
             cible.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(fichier, cible)
@@ -378,7 +380,7 @@ class Publication(unittest.TestCase):
         git(depot, 'push', 'origin', 'main')
         return version
 
-    def lancer(self, confirmations='', *, historique=False):
+    def lancer(self, confirmations='', *, historique=False, date_preparation=None):
         cas = self
         lanceur = 'outils/publier_qualiof.sh'
         environnement = dict(os.environ)
@@ -387,7 +389,7 @@ class Publication(unittest.TestCase):
             lanceur.write_bytes(subprocess.check_output(['git', 'show', LANCEUR_HISTORIQUE], cwd=RACINE))
             environnement.pop('LASTMOD_DATE_PREPARATION', None)
         else:
-            environnement['LASTMOD_DATE_PREPARATION'] = jour_paris().isoformat()
+            environnement['LASTMOD_DATE_PREPARATION'] = (date_preparation or jour_paris()).isoformat()
 
         class API(BaseHTTPRequestHandler):
             def log_message(self, *args):
@@ -571,6 +573,7 @@ class Publication(unittest.TestCase):
         script = script[:script.index("if __name__ == '__main__':")] + (
             "if __name__ == '__main__':\n"
             "    pathlib.Path(sys.argv[2]).write_bytes(SORTIE.read_bytes())\n"
+            "    pathlib.Path(sys.argv[4]).write_text('complete\\n')\n"
         )
         base = self.edition(chemin, script)
         self.refuser_publication('export enrichi requis', base)
@@ -634,6 +637,173 @@ class Publication(unittest.TestCase):
         self.assertEqual(list(avant), list(apres))
         self.assertEqual(apres, {url: jour if url in ('/', '/resultats/') else date
                                   for url, date in avant.items()})
+
+    def verifier_publication_statistique(self, base, sortie):
+        self.assertIn('Publication statistique seule', sortie)
+        self.assertIn('Catalogue en attente d’approbation', sortie)
+        self.assertIn('HTML reconstruits à partir de la référence Git', sortie)
+        self.assertNotIn('--- pages.py', sortie)
+        self.assertNotIn('IndexNow : réponse', sortie)
+        self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), base)
+        _, avant = arbre_git(base, racine=self.distant)
+        _, apres = arbre_git('HEAD', racine=self.distant)
+        reference = json.loads(avant('data/qualiof.json'))
+        candidat = json.loads(apres('data/qualiof.json'))
+        self.assertEqual(candidat, sync.avec_agregats(reference, sync.projeter_agregats(self.donnees['indicateurs'])))
+        self.assertEqual(avant('formations/index.html'), apres('formations/index.html'))
+        self.assertEqual(avant('data/approbations-pedagogie-qualiof.json'),
+                         apres('data/approbations-pedagogie-qualiof.json'))
+        return projection(avant, apres, jour_paris())
+
+    def ajouter_programme_non_approuve(self, avec_apprenant):
+        programmes = self.donnees['programmes']['programmes']
+        nouveau = copy.deepcopy(next(p for p in programmes
+                                     if bool(p['indicateurs']['apprenantsFormes']) == avec_apprenant))
+        nouveau.update(code='TEST-A-RELIRE', slug='test-a-relire')
+        programmes.append(nouveau)
+        return nouveau
+
+    def verifier_ajout_en_attente(self, avec_apprenant):
+        base = self.normaliser_reference()
+        self.ajouter_programme_non_approuve(avec_apprenant)
+        agregats = self.donnees['indicateurs']
+        agregats['total']['apprenantsFormes'] += 1
+        agregats['parAnnee'][0]['apprenantsFormes'] += 1
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        urls, avant, apres = self.verifier_publication_statistique(base, sortie)
+        self.assertEqual(urls, {'/': 'modification', '/resultats/': 'modification'})
+        self.assertEqual(list(avant), list(apres))
+        self.assertEqual(apres, {url: jour_paris() if url in urls else date for url, date in avant.items()})
+        return self.tete()
+
+    def test_ajout_sans_apprenant_et_retour_au_parcours_complet(self):
+        base = self.verifier_ajout_en_attente(False)
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.assertIn('Statistiques inchangées', sortie)
+        self.assertEqual(self.tete(), base)
+        approbation = self.edition(REGISTRE.relative_to(RACINE), registre_fictif(self.donnees))
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.assertIn('Publication complète', sortie)
+        self.assertEqual(git(self.distant, 'rev-parse', 'HEAD^'), approbation)
+        self.assertIn('TEST-A-RELIRE', git(self.distant, 'show', 'HEAD:data/qualiof.json'))
+
+    def test_ajout_avec_apprenant(self):
+        self.verifier_ajout_en_attente(True)
+
+    def test_retrait_non_confirme_et_baisse_statistique(self):
+        base = self.normaliser_reference()
+        self.donnees['programmes']['programmes'].pop()
+        self.donnees['indicateurs']['total']['apprenantsFormes'] -= 1
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.assertIn('retraits autorisés', sortie)
+        self.verifier_publication_statistique(base, sortie)
+
+    def test_pedagogie_en_attente_note_et_recommandation_absentes_puis_retablies(self):
+        base = self.normaliser_reference()
+        self.donnees['programmes']['programmes'][0]['delaiAcces'] = 'Délai fictif à relire.'
+        sat = self.donnees['indicateurs']['total']['satisfaction']
+        anciennes_valeurs = sat.copy()
+        sat.update(note5=None, tauxRecommandation=None)
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.assertNotIn('Délai fictif à relire.', sortie)
+        self.verifier_publication_statistique(base, sortie)
+        marqueur = 'data-qualiof-bloc="tauxRecommandation"'
+        self.assertIn(f'{marqueur} hidden', git(self.distant, 'show', 'HEAD:resultats/index.html'))
+        note = 'data-qualiof-bloc="note5"'
+        self.assertIn(f'{note} hidden', git(self.distant, 'show', 'HEAD:formation-ia-nice/index.html'))
+        base = self.tete()
+        sat.update(anciennes_valeurs)
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.verifier_publication_statistique(base, sortie)
+        resultats = git(self.distant, 'show', 'HEAD:resultats/index.html')
+        self.assertIn(f'<div {marqueur}>', resultats)
+        self.assertNotIn(f'{marqueur} hidden', resultats)
+        self.assertNotIn(f'{note} hidden', git(self.distant, 'show', 'HEAD:formation-ia-nice/index.html'))
+        self.assertIn('class="surtitre">239 avis Google', resultats)
+
+    def test_methode_incompatible_ou_absente(self):
+        base = self.normaliser_reference()
+        self.ajouter_programme_non_approuve(True)
+        agregats = self.donnees['indicateurs']
+        agregats['total']['apprenantsFormes'] += 1
+        agregats['methode'] = 'Méthode différente.'
+        self.refuser_publication('méthode absente, incompatible ou non vérifiable', base)
+        del agregats['methode']
+        self.refuser_publication('méthode absente, incompatible ou non vérifiable', base)
+
+    def test_agregats_invalides_avec_programme_en_attente(self):
+        base = self.normaliser_reference()
+        self.ajouter_programme_non_approuve(True)
+        self.donnees['indicateurs']['parAnnee'][0]['apprenantsFormes'] = -1
+        self.refuser_publication('indicateurs.parAnnee #1.apprenantsFormes', base)
+
+    def test_programmes_invalides_avec_agregats_valides(self):
+        base = self.normaliser_reference()
+        self.donnees['programmes']['programmes'][0]['dureeHeures'] = -1
+        self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
+        self.refuser_publication('dureeHeures : nombre strictement positif attendu', base)
+
+    def test_erreur_technique_sans_repli(self):
+        base = self.edition('outils/sync_qualiof.py',
+                            (RACINE / 'outils/sync_qualiof.py').read_text().replace(
+                                '    valider(prog, ind)\n', '    raise RuntimeError("panne inconnue")\n', 1))
+        self.refuser_publication('panne inconnue', base)
+
+    def test_partiel_refuse_fuite_de_programme_tarif_ou_jsonld(self):
+        self.normaliser_reference()
+        self.ajouter_programme_non_approuve(True)
+        self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
+        fichier = 'outils/chiffres.py'
+        original = (RACINE / fichier).read_text()
+        substitutions = (
+            ("""
+export = json.loads(QUALIOF.read_text())
+export['programmes'][0]['dureeHeures'] += 1
+QUALIOF.write_text(json.dumps(export))
+""", 'export modifié hors des agrégats'),
+            ("""
+CATALOGUE.write_text(CATALOGUE.read_text().replace('42&nbsp;€', '777&nbsp;€', 1))
+""", 'HTML hors du périmètre'),
+            ("""
+CATALOGUE.write_text(CATALOGUE.read_text().replace('"numberOfItems":', '"numberOfItemsBis":', 1))
+""", 'HTML hors du périmètre'),
+        )
+        for code, attendu in substitutions:
+            with self.subTest(attendu=attendu, code=code):
+                base = self.edition(fichier, original + code)
+                self.refuser_publication(attendu, base)
+
+    def test_concurrence_statistique_repart_du_nouvel_export(self):
+        self.normaliser_reference()
+        self.ajouter_programme_non_approuve(True)
+        self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
+        editions = []
+        def pendant_extraction(endpoint):
+            if endpoint == 'indicateurs' and not editions:
+                editions.append(self.edition('editorial.txt', 'édition conservée\n'))
+                self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
+        self.evenement = pendant_extraction
+        self.requetes.clear()
+        code, sortie = self.lancer()
+        self.assertEqual(code, 0, sortie)
+        self.assertIn('Main a changé', sortie)
+        self.verifier_publication_statistique(editions[0], sortie)
+        self.assertEqual(self.requetes, ['programmes', 'indicateurs'] * 2)
+
+    def test_date_statistique_perimee_a_paris(self):
+        base = self.normaliser_reference()
+        self.ajouter_programme_non_approuve(True)
+        self.donnees['indicateurs']['total']['apprenantsFormes'] += 1
+        code, sortie = self.lancer(date_preparation=jour_paris() - timedelta(days=1))
+        self.assertNotEqual(code, 0, sortie)
+        self.assertIn('Date de préparation périmée pour publication en Europe/Paris', sortie)
+        self.assertEqual(self.tete(), base)
 
     def test_api_echec_sans_generation(self):
         del self.donnees['indicateurs']

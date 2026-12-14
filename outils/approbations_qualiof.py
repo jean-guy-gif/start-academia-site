@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import sys
 
-from sync_qualiof import CHAMPS_PEDAGOGIQUES, Invalide, PEDAGOGIE_VERSION, RACINE, SORTIE, lire_export, lire_json
+from sync_qualiof import CHAMPS_PEDAGOGIQUES, Invalide, PEDAGOGIE_VERSION, RACINE, RelectureRequise, SORTIE, lire_export, lire_json
 
 
 REGISTRE = RACINE / 'data' / 'approbations-pedagogie-qualiof.json'
@@ -32,7 +32,7 @@ def verifier_approbations(export, chemin=REGISTRE):
     if programmes.keys() != codes:
         ajouts = ', '.join(sorted(codes - programmes.keys()))
         retraits = ', '.join(sorted(programmes.keys() - codes))
-        raise Invalide(f'approbations QualiOF : périmètre à approuver (ajouts : {ajouts or "aucun"}, '
+        raise RelectureRequise(f'approbations QualiOF : périmètre à approuver (ajouts : {ajouts or "aucun"}, '
                        f'retraits : {retraits or "aucun"})')
     for programme in export['programmes']:
         code = programme['code']
@@ -51,7 +51,7 @@ def verifier_approbations(export, chemin=REGISTRE):
             if not valide:
                 raise Invalide(f'approbations QualiOF : provenance invalide pour {code}.{champ}')
             if entree['sha256'] != empreinte(code, champ, programme.get(champ)):
-                raise Invalide(f'approbations QualiOF : valeur non approuvée pour {code}.{champ}')
+                raise RelectureRequise(f'approbations QualiOF : valeur non approuvée pour {code}.{champ}')
 
 
 if __name__ == '__main__':

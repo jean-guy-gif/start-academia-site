@@ -17,9 +17,11 @@ from formations import catalogue
 from pedagogie_qualiof import LIBELLES
 from sitemap_lastmod import (
     arbre_candidat, arbre_git, comparer_sitemaps, date_du_commit, date_valide,
-    dates_attendues, dates_rattrapage, git, jour_paris, lire_sitemap, verifier_dates,
+    dates_attendues, dates_rattrapage, git, jour_paris, lire_sitemap, serialiser, verifier_dates,
 )
-from sync_qualiof import Invalide, horodatage, lire_export
+from sync_qualiof import (
+    Invalide, avec_agregats, horodatage, lire_export, projeter_agregats, valider_export,
+)
 
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -69,8 +71,11 @@ class CatalogueHTML(HTMLParser):
             self.cartes[ident] = (float(attrs['data-heures']), int(attrs['data-appr']))
 
 
+BALISAGE_JSONLD = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
+
+
 def objets_jsonld(contenu):
-    for bloc in re.findall(r'<script type="application/ld\+json">(.*?)</script>', contenu, re.S):
+    for bloc in BALISAGE_JSONLD.findall(contenu):
         doc = json.loads(bloc)
         yield from doc.get('@graph', [doc])
 
@@ -146,7 +151,7 @@ def verifier_fiche(contenu, slug, fiche, cours):
         verifier_faq(contenu, objets, texte(QUESTION_MODALITE), attendu)
 
 
-def verifier_lastmod(base=None, date_preparation=None, rattrapage=False):
+def verifier_lastmod(base=None, date_preparation=None, rattrapage=False, *, statistiques_seules=False):
     """Compare le worktree généré à son HEAD, ou un commit à sa base explicite."""
     maintenant = jour_paris()
     sha, lire_avant = arbre_git(base or 'HEAD', racine=RACINE)
@@ -162,7 +167,7 @@ def verifier_lastmod(base=None, date_preparation=None, rattrapage=False):
         _, lire_apres = arbre_candidat(racine=RACINE)
 
     ancienne, nouvelle, modifies = comparer_sitemaps(lire_avant, lire_apres, maintenant)
-    if not base and list(ancienne) != list(nouvelle):
+    if (not base or statistiques_seules) and list(ancienne) != list(nouvelle):
         raise ValueError('La synchronisation doit conserver les URL du sitemap et leur ordre')
     if rattrapage:
         attendues = dates_rattrapage(sha, ancienne, nouvelle, modifies, maintenant, racine=RACINE)
@@ -175,12 +180,52 @@ def verifier_lastmod(base=None, date_preparation=None, rattrapage=False):
         preparation = date_valide(date_preparation, maintenant) if date_preparation else None
         attendues = dates_attendues(ancienne, nouvelle, modifies, preparation, maintenant, publication=True)
     verifier_dates(nouvelle, attendues)
+    if statistiques_seules:
+        attendu = lire_avant('sitemap.xml') if ancienne == attendues else serialiser(attendues)
+        if lire_apres('sitemap.xml') != attendu:
+            raise ValueError('sitemap : modification hors des dates attendues')
     print(f'lastmod : {len(nouvelle)} URL, {len(modifies)} mises à jour significatives vérifiées.')
 
 
-def verifier(base=None, date_preparation=None, rattrapage=False):
+def verifier_statistiques_seules(export, base):
+    """Reconstruit les fichiers autorisés depuis la référence Git et les agrégats candidats."""
+    sha, lire_avant = arbre_git(base or 'HEAD', racine=RACINE)
+    reference = json.loads(lire_avant('data/qualiof.json'))
+    valider_export(reference)
+    attendu = avec_agregats(reference, projeter_agregats(export['indicateurs']))
+    if json.dumps(export, sort_keys=True) != json.dumps(attendu, sort_keys=True):
+        raise Invalide('statistiques seules : export modifié hors des agrégats autorisés')
+
+    racine, lire_apres = arbre_candidat(racine=RACINE)
+    autorises = {'data/qualiof.json', 'sitemap.xml'}
+    compteurs = valeurs(attendu['indicateurs']['total'])
+    for fichier in git('ls-tree', '-r', '-z', '--name-only', sha, racine=RACINE).decode().split('\0'):
+        chemin = Path(fichier)
+        if chemin.name != 'index.html' or set(chemin.parts) & {'outils', 'data', 'node_modules'}:
+            continue
+        reference_html = lire_avant(fichier).decode()
+        page = reference_html
+        for champ, valeur in compteurs.items():
+            page, _ = appliquer(page, champ, valeur)
+        if (lire_apres(fichier) != page.encode()
+                or BALISAGE_JSONLD.findall(page) != BALISAGE_JSONLD.findall(reference_html)):
+            raise Invalide(f'statistiques seules : HTML hors du périmètre autorisé ({fichier})')
+        autorises.add(fichier)
+
+    modifies = git('diff', '--name-only', '--no-renames', '-z', sha, '--', racine=racine)
+    nouveaux = git('ls-files', '--others', '--exclude-standard', '-z', racine=racine)
+    chemins = {f for liste in (modifies, nouveaux) for f in liste.decode().split('\0') if f}
+    structure = git('diff', '--summary', '--no-renames', sha, '--', racine=racine)
+    if chemins - autorises or structure:
+        raise Invalide('statistiques seules : fichiers ou modes modifiés hors périmètre')
+    print('Statistiques seules : export et HTML reconstruits à partir de la référence Git.')
+
+
+def verifier(base=None, date_preparation=None, rattrapage=False, *, statistiques_seules=False):
     export = lire_export()
     verifier_approbations(export)
+    if statistiques_seules:
+        verifier_statistiques_seules(export, base)
     fiches, _ = catalogue()
     attendu = {f['id']: (f['heures'], f['ind']['apprenantsFormes']) for f in fiches}
     if len(attendu) != len(fiches):
@@ -270,7 +315,7 @@ def verifier(base=None, date_preparation=None, rattrapage=False):
             if appliquer(contenu, champ, valeur)[0] != contenu:
                 raise Invalide(f'statistiques : valeur {champ} non synchronisée')
     try:
-        verifier_lastmod(base, date_preparation, rattrapage)
+        verifier_lastmod(base, date_preparation, rattrapage, statistiques_seules=statistiques_seules)
     except (OSError, ValueError, TypeError, ET.ParseError, subprocess.CalledProcessError) as erreur:
         raise Invalide(f'lastmod : {erreur}') from erreur
     print(f'{horodatage()} · contrôle du candidat · {len(export["programmes"])} programmes, '
@@ -284,11 +329,16 @@ def main():
     contexte.add_argument('--date-preparation', help='Date de préparation du worktree en Europe/Paris')
     parser.add_argument('--autoriser-rattrapage-20261208', action='store_true',
                         help='Vérifier le rattrapage historique attesté sur sa base exacte')
+    parser.add_argument('--statistiques-seules', action='store_true',
+                        help='Prouver que seuls les agrégats, leur HTML et leurs dates ont changé')
     args = parser.parse_args()
     if args.autoriser_rattrapage_20261208 and not args.base:
         parser.error('Le rattrapage historique exige une base Git explicite.')
+    if args.statistiques_seules and args.autoriser_rattrapage_20261208:
+        parser.error('Le rattrapage historique est incompatible avec une publication statistique.')
     try:
-        verifier(args.base, args.date_preparation, args.autoriser_rattrapage_20261208)
+        verifier(args.base, args.date_preparation, args.autoriser_rattrapage_20261208,
+                 statistiques_seules=args.statistiques_seules)
     except Invalide as erreur:
         sys.exit(f'{horodatage()} · contrôle du candidat · {erreur}.')
     except (OSError, ValueError, KeyError, TypeError, ET.ParseError):

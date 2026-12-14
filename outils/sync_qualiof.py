@@ -46,6 +46,10 @@ class Invalide(Exception):
     pass
 
 
+class RelectureRequise(Invalide):
+    """Le périmètre pédagogique exige une décision humaine."""
+
+
 def horodatage():
     return datetime.now(timezone.utc).isoformat(timespec='seconds')
 
@@ -157,6 +161,12 @@ def valider(prog, ind):
             raise Invalide(f'{nom}.modalite : code v1 reconnu et libellé attendus')
         valider_indicateurs(p.get('indicateurs'), nom)
 
+    valider_agregats(ind)
+
+
+def valider_agregats(ind):
+    if not isinstance(ind, dict) or ind.get('version') != '1':
+        raise Invalide('indicateurs : objet de version 1 attendu')
     valider_indicateurs(ind.get('total'), 'indicateurs.total')
     annees = ind.get('parAnnee')
     if not isinstance(annees, list):
@@ -221,11 +231,20 @@ def normaliser(prog, ind):
         PEDAGOGIE_VERSION: 1,
         'methodeIndicateurs': prog.get('methodeIndicateurs') or ind.get('methode'),
         'programmes': programmes,
-        'indicateurs': {
-            'total': indicateurs_publics(ind['total']),
-            'parAnnee': [{'annee': a['annee'], **indicateurs_publics(a)} for a in ind['parAnnee']],
-        },
+        'indicateurs': projeter_agregats(ind),
     }
+
+
+def projeter_agregats(ind):
+    return {
+        'total': indicateurs_publics(ind['total']),
+        'parAnnee': [{'annee': a['annee'], **indicateurs_publics(a)} for a in ind['parAnnee']],
+    }
+
+
+def avec_agregats(reference, agregats):
+    return {**reference, 'indicateurs': {**reference['indicateurs'],
+                                        'total': agregats['total'], 'parAnnee': agregats['parAnnee']}}
 
 
 def verifier_coordonnees(valeur):
@@ -278,7 +297,8 @@ def comparer(avant, apres, retraits_confirmes):
     if retraits != retraits_confirmes:
         non_confirmes = ', '.join(sorted(retraits - retraits_confirmes))
         sans_objet = ', '.join(sorted(retraits_confirmes - retraits))
-        raise Invalide('écart avec la liste exacte des retraits autorisés'
+        erreur = Invalide if sans_objet else RelectureRequise
+        raise erreur('écart avec la liste exacte des retraits autorisés'
                        + (f' ; à confirmer : {non_confirmes}' if non_confirmes else '')
                        + (f' ; confirmations sans objet : {sans_objet}' if sans_objet else ''))
     total_avant, total_apres = avant['indicateurs']['total'], apres['indicateurs']['total']
@@ -307,11 +327,37 @@ def comparer(avant, apres, retraits_confirmes):
         print(f'sync CaliOF : {len(annees_avant - annees_apres)} année(s) ne sont plus renvoyées.')
 
 
+def preparer_export(avant, prog, ind, confirme):
+    valider(prog, ind)
+    export = normaliser(prog, ind)
+    valider_export(export)
+    sources = {p['code']: p for p in prog['programmes']}
+    for i, programme in enumerate(export['programmes'], start=1):
+        attendu = donnees_pedagogiques(sources[programme['code']], f'programme #{i}')
+        if {champ: programme.get(champ) for champ in CHAMPS_PEDAGOGIQUES} != attendu:
+            raise Invalide(f'programme #{i} : discordance pédagogique entre API et export')
+    comparer(avant, export, confirme)
+    return export
+
+
+def preparer_agregats(avant, ind):
+    valider_agregats(ind)
+    methode = ind.get('methode')
+    reference = avant.get('methodeIndicateurs')
+    if not texte(methode) or not texte(reference) or methode.split() != reference.split():
+        raise Invalide('indicateurs : méthode absente, incompatible ou non vérifiable')
+    export = avec_agregats(avant, projeter_agregats(ind))
+    valider_export(export)
+    return export
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fixture', type=pathlib.Path, help='Réponses locales, sans appel API')
     parser.add_argument('--sortie', type=pathlib.Path, default=SORTIE, help='Fichier export candidat')
     parser.add_argument('--retraits-confirmes', default='', help='Codes exacts des retraits validés, séparés par des virgules')
+    parser.add_argument('--mode-publication', type=pathlib.Path,
+                        help='Autoriser les agrégats seuls après refus de relecture et consigner le périmètre')
     args = parser.parse_args()
     recus = 'inconnu'
     etape = 'référence versionnée'
@@ -334,15 +380,23 @@ def main():
         if not args.fixture:
             ind = lire_api('indicateurs', version_cache)
         etape = 'validation et comparaison'
-        valider(prog, ind)
-        export = normaliser(prog, ind)
-        valider_export(export)
-        sources = {p['code']: p for p in prog['programmes']}
-        for i, programme in enumerate(export['programmes'], start=1):
-            attendu = donnees_pedagogiques(sources[programme['code']], f'programme #{i}')
-            if {champ: programme.get(champ) for champ in CHAMPS_PEDAGOGIQUES} != attendu:
-                raise Invalide(f'programme #{i} : discordance pédagogique entre API et export')
-        comparer(avant, export, confirme)
+        mode = 'complete'
+        motif = ''
+        if args.mode_publication:
+            from approbations_qualiof import verifier_approbations
+        try:
+            export = preparer_export(avant, prog, ind, confirme)
+            if args.mode_publication:
+                verifier_approbations(export)
+        except RelectureRequise as erreur:
+            if not args.mode_publication:
+                raise
+            motif = str(erreur)
+            print(f'Catalogue en attente d’approbation : {motif}.')
+            etape = 'validation des agrégats indépendants'
+            verifier_approbations(avant)
+            export = preparer_agregats(avant, ind)
+            mode = 'statistiques'
         etape = 'écriture du candidat'
         contenu = json.dumps(export, ensure_ascii=False, indent=2, sort_keys=True) + '\n'
         with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=args.sortie.parent,
@@ -354,15 +408,22 @@ def main():
                 tmp.replace(args.sortie)
             finally:
                 tmp.unlink(missing_ok=True)
+        if args.mode_publication:
+            args.mode_publication.write_text(f'{mode}\n{motif}\n', encoding='utf-8')
     except (Invalide, OSError, RecursionError) as erreur:
         detail = str(erreur) if isinstance(erreur, Invalide) else 'traitement local impossible'
-        print(f'{horodatage()} · sync CaliOF · {etape} · programmes reçus : {recus} · {detail}. '
-              'Aucune publication par cette tentative. Vérifier la source ou la référence, puis relancer.',
-              file=sys.stderr)
+        message = (f'{horodatage()} · sync CaliOF · {etape} · programmes reçus : {recus} · {detail}. '
+                   'Aucune publication par cette tentative. Vérifier la source ou la référence, puis relancer.')
+        print(message, file=sys.stderr)
+        if args.mode_publication and (resume := os.environ.get('GITHUB_STEP_SUMMARY')):
+            with open(resume, 'a', encoding='utf-8') as fichier:
+                fichier.write(message + '\n\n')
         return 1
     print(f'{horodatage()} · sync CaliOF · export validé · programmes reçus : {recus}.')
     return 0
 
 
 if __name__ == '__main__':
+    # Le vérificateur des approbations doit partager les mêmes classes d’erreur.
+    sys.modules['sync_qualiof'] = sys.modules[__name__]
     sys.exit(main())
