@@ -96,6 +96,7 @@ GUIDES = {
     'ia-negociation-immobiliere/': ('2026-11-12', 'jg'),
     'financement-formation-auto-entrepreneur/': ('2026-11-28', 'lm'),
     'convaincre-vendeur-baisser-prix/': ('2026-12-14', 'lm'),
+    'suivi-vendeur-immobilier/': ('2026-12-21', 'jg'),
 }
 # Capture d'un outil maison cité dans le guide : (fichier dans /img, largeur, hauteur, description, légende).
 # Elle est insérée après la première liste numérotée du guide (la méthode).
@@ -2325,6 +2326,83 @@ Format : 5 parties courtes, en points et non en phrases : 1. Les actions menées
   ("Comment parler des défauts du bien sans vexer le vendeur&nbsp;?", "Par les retours des acheteurs, avec la règle des trois C : un point positif, une réserve, une comparaison avec un bien au même prix. Le constat vient du marché, pas de vous."),
   ("Que faire quand le vendeur accepte la baisse&nbsp;?", "Ne plus argumenter. Vous faites signer l'avenant au mandat, vous mettez l'annonce à jour et vous continuez à rendre compte des visites.")])
 
+# ---------------------------------------------------------------- Guide : le suivi vendeur après la signature du mandat
+# Source : formation « IA, prospection et suivi des mandats » du 16 décembre 2026 (partie suivi vendeur et projets ChatGPT).
+ecrire('suivi-vendeur-immobilier/',
+ "Suivi vendeur immobilier avec l'IA | Start Academia",
+ "Mandat signé, et après ? Rendez compte au vendeur de chaque action avec un projet IA par vendeur : point de la semaine, bilan en rendez-vous. Prompt gratuit.",
+ "Faire le suivi de son vendeur avec l'IA.",
+ "Jusqu'à la signature du mandat, vous êtes partout. Ensuite, le vendeur n'entend parler de vous que lorsqu'il se passe quelque chose. Le suivi se gagne en montrant ce que vous faites, pas seulement ce que ça donne. L'IA garde la mémoire de chaque action&nbsp;; vous, vous reprenez les rendez-vous.",
+ '''  <div class="bloc">
+    <h2>Votre vendeur dit qu'il n'a pas de nouvelles. Que sait-il de votre travail&nbsp;?</h2>
+    <p>Souvent, presque rien. Il voit l'annonce, les visites quand il y en a, un e-mail de temps en temps. Le boîtage dans son quartier, la relance de votre fichier, la présentation aux confrères, l'annonce remontée sur les portails&nbsp;: il ne le sait pas. Pour lui, une fois le mandat signé, vous attendez que le téléphone sonne. C'est le point de départ travaillé en formation&nbsp;: rendre compte des actions, pas seulement des résultats.</p>
+  </div>
+  <div class="bloc">
+    <h2>Le cas en agence</h2>
+    <p>Le vendredi soir, un conseiller envoie à son vendeur un bel e-mail de suivi&nbsp;: statistiques, marché, commentaires. Deux réponses possibles&nbsp;: un pouce levé, ou rien. Le vendeur a lu les premières lignes, compris où le conseiller voulait en venir, puis fait défiler jusqu'à «&nbsp;bon week-end&nbsp;». Le but de l'e-mail, se voir pour parler de la suite, n'est pas atteint.</p>
+    <p>Quand les semaines sont calmes, le même conseiller appelle et rassure&nbsp;: «&nbsp;C'est la période des fêtes.&nbsp;» Le vendeur entend qu'il a le temps, alors que chaque semaine passée loin du prix du marché lui coûte.</p>
+    <p class="preuve-texte">Le vendeur ne vous reproche pas l'absence d'offre. Il vous reproche de ne pas savoir ce que vous faites pour lui.</p>
+  </div>
+  <div class="bloc">
+    <h2>Les repères qu'on donne en formation</h2>
+    <ul class="points">
+      <li><strong>Rendre compte de l'action, pas seulement du résultat.</strong> «&nbsp;J'ai distribué des courriers dans votre quartier, relancé mon fichier d'acquéreurs, présenté votre bien aux confrères, remonté l'annonce&nbsp;: voici ce que chaque action a donné.&nbsp;» Quand tout a été fait et que rien ne vient, la discussion change de nature.</li>
+      <li><strong>Le prochain rendez-vous se fixe avant de partir.</strong> En quittant la signature du mandat, vous fixez le premier rendez-vous de suivi&nbsp;; en quittant celui-ci, le suivant. Appelé à l'improviste, le vendeur sait pourquoi vous voulez le voir, et il repousse.</li>
+      <li><strong>L'e-mail du vendredi, l'appel du lundi.</strong> «&nbsp;Vous avez bien reçu mon point de la semaine&nbsp;? Quelles sont vos questions&nbsp;?&nbsp;» L'e-mail informe, l'appel ouvre la discussion.</li>
+      <li><strong>Les retours de visite en trois C.</strong> Une caresse, un coup de poing, une comparaison. «&nbsp;L'acheteur a trouvé l'appartement très bien rénové. Il a regretté le vis-à-vis. Au même prix, il a trouvé un bien sans vis-à-vis.&nbsp;» Le constat vient de l'acheteur, pas de vous.</li>
+      <li><strong>Ne jamais laisser croire qu'une action va marcher.</strong> Une petite baisse de prix acceptée pour faire plaisir, puis rien ne se passe&nbsp;: le vendeur a fait un effort, et c'est votre relation qui en paie le prix. Si vous n'y croyez pas, dites-le, et revoyez-vous au rendez-vous suivant.</li>
+    </ul>
+  </div>
+  <div class="bloc">
+    <h2>La méthode classique, boostée à l'IA</h2>
+    <ol class="points numerotes">
+      <li><strong>Caler le suivi dès la signature.</strong> Au rendez-vous de mandat, vous présentez votre façon de suivre le dossier et vous fixez ensemble la fréquence des rendez-vous de suivi. Chacun les note dans son agenda. Pour un mandat exclusif, ces modalités s'écrivent dans le mandat (voir les règles plus bas).</li>
+      <li><strong>Ouvrir un projet par vendeur.</strong> Dans ChatGPT ou Claude, créez un projet pour chaque mandat. Nommez-le avec votre référence de mandat, le type de bien et le secteur, pas avec le nom du vendeur. Un seul projet pour tous vos vendeurs finit par mélanger les dossiers.</li>
+      <li><strong>Coller les instructions.</strong> Dans les paramètres du projet, collez le prompt gratuit plus bas&nbsp;: il dit à l'IA quoi faire quand vous dictez une action, une visite ou des statistiques. Ajoutez en source la fiche commerciale du bien et votre estimation, sans nom ni coordonnées.</li>
+      <li><strong>Dicter chaque action, sur le moment.</strong> Depuis votre téléphone, un message vocal dans le projet&nbsp;: la distribution de courriers et ce qu'elle a donné, la relance de votre fichier, l'annonce remontée, la publication sur les réseaux et ses réactions, la présentation aux confrères, chaque visite. Sans nom d'acquéreur. L'IA note et ne vous répond rien de plus.</li>
+      <li><strong>Le compte rendu de visite, tout de suite.</strong> En sortant de la visite, vous dictez&nbsp;; l'IA prépare le compte rendu au vendeur avec les trois C. Vous relisez, vous envoyez. Le détail est dans notre guide <a class="lien-texte" href="/ia-visite-immobiliere/">préparer et suivre une visite avec l'IA</a>.</li>
+      <li><strong>Le vendredi, le point de la semaine.</strong> Vous écrivez «&nbsp;point de la semaine&nbsp;»&nbsp;: l'IA reprend tout ce que vous avez dicté. Vous relisez, vous envoyez, et vous appelez le lundi.</li>
+      <li><strong>Avant chaque rendez-vous de suivi, le bilan.</strong> Vous écrivez «&nbsp;bilan&nbsp;»&nbsp;: l'IA sort le bilan de commercialisation depuis le début du mandat, en cartes. Collez-les dans <strong>Gamma</strong>&nbsp;: vous obtenez une présentation courte, que vous commentez face au vendeur, et qui se retouche plus vite que dans ChatGPT. Le dossier détaillé, vous le laissez à la fin.</li>
+      <li><strong>Faire décider.</strong> Après le bilan&nbsp;: «&nbsp;Maintenant, qu'est-ce qu'on fait&nbsp;?&nbsp;» S'il veut réfléchir&nbsp;: «&nbsp;À quoi, et combien de temps&nbsp;?&nbsp;» Puis vous fixez la date du prochain échange.</li>
+    </ol>
+    <p>Si le bilan pose la question du prix, lisez notre guide <a class="lien-texte" href="/convaincre-vendeur-baisser-prix/">convaincre un vendeur de baisser son prix</a>. Pour signer le mandat en exclusivité dès le départ, voyez <a class="lien-texte" href="/ia-mandat-exclusif/">rentrer un mandat exclusif avec l'IA</a>.</p>
+  </div>
+  <div class="bloc">
+    <h2>Ce que vous gagnez</h2>
+    <ul class="points">
+      <li><strong>Plus d'oubli.</strong> Ce que vous faites pour le vendeur est noté au moment où vous le faites, en quelques secondes de dictée, sans ouvrir de logiciel.</li>
+      <li><strong>Le compte rendu de visite en 1&nbsp;minute</strong>, dicté en sortant de la visite.</li>
+      <li><strong>Un vendeur qui voit votre travail chaque semaine</strong>, sans y passer votre vendredi soir.</li>
+      <li><strong>Des rendez-vous de suivi préparés.</strong> Le bilan sort du projet&nbsp;: vous ne reconstituez plus l'historique de mémoire.</li>
+      <li><strong>Des décisions prises en face à face</strong>, et non reportées d'e-mail en e-mail.</li>
+    </ul>
+  </div>
+''' + prompt_bloc("Prompt gratuit : les instructions du projet de suivi", """Rôle : tu es l'assistant de suivi de mandat d'un conseiller immobilier. Tu tiens le journal de ce mandat et tu prépares les comptes rendus au vendeur.
+Contexte : bien = [TYPE, SURFACE, SECTEUR], en vente à [PRIX AFFICHÉ HONORAIRES INCLUS] depuis le [DATE DE MISE EN VENTE]. Projet du vendeur : [MOTIF ET ÉCHÉANCE, SANS NOM NI DÉTAIL PERSONNEL]. Rendez-vous de suivi prévus : [DATES]. Signature des messages : [TON PRÉNOM ET TON AGENCE]. Je te dicte au fil de l'eau mes actions, mes visites et mes statistiques de diffusion, sans nom de vendeur ni d'acquéreur.
+Tâche : 1. Quand je te dicte une action, note-la avec sa date et son résultat, et réponds seulement « Noté ». 2. Quand je te dicte une visite, prépare le compte rendu au vendeur avec la règle des trois C : un point positif, une réserve, une comparaison. 3. Quand j'écris « point de la semaine », prépare l'e-mail du vendredi : les actions de la semaine, ce qu'elles ont donné, et une proposition d'appel lundi. 4. Quand j'écris « bilan », prépare le bilan de commercialisation depuis le début du mandat. N'invente rien : s'il manque une information, demande-la-moi. Aucun jugement sur les acquéreurs ni sur les habitants du quartier, aucun dénigrement de confrère.
+Format : comptes rendus et e-mails courts, en points, en vouvoyant le vendeur. Bilan en cartes, une idée par carte : 1. Le projet du vendeur. 2. Les actions menées et leurs résultats. 3. Les visites et ce qu'en disent les acheteurs. 4. Le marché aujourd'hui. 5. Les décisions à prendre ensemble. Puis, à part et pour moi seul : les 3 questions probables du vendeur, avec une réponse pour chacune.""") + '''
+  <div class="bloc">
+    <h2>Erreurs fréquentes et règles à respecter</h2>
+    <ul class="points">
+      <li><strong>Ne rendre compte que des résultats.</strong> Sans visite ni offre, le vendeur conclut qu'il ne se passe rien. Montrez les actions.</li>
+      <li><strong>Rassurer à tort.</strong> «&nbsp;C'est la période&nbsp;» repousse la décision et fait perdre du temps au vendeur.</li>
+      <li><strong>Envoyer le bilan au lieu de le présenter.</strong> Lu seul, un document chargé ne déclenche pas de décision. Présentez-le, puis laissez-le.</li>
+      <li><strong>Un seul projet pour tous les vendeurs.</strong> L'IA mélange les dossiers. Un vendeur, un projet.</li>
+      <li><strong>Laisser l'IA envoyer seule.</strong> Chaque compte rendu et chaque e-mail se relisent avant d'être envoyés&nbsp;: l'IA peut s'écarter de la consigne.</li>
+      <li><strong>Mettre des données personnelles dans l'IA.</strong> Ni nom, ni coordonnées, ni situation familiale ou professionnelle du vendeur&nbsp;; ni nom des acquéreurs. Le projet du vendeur se résume à son motif et à son échéance. Un rendez-vous ne s'enregistre qu'avec l'accord du client.</li>
+      <li><strong>Des retours de visite qui portent sur les personnes.</strong> Ils portent sur le bien, jamais sur le profil des acquéreurs ni sur les habitants du quartier.</li>
+      <li><strong>Mandat exclusif&nbsp;: ce que dit la loi.</strong> Lorsque le mandat comporte une clause d'exclusivité, il précise les actions que vous vous engagez à mener et la façon dont vous en rendez compte au vendeur, selon une fréquence fixée ensemble (loi Hoguet, modifiée par la loi ALUR). Le journal tenu dans votre projet vous aide à le faire.</li>
+      <li><strong>Changer le prix sans écrit.</strong> Un nouveau prix se formalise par un avenant au mandat signé par le vendeur, puis l'annonce est mise à jour partout, avec les honoraires et les mentions obligatoires, DPE compris.</li>
+    </ul>
+  </div>
+''' + formation_bloc("Le suivi vendeur est travaillé dans nos formations IA, en atelier sur vos propres mandats&nbsp;: projet par vendeur, instructions à coller, journal d'actions dicté, point de la semaine et bilan présenté en rendez-vous. Voir aussi la fiche <a class=\"lien-texte\" href=\"/formations/formation-ia-suivi-vendeur-annonces/\">Vendez mieux avec l'IA</a>.") + '\n' + AUTRES + '\n' + GARANTIES,
+ [("Un projet par vendeur ou un seul projet avec des sous-dossiers&nbsp;?", "Un projet par vendeur. Un projet commun finit par mélanger les dossiers. Pour vous y retrouver, nommez chaque projet avec votre référence de mandat, le type de bien et le secteur."),
+  ("Faut-il coller les instructions dans chaque projet&nbsp;?", "Oui, dans les paramètres de chaque projet, rubrique Instructions. Une fois votre texte prêt, le copier prend quelques secondes à chaque nouveau mandat."),
+  ("Que mettre dans les sources du projet&nbsp;?", "La fiche commerciale du bien et votre estimation, sans nom ni coordonnées du vendeur. Le reste, vous le dictez au fil de vos actions."),
+  ("Le vendeur me répond&nbsp;: «&nbsp;C'est vous qui l'avez estimé à ce prix-là.&nbsp;» Que dire&nbsp;?", "Qu'un prix d'estimation n'est pas un prix de positionnement. L'estimation s'appuie sur les ventes et les biens en vente à une date donnée ; depuis, la concurrence a bougé. Montrez où se situe le bien aujourd'hui face aux biens comparables : c'est son rang qui a changé."),
+  ("ChatGPT ou Gamma pour le bilan&nbsp;?", "Les deux. Le projet ChatGPT prépare le contenu à partir de tout ce que vous avez dicté ; Gamma le met en présentation et se retouche plus vite. ChatGPT seul suffit, avec quelques demandes de retouche en plus."),
+  ("Et si le vendeur veut réfléchir&nbsp;?", "Demandez-lui à quoi, et combien de temps. Puis fixez la date du prochain échange avant de partir. Au téléphone ou par e-mail, la décision se reporte ; en face à face, elle se prend.")])
+
 
 # ================================================================ Rubrique Guides (/guides/)
 # Liste tous les guides, rangés par étape du métier. Pour ajouter un guide : l'écrire avec ecrire() plus haut,
@@ -2332,7 +2410,7 @@ Format : 5 parties courtes, en points et non en phrases : 1. Les actions menées
 RUBRIQUES = [
     ('Prospection', ['prospecter-avec-le-dpe/', 'prospection-immobiliere-sans-pige/', 'ia-prospection-immobiliere/']),
     ('Estimation et prix', ['vendeur-parti-trop-cher-reprendre-mandat/', 'ia-estimation-immobiliere/', 'convaincre-vendeur-baisser-prix/']),
-    ('Mandat et annonce', ['ia-mandat-exclusif/', 'ia-annonce-immobiliere/']),
+    ('Mandat et annonce', ['ia-mandat-exclusif/', 'suivi-vendeur-immobilier/', 'ia-annonce-immobiliere/']),
     ('Acquéreurs', ['pv-assemblee-generale-gemini-notebook/', 'ia-decouverte-acquereur/', 'ia-visite-immobiliere/', 'ia-negociation-immobiliere/']),
     ('Financement', ['financement-formation-auto-entrepreneur/']),
 ]
@@ -2348,6 +2426,7 @@ SITUATIONS = {
     'ia-estimation-immobiliere/': "Mon vendeur trouve mon estimation trop basse",
     'convaincre-vendeur-baisser-prix/': "Mon bien ne se vend pas, je dois parler prix au vendeur",
     'ia-mandat-exclusif/': "Je veux rentrer plus d'exclusifs",
+    'suivi-vendeur-immobilier/': "Mon vendeur dit qu'il n'a pas de nouvelles",
     'ia-annonce-immobiliere/': "Mes annonces me prennent un temps fou",
     'pv-assemblee-generale-gemini-notebook/': "Mon acquéreur me questionne sur la copro",
     'ia-decouverte-acquereur/': "Mes acquéreurs ne savent pas ce qu'ils veulent",
@@ -2363,6 +2442,7 @@ PROMESSES = {
     'ia-estimation-immobiliere/': "Un avis de valeur argumenté, prêt à présenter",
     'convaincre-vendeur-baisser-prix/': "Le marché parle prix à votre place",
     'ia-mandat-exclusif/': "Préparer le R1 : 45 min → 10 min",
+    'suivi-vendeur-immobilier/': "Le vendeur voit tout ce que vous faites",
     'ia-annonce-immobiliere/': "Une annonce rédigée en 5 minutes",
     'pv-assemblee-generale-gemini-notebook/': "Une synthèse de copro vérifiable pour l'acquéreur",
     'ia-decouverte-acquereur/': "+50 % de transformation chez Mickael",
