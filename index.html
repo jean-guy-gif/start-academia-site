@@ -48,10 +48,10 @@
 <link rel="preconnect" href="https://apidf-preprod.cerema.fr" crossorigin>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "EducationalOrganization", "@id": "https://www.start-academia.fr/#organisation", "name": "Start Academia", "alternateName": ["Start Academy", "START ACADEMY"], "legalName": "START ACADEMY", "url": "https://www.start-academia.fr/", "logo": "https://www.start-academia.fr/img/icon.webp", "image": "https://www.start-academia.fr/img/og.jpg", "description": "Organisme de formation spécialisé en immobilier et en intelligence artificielle : formations IA et ChatGPT pour agents immobiliers, mandataires et agences, certifié Qualiopi.", "telephone": "+33610230060", "email": "info@start-academia.fr", "address": {"@type": "PostalAddress", "streetAddress": "12 avenue des Camélias", "postalCode": "06800", "addressLocality": "Cagnes-sur-Mer", "addressRegion": "Alpes-Maritimes", "addressCountry": "FR"}, "areaServed": [{"@type": "AdministrativeArea", "name": "Alpes-Maritimes"}, {"@type": "City", "name": "Nice"}, {"@type": "Country", "name": "France"}], "knowsAbout": ["Formation IA immobilier", "ChatGPT pour agents immobiliers", "Prospection immobilière", "Estimation immobilière", "Mandat exclusif", "Formation loi ALUR"], "hasCredential": {"@type": "EducationalOccupationalCredential", "name": "Certification Qualiopi — actions de formation", "url": "https://www.start-academia.fr/documents/certificat-qualiopi.pdf"}, "founder": [{"@type": "Person", "@id": "https://www.start-academia.fr/#jean-guy", "name": "Jean-Guy Ourmières", "jobTitle": "Co-dirigeant et formateur"}, {"@type": "Person", "@id": "https://www.start-academia.fr/#laurent", "name": "Laurent Marx", "jobTitle": "Co-dirigeant et formateur"}], "identifier": {"@type": "PropertyValue", "propertyID": "SIREN", "value": "951319094"}, "foundingDate": "2023", "sameAs": ["https://www.linkedin.com/company/start-academy-france", "https://www.google.com/maps?cid=14911917268621468356", "https://www.pagesjaunes.fr/pros/64211407", "https://www.facebook.com/p/Start-Academy-61567646864111/"]}, {"@type": "WebSite", "@id": "https://www.start-academia.fr/#site", "url": "https://www.start-academia.fr/", "name": "Start Academia", "alternateName": "Start Academy", "inLanguage": "fr-FR", "publisher": {"@id": "https://www.start-academia.fr/#organisation"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Combien coûte une formation ?", "acceptedAnswer": {"@type": "Answer", "text": "À partir de 42 € HT de l'heure. Chaque formation étant construite sur mesure, le tarif exact est établi sur devis après l'appel découverte. Selon votre statut, vous pouvez solliciter votre OPCO ou un fonds d’assurance formation comme l’AGEFICE ou le FIF PL. Toute prise en charge est soumise à l’accord du financeur. Découvrez vos possibilités de financement"}}, {"@type": "Question", "name": "Comment se passe le financement ?", "acceptedAnswer": {"@type": "Answer", "text": "Nous montons le dossier avec vous et vous indiquons les pièces à fournir à votre financeur. Le financeur décide de la prise en charge et de son montant. Estimer mon budget formation · Guide du financement pour les indépendants"}}, {"@type": "Question", "name": "Je débute avec l'IA, est-ce pour moi ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Chaque parcours existe en version débutant et en version avancée, avec un livret tactique pour chaque méthode."}}, {"@type": "Question", "name": "Où ont lieu les formations ?", "acceptedAnswer": {"@type": "Answer", "text": "Consultez la modalité indiquée sur la fiche de chaque programme. Pour les équipes des Alpes-Maritimes, voir aussi Formation IA à Nice et Formation immobilier à Nice."}}, {"@type": "Question", "name": "Est-ce que je garde les outils après la formation ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Nos outils maison restent à votre disposition après la formation. Ils sont aussi disponibles à part."}}, {"@type": "Question", "name": "Start Academy et Start Academia, c'est la même chose ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Start Academy est devenue Start Academia en 2026 : même société, même équipe, même certification Qualiopi. Seuls le nom et le site ont changé."}}]}]}</script>
 <style>
-#acm-studio{cursor:pointer;scroll-margin-top:96px}
+[data-demo-src]{cursor:pointer;scroll-margin-top:96px}
 .acm-watch{position:absolute;z-index:4;top:39%;left:58%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(48px,4.6vw,66px);aspect-ratio:1;border:2px solid #fff;border-radius:50%;background:#fe5500;color:#fff;box-shadow:0 6px 22px #080f4559;cursor:pointer;padding:0}
 .acm-watch svg{width:42%;height:auto;margin-left:5%}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){.acm-watch{transition:scale .2s,background .2s}#acm-studio:hover .acm-watch{scale:1.07;background:#ed4900}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.acm-watch{transition:scale .2s,background .2s}[data-demo-src]:hover .acm-watch{scale:1.07;background:#ed4900}}
 .acm-watch:focus-visible,#acm-player button:focus-visible{outline:3px solid #ff875c;outline-offset:3px}
 #acm-player{border:0;border-radius:15px;width:min(96vw,1600px,calc((96dvh - 48px) * 16 / 9));max-width:96vw;padding:0;background:#0e1234;color:white;margin:auto;box-shadow:0 30px 90px #0007}
 #acm-player::backdrop{background:#050827e8}
@@ -382,7 +382,7 @@ html:has(#acm-player[open]){overflow:hidden}
 
   <div class="atelier">
     <!-- Dossier d'adresse / Mon Secteur -->
-    <article class="outil vedette">
+    <article id="academia-secteur" data-demo-src="/Academia-Secteur-V2-Web.mp4" data-demo-title="Academia Secteur" class="outil vedette">
       <div class="o-texte">
         <p class="o-etape">Prospection · Estimation · 1<sup>er</sup> rendez-vous</p>
         <h3>Academia Secteur</h3>
@@ -395,11 +395,14 @@ html:has(#acm-player[open]){overflow:hidden}
         <figure class="cd-courbe"><img src="/img/dossier-dynamique.webp" width="1100" height="281" loading="lazy" alt="Les graphiques du dossier : prix médian au m² et nombre de ventes par an depuis 2021."></figure>
         <figure class="cd-page p-a"><img src="/img/dossier-couverture.webp" width="636" height="900" loading="lazy" alt="La couverture imprimée d'un dossier d'adresse, avec les chiffres clés du quartier et la photo du conseiller."></figure>
         <figure class="cd-page p-b"><img src="/img/dossier-vivre-ici.webp" width="636" height="900" loading="lazy" alt="La page Vivre ici : écoles, commerces, transports et temps à pied autour de l'adresse."></figure>
+        <button class="acm-watch" type="button" aria-label="Lire la vidéo de présentation d’Academia Secteur, 1 minute 23" aria-haspopup="dialog" aria-controls="acm-player">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2L22 12L4 22Z" fill="currentColor"/></svg>
+        </button>
       </div>
     </article>
 
     <!-- Localisateur -->
-    <article class="outil vedette inverse">
+    <article id="academia-localisateur" data-demo-src="/Academia-Localisateur-V2-Web.mp4" data-demo-title="Academia Localisateur" class="outil vedette inverse">
       <div class="o-texte">
         <p class="o-etape">Prospection</p>
         <h3>Academia Localisateur</h3>
@@ -411,6 +414,9 @@ html:has(#acm-player[open]){overflow:hidden}
         <figure class="ecran-o cd-appli"><div class="eo-barre"><i></i><i></i><i></i><span>Portail d'annonces · Academia Localisateur</span></div><img src="/img/localisateur-carte.webp" width="1100" height="648" loading="lazy" alt="Le Localisateur ouvert sur une annonce : la vue 3D du quartier et une piste d'adresse à vérifier (adresse masquée)."></figure>
         <figure class="cd-courbe"><img src="/img/localisateur-futurs-vendeurs.webp" width="1100" height="322" loading="lazy" alt="L'onglet Futurs vendeurs : les nouveaux DPE du secteur sans annonce, aucun nom, et l'export pour un courrier aux occupants."></figure>
         <figure class="cd-page p-bas"><img src="/img/localisateur-mes-biens.webp" width="636" height="1060" loading="lazy" alt="Le panneau Mes biens : biens à rappeler cette semaine, exclusivités, baisses de prix et biens suivis (adresses masquées)."></figure>
+        <button class="acm-watch" type="button" aria-label="Lire la vidéo de présentation d’Academia Localisateur, 1 minute 21" aria-haspopup="dialog" aria-controls="acm-player">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2L22 12L4 22Z" fill="currentColor"/></svg>
+        </button>
       </div>
     </article>
 
@@ -432,7 +438,7 @@ html:has(#acm-player[open]){overflow:hidden}
     </article>
 
     <!-- ACM Studio -->
-    <article id="acm-studio" class="outil vedette inverse">
+    <article id="acm-studio" data-demo-src="/ACM-Studio-V6-Web.mp4" data-demo-title="ACM Studio" class="outil vedette inverse">
       <div class="o-texte">
         <p class="o-etape">Estimation · Mandat · Suivi vendeur</p>
         <h3>Academia ACM</h3>
@@ -518,7 +524,7 @@ html:has(#acm-player[open]){overflow:hidden}
     </article>
 
     <!-- Juridic Assistant -->
-    <article class="outil vedette">
+    <article id="academia-juridique" data-demo-src="/Academia-Juridique-V2-Web.mp4" data-demo-title="Academia Juridique" class="outil vedette">
       <div class="o-texte">
         <p class="o-etape">Mandat · Compromis</p>
         <h3>Academia Juridique <span class="badge-b">Nouvelle version bientôt</span></h3>
@@ -530,6 +536,9 @@ html:has(#acm-player[open]){overflow:hidden}
         <figure class="ecran-o cd-appli"><div class="eo-barre"><i></i><i></i><i></i><span>Academia Juridique · la réponse et ses sources</span></div><img src="/img/juridique-ecran.webp" width="1100" height="648" loading="lazy" alt="L'écran d'Academia Juridique : la fin d'une réponse sur un mandat exclusif, puis les sources citées, chacune avec son lien : article 6 de la loi Hoguet, article 78 du décret du 20 juillet 1972, article 1231-5 du Code civil et deux arrêts de la Cour de cassation."></figure>
         <figure class="cd-courbe"><img src="/img/juridique-bandeau.webp" width="1100" height="200" loading="lazy" alt="Le haut de la réponse : « Réponse sourcée, 3 textes officiels cités, 2 arrêts cités, aucune référence écartée », puis le début de l'analyse sur la clause d'exclusivité."></figure>
         <figure class="cd-carte cd-sources"><img src="/img/juridique-sources.webp" width="720" height="453" loading="lazy" alt="La liste des sources citées, à ouvrir d'un clic : loi Hoguet, décret du 20 juillet 1972, Code civil et deux arrêts de la Cour de cassation."></figure>
+        <button class="acm-watch" type="button" aria-label="Lire la vidéo de présentation d’Academia Juridique, 1 minute 26" aria-haspopup="dialog" aria-controls="acm-player">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2L22 12L4 22Z" fill="currentColor"/></svg>
+        </button>
       </div>
     </article>
   </div>
@@ -651,22 +660,27 @@ html:has(#acm-player[open]){overflow:hidden}
 <script src="/fin.js" defer></script>
 <script src="/mur.js" defer></script>
 <dialog id="acm-player" aria-label="Démonstration ACM Studio">
-<header>ACM Studio<button type="button" aria-label="Fermer la vidéo" autofocus>×</button></header>
+<header><span>ACM Studio</span><button type="button" aria-label="Fermer la vidéo" autofocus>×</button></header>
 <video controls playsinline preload="none" aria-label="ACM Studio pour les conseillers immobiliers"></video>
 </dialog>
 <script>
 (() => {
   const box = document.getElementById('acm-player');
   const film = box.querySelector('video');
-  const card = document.getElementById('acm-studio');
-  card.onclick = event => {
-    if (event.target.closest('a,button:not(.acm-watch),input,select,textarea')) return;
-    if (!event.target.closest('.acm-watch') && window.getSelection()?.toString()) return;
-    card.querySelector('.acm-watch').focus({preventScroll:true});
-    box.showModal();
-    if (!film.src) film.src = '/ACM-Studio-V6-Web.mp4';
-    film.play().catch(() => {});
-  };
+  const title = box.querySelector('header span');
+  document.querySelectorAll('.outil[data-demo-src]').forEach(card => {
+    card.addEventListener('click', event => {
+      if (event.target.closest('a,button:not(.acm-watch),input,select,textarea')) return;
+      if (!event.target.closest('.acm-watch') && window.getSelection()?.toString()) return;
+      card.querySelector('.acm-watch').focus({preventScroll:true});
+      title.textContent = card.dataset.demoTitle;
+      box.setAttribute('aria-label', 'Démonstration ' + title.textContent);
+      film.setAttribute('aria-label', title.textContent + ' pour les conseillers immobiliers');
+      if (film.getAttribute('src') !== card.dataset.demoSrc) film.src = card.dataset.demoSrc;
+      box.showModal();
+      film.play().catch(() => {});
+    });
+  });
   box.querySelector('button').onclick = () => box.close();
   box.addEventListener('click', e => { if (e.target === box) box.close(); });
   box.addEventListener('close', () => { film.pause(); film.currentTime = 0; });
