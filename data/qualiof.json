@@ -4,16 +4,16 @@
       {
         "annee": 2026,
         "apprenantsEnCours": 0,
-        "apprenantsFormes": 235,
-        "heuresFormation": 3011,
-        "heuresStagiaires": 12196,
-        "inscriptions": 283,
+        "apprenantsFormes": 236,
+        "heuresFormation": 3099,
+        "heuresStagiaires": 12284,
+        "inscriptions": 284,
         "satisfaction": {
           "nbReponses": 270,
           "note5": 5,
           "tauxRecommandation": 100
         },
-        "sessionsRealisees": 61
+        "sessionsRealisees": 62
       },
       {
         "annee": 2025,
@@ -46,16 +46,16 @@
     ],
     "total": {
       "apprenantsEnCours": 0,
-      "apprenantsFormes": 327,
-      "heuresFormation": 4746,
-      "heuresStagiaires": 18822,
-      "inscriptions": 436,
+      "apprenantsFormes": 328,
+      "heuresFormation": 4834,
+      "heuresStagiaires": 18910,
+      "inscriptions": 437,
       "satisfaction": {
         "nbReponses": 425,
         "note5": 5,
         "tauxRecommandation": 100
       },
-      "sessionsRealisees": 100
+      "sessionsRealisees": 101
     }
   },
   "methodeIndicateurs": "Apprenant formé = présent sur une session terminée (personnes distinctes). Satisfaction = questionnaires à chaud, échelle /5 (Très bien 5, Bien 4, Moyen 2,5, Mauvais 1). Taux de recommandation = part des réponses « Oui » à « Recommanderiez-vous cette formation ? ».",
