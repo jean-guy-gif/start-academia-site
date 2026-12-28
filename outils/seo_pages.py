@@ -96,6 +96,7 @@ GUIDES = {
     'ia-negociation-immobiliere/': ('2026-11-12', 'jg'),
     'financement-formation-auto-entrepreneur/': ('2026-11-28', 'lm'),
     'convaincre-vendeur-baisser-prix/': ('2026-12-14', 'lm'),
+    'repondre-demande-visite-immobiliere/': ('2026-12-28', 'lm'),
 }
 # Capture d'un outil maison cité dans le guide : (fichier dans /img, largeur, hauteur, description, légende).
 # Elle est insérée après la première liste numérotée du guide (la méthode).
@@ -2325,6 +2326,80 @@ Format : 5 parties courtes, en points et non en phrases : 1. Les actions menées
   ("Comment parler des défauts du bien sans vexer le vendeur&nbsp;?", "Par les retours des acheteurs, avec la règle des trois C : un point positif, une réserve, une comparaison avec un bien au même prix. Le constat vient du marché, pas de vous."),
   ("Que faire quand le vendeur accepte la baisse&nbsp;?", "Ne plus argumenter. Vous faites signer l'avenant au mandat, vous mettez l'annonce à jour et vous continuez à rendre compte des visites.")])
 
+# ---------------------------------------------------------------- Guide : répondre à une demande de visite
+# Source : atelier pratique « IA pour la vidéo et l'activité immobilière » du 24 décembre 2026 (partie demandes de visite).
+ecrire('repondre-demande-visite-immobiliere/',
+ "Répondre à une demande de visite avec l'IA | Start Academia",
+ "Demande de visite reçue sur une annonce : répondez tout de suite, envoyez un questionnaire projet et proposez d'autres biens. Méthode, prompt gratuit, règles.",
+ "Répondre à une demande de visite avec l'IA.",
+ "Une demande de visite arrive pendant que vous êtes en rendez-vous. Le temps de la traiter, l'acquéreur a appelé ailleurs. L'IA vous aide à préparer une réponse immédiate et un questionnaire court&nbsp;: vous rappelez en connaissant déjà son projet, avec d'autres biens à lui montrer.",
+ '''  <div class="bloc">
+    <h2>Une demande de visite tombe pendant votre rendez-vous. Qui lui répond&nbsp;?</h2>
+    <p>Si personne ne répond, l'acquéreur contacte l'agence suivante. Si vous répondez le soir, vous ne savez rien de son projet et vous organisez une visite sur le seul bien de l'annonce. C'est la question posée en atelier par un conseiller qui travaille seul&nbsp;: comment avoir un premier contact tout de suite, sans perdre la main sur la relation&nbsp;? La réponse&nbsp;: un message prêt, un questionnaire court, et vous qui reprenez la suite.</p>
+  </div>
+  <div class="bloc">
+    <h2>Le cas en agence</h2>
+    <p>Un conseiller indépendant fait tout lui-même, de la prospection au compromis. Les demandes de visite arrivent par e-mail depuis les portails pendant qu'il est en estimation ou en visite. Il y répond quand il peut, souvent le soir. Au téléphone, il découvre que l'acquéreur a déjà visité ailleurs, que son financement n'est pas prêt, ou que le bien de l'annonce ne correspond pas à ce qu'il cherche.</p>
+    <p>Ce qu'il voulait&nbsp;: une réponse immédiate à chaque demande, avec quelques questions pour comprendre le projet, puis d'autres biens à proposer pour organiser plusieurs visites d'un coup. Et garder la main sur chaque échange avec le client.</p>
+    <p class="preuve-texte">Répondre tout de suite, découvrir ensuite.</p>
+  </div>
+  <div class="bloc">
+    <h2>Les repères qu'on donne en formation</h2>
+    <ul class="points">
+      <li><strong>Décrire son fil avant d'automatiser.</strong> «&nbsp;Voilà ce que je fais aujourd'hui, voilà ce que je voudrais demain.&nbsp;» Il y a presque autant de façons de travailler que d'agents immobiliers&nbsp;: c'est le process qui s'adapte à vous, pas l'inverse.</li>
+      <li><strong>Une première réponse, pas une découverte.</strong> Elle remercie, propose un échange et envoie le questionnaire. La découverte complète se fait ensuite, au téléphone ou en rendez-vous.</li>
+      <li><strong>Un questionnaire court, à vos couleurs.</strong> Quelques questions sur le projet, pas un dossier de prêt. Il doit donner envie d'être rempli.</li>
+      <li><strong>Une visite en appelle d'autres.</strong> «&nbsp;Nous allons visiter le bien pour lequel vous m'avez contacté. J'aimerais aussi vous montrer celui-ci et celui-là.&nbsp;» Avec les réponses du questionnaire, vous arrivez avec une sélection, pas une visite isolée.</li>
+      <li><strong>Sans réponse, un rendez-vous plutôt qu'une relance de plus.</strong> Après deux jours de silence, envoyez votre lien d'agenda&nbsp;: l'acquéreur choisit lui-même un créneau d'appel.</li>
+    </ul>
+  </div>
+  <div class="bloc">
+    <h2>La méthode classique, boostée à l'IA</h2>
+    <ol class="points numerotes">
+      <li><strong>Écrire votre fil.</strong> Dans Claude ou ChatGPT, décrivez comment vous traitez une demande aujourd'hui, puis ce que vous voulez demain. L'IA vous rend un process étape par étape&nbsp;; vous corrigez ce qui ne vous ressemble pas.</li>
+      <li><strong>Préparer la réponse type.</strong> Avec le prompt plus bas, l'IA rédige le premier message&nbsp;: remerciement, référence du bien, proposition d'échange, lien vers le questionnaire. Vous le validez une fois. Il part ensuite depuis votre messagerie ou votre CRM, en modèle de réponse ou en réponse automatique&nbsp;: aucune adresse d'acquéreur ne passe par l'IA.</li>
+      <li><strong>Construire le questionnaire.</strong> Projet, délai, financement, critères indispensables et rédhibitoires, secteur, disponibilités pour visiter. Demandez à l'IA de le mettre en forme avec votre logo et vos couleurs, puis publiez-le là où vous gérez déjà vos contacts&nbsp;: votre site ou votre CRM.</li>
+      <li><strong>Lire les réponses et préparer la sélection.</strong> Collez les réponses sans nom ni coordonnées, avec la liste de vos biens disponibles&nbsp;: l'IA repère ceux qui collent aux vrais critères. Avec <strong>Academia Radar Acheteur</strong>, notre outil maison, vous croisez directement la fiche acquéreur avec les biens. Vous vérifiez, puis vous appelez pour proposer plusieurs visites.</li>
+      <li><strong>Faire le point en fin de journée.</strong> Demandes reçues, réponses envoyées, questionnaires revenus&nbsp;: vous décidez qui appeler le lendemain.</li>
+      <li><strong>Relancer sans insister.</strong> Après deux jours sans retour, un message court avec votre lien de prise de rendez-vous téléphonique, préparé lui aussi avec le prompt.</li>
+    </ol>
+    <p><strong>Pour débuter</strong>&nbsp;: un modèle de réponse que vous envoyez vous-même en sortant de rendez-vous. <strong>Pour aller plus loin</strong>&nbsp;: la réponse automatique de votre CRM ou de votre messagerie, et un suivi des demandes dans votre CRM.</p>
+    <p>Pour mener l'entretien qui suit, lisez notre guide <a class="lien-texte" href="/ia-decouverte-acquereur/">découverte acquéreur avec l'IA</a>. Pour préparer et suivre les visites, voyez <a class="lien-texte" href="/ia-visite-immobiliere/">préparer et suivre une visite avec l'IA</a>.</p>
+  </div>
+  <div class="bloc">
+    <h2>Ce que vous gagnez</h2>
+    <ul class="points">
+      <li><strong>Aucune demande laissée sans réponse</strong>, même quand vous êtes en rendez-vous.</li>
+      <li><strong>Un projet connu avant d'appeler</strong>&nbsp;: délai, financement, vrais critères.</li>
+      <li><strong>Plusieurs visites pour un même acquéreur</strong>, organisées sur une sélection et non au hasard des annonces.</li>
+      <li><strong>Un message validé une fois</strong>, réutilisé à chaque demande.</li>
+    </ul>
+  </div>
+''' + prompt_bloc("Prompt gratuit : la réponse, le questionnaire et la relance", """Rôle : tu es l'assistant d'un conseiller immobilier qui veut répondre tout de suite à chaque demande de visite reçue sur ses annonces.
+Contexte : je travaille [SEUL / EN AGENCE] sur [TON SECTEUR]. Les demandes arrivent par [PORTAILS, SITE, RÉSEAUX SOCIAUX]. Aujourd'hui, je réponds [QUAND ET COMMENT TU RÉPONDS AUJOURD'HUI]. Mon lien de prise de rendez-vous : [LIEN DE TON AGENDA]. Ton à employer : [VOUVOIEMENT, CHALEUREUX, SOBRE…].
+Tâche : rédige trois textes réutilisables, sans aucune donnée personnelle d'acquéreur. 1. La première réponse à une demande de visite : elle remercie, cite [RÉFÉRENCE DU BIEN], propose un échange et invite à remplir le questionnaire, sans affirmer que le bien est encore disponible. 2. Le questionnaire, 8 questions au plus : projet, délai, financement (validé ou non par la banque), critères indispensables et rédhibitoires, secteur, disponibilités pour visiter, avec une courte mention sur l'usage des réponses, leur durée de conservation et la façon de les faire supprimer. Aucune question sur l'origine, la religion, la santé, l'âge ou la situation de famille. 3. La relance à envoyer après deux jours sans réponse, avec mon lien de prise de rendez-vous.
+Format : trois parties titrées, chacune prête à coller dans ma messagerie ou mon CRM, la première réponse en moins de 100 mots.""") + '''
+  <div class="bloc">
+    <h2>Erreurs fréquentes et règles à respecter</h2>
+    <ul class="points">
+      <li><strong>Promettre une disponibilité sans vérifier.</strong> Un bien sous offre ou vendu présenté comme disponible, c'est un acquéreur déçu et une information trompeuse. La réponse type reste prudente&nbsp;; vous confirmez au téléphone.</li>
+      <li><strong>Un questionnaire qui ressemble à un dossier de prêt.</strong> Les revenus détaillés et les justificatifs viennent plus tard, une fois la confiance installée.</li>
+      <li><strong>Poser des questions discriminatoires.</strong> Origine, nom, religion, santé, âge, situation de famille ou handicap ne peuvent servir ni à trier les acquéreurs ni à choisir les biens à leur montrer.</li>
+      <li><strong>Coller les e-mails des acquéreurs dans l'IA.</strong> Les réponses passent dans l'IA sans nom, ni téléphone, ni adresse e-mail&nbsp;: les critères suffisent.</li>
+      <li><strong>Oublier l'information des personnes.</strong> Le questionnaire indique pourquoi vous collectez ces réponses, combien de temps vous les gardez et comment les faire rectifier ou supprimer. Ne demandez que ce qui sert le projet (RGPD, articles 5 et 13).</li>
+      <li><strong>Proposer un bien sans mandat.</strong> Vous ne présentez que les biens dont vous détenez un mandat écrit, ou ceux d'un confrère dans le cadre d'une délégation de mandat (loi Hoguet).</li>
+      <li><strong>Faire visiter sans bon de visite.</strong> Il protège votre travail et votre droit à honoraires.</li>
+      <li><strong>Laisser partir un message que vous n'avez pas relu.</strong> Le modèle se valide une fois&nbsp;; toute réponse particulière se relit avant l'envoi.</li>
+    </ul>
+  </div>
+''' + formation_bloc("La réponse aux demandes de visite est travaillée en atelier IA, sur vos propres outils&nbsp;: description de votre process, réponse type, questionnaire aux couleurs de votre agence et sélection de biens avec Academia Radar Acheteur.") + '\n' + AUTRES + '\n' + GARANTIES,
+ [("L'IA peut-elle répondre aux demandes de visite à ma place&nbsp;?", "Elle rédige la réponse type et le questionnaire, que vous validez une fois. L'envoi part de votre messagerie ou de votre CRM, et la suite reste à vous : l'appel, la découverte, la visite."),
+  ("Que demander à un acquéreur avant la première visite&nbsp;?", "Son projet, son délai, l'état de son financement, ses critères indispensables et rédhibitoires, le secteur et ses disponibilités. Le reste se travaille pendant la découverte."),
+  ("Que faire si l'acquéreur ne remplit pas le questionnaire&nbsp;?", "Après deux jours sans réponse, envoyez un message court avec votre lien de prise de rendez-vous : il choisit lui-même un créneau pour un appel."),
+  ("Peut-on proposer d'autres biens que celui de l'annonce&nbsp;?", "Oui, c'est même l'intérêt : grouper plusieurs visites pour un acquéreur dont vous connaissez le projet. Uniquement des biens dont vous avez le mandat, ou ceux d'un confrère dans le cadre d'une délégation de mandat."),
+  ("Peut-on mettre les e-mails des acquéreurs dans ChatGPT&nbsp;?", "Non. Copiez seulement les réponses au questionnaire, sans nom, téléphone ni adresse e-mail. Les critères suffisent pour préparer la sélection."),
+  ("Le questionnaire peut-il être aux couleurs de mon agence&nbsp;?", "Oui. Donnez à Claude ou ChatGPT votre logo et vos couleurs et demandez une mise en forme soignée. Un questionnaire soigné rassure sur votre sérieux.")])
+
 
 # ================================================================ Rubrique Guides (/guides/)
 # Liste tous les guides, rangés par étape du métier. Pour ajouter un guide : l'écrire avec ecrire() plus haut,
@@ -2333,7 +2408,7 @@ RUBRIQUES = [
     ('Prospection', ['prospecter-avec-le-dpe/', 'prospection-immobiliere-sans-pige/', 'ia-prospection-immobiliere/']),
     ('Estimation et prix', ['vendeur-parti-trop-cher-reprendre-mandat/', 'ia-estimation-immobiliere/', 'convaincre-vendeur-baisser-prix/']),
     ('Mandat et annonce', ['ia-mandat-exclusif/', 'ia-annonce-immobiliere/']),
-    ('Acquéreurs', ['pv-assemblee-generale-gemini-notebook/', 'ia-decouverte-acquereur/', 'ia-visite-immobiliere/', 'ia-negociation-immobiliere/']),
+    ('Acquéreurs', ['pv-assemblee-generale-gemini-notebook/', 'repondre-demande-visite-immobiliere/', 'ia-decouverte-acquereur/', 'ia-visite-immobiliere/', 'ia-negociation-immobiliere/']),
     ('Financement', ['financement-formation-auto-entrepreneur/']),
 ]
 
@@ -2350,6 +2425,7 @@ SITUATIONS = {
     'ia-mandat-exclusif/': "Je veux rentrer plus d'exclusifs",
     'ia-annonce-immobiliere/': "Mes annonces me prennent un temps fou",
     'pv-assemblee-generale-gemini-notebook/': "Mon acquéreur me questionne sur la copro",
+    'repondre-demande-visite-immobiliere/': "Je réponds trop tard aux demandes de visite",
     'ia-decouverte-acquereur/': "Mes acquéreurs ne savent pas ce qu'ils veulent",
     'ia-visite-immobiliere/': "J'enchaîne les visites sans offre",
     'ia-negociation-immobiliere/': "Je dois défendre une offre basse au vendeur",
@@ -2365,6 +2441,7 @@ PROMESSES = {
     'ia-mandat-exclusif/': "Préparer le R1 : 45 min → 10 min",
     'ia-annonce-immobiliere/': "Une annonce rédigée en 5 minutes",
     'pv-assemblee-generale-gemini-notebook/': "Une synthèse de copro vérifiable pour l'acquéreur",
+    'repondre-demande-visite-immobiliere/': "Une réponse immédiate et le projet avant la visite",
     'ia-decouverte-acquereur/': "+50 % de transformation chez Mickael",
     'ia-visite-immobiliere/': "Le compte rendu de visite en 1 minute",
     'ia-negociation-immobiliere/': "Défendre l'offre avec le marché, pas à l'instinct",
