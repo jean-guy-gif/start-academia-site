@@ -60,22 +60,45 @@
 #acm-player video{position:static;display:block;width:100%;height:auto;max-height:calc(94dvh - 48px);aspect-ratio:16/9;background:#000;object-fit:contain}
 html:has(#acm-player[open]){overflow:hidden}
 #academia-profiling{scroll-margin-top:96px}
-.ap-demo{container-type:inline-size;min-height:0;aspect-ratio:1/.85;color:#10174e;font-size:16px}
-.ap-window,.ap-common{position:absolute;border-radius:3cqw;overflow:hidden;box-shadow:0 20px 50px -20px #080f4d99}
-.ap-window{width:88%;background:#f2f4ff;padding-bottom:5cqw}
-.ap-window .eo-barre{font-size:2cqw;height:6cqw}
-.ap-person,.ap-chart{margin:2.4cqw 3cqw 0;border-radius:2.4cqw;color:white;padding:3cqw}
-.ap-person{background:linear-gradient(115deg,#3046d6,#6182eb);display:flex;align-items:center;gap:3cqw;font-size:2.6cqw}
-.ap-person>span{display:grid;place-items:center;border-radius:50%;width:11cqw;height:11cqw;background:#fff;color:#3046d6;font-size:4cqw}
-.ap-demo strong{display:block;font:500 3.5cqw/1.2 var(--titre);margin-bottom:1cqw}
-.ap-person strong{font-size:4.2cqw}
-.ap-chart{background:#10174e}
+.ap-demo{container-type:inline-size;min-height:0;aspect-ratio:1/.86;color:#10174e}
+.ap-window,.ap-common,.ap-page{position:absolute;overflow:hidden;box-shadow:0 20px 50px -18px #080f4daa;border-radius:2cqw;line-height:1.35}
+.ap-window{width:96%;background:#f2f4ff;font-size:2cqw;transform:perspective(1400px) rotateY(-5deg);padding-bottom:3cqw}
+.ap-window .eo-barre{font-size:1.8cqw;padding:1.4cqw 2cqw;gap:.8cqw}
+.ap-window .eo-barre i{width:1.2cqw;height:1.2cqw}
+.ap-shell{display:grid;grid-template-columns:24% 1fr}
+.ap-nav{background:white;border-right:1px solid #dfe4ff;padding:2cqw 1cqw;margin-bottom:-3cqw;font-size:1.7cqw}
+.ap-logo,.ap-person,.ap-nav>span,.ap-top{display:flex;align-items:center;gap:1cqw}
+.ap-logo{color:#2f44ce;font:500 2.1cqw/.95 var(--titre);margin:0 0 3cqw .5cqw}
+.ap-logo img{width:5cqw;height:5cqw}
+.ap-logo small{display:block;font:1.15cqw var(--mono);margin-top:.45cqw}
+.ap-nav>span{padding:1.2cqw;border-radius:1cqw}
+.ap-nav svg{width:2.5cqw;height:2.5cqw;stroke:currentColor;fill:none;stroke-width:1.8}
+.ap-nav>span:last-child{background:#3046d6;color:white}
+.ap-body{padding:2cqw}
+.ap-demo strong{display:block;font:500 2.8cqw/1.2 var(--titre)}
+.ap-top{justify-content:space-between;margin-bottom:1.6cqw}
+.ap-top small{background:white;color:#3046d6;padding:.65cqw 1.4cqw;border:1px solid #b9cdff;border-radius:6cqw;font-size:1.5cqw}
+.ap-person,.ap-page header{background:#3046d6 url('/img/profiling-fond.jpg') center/cover;color:white}
+.ap-person{gap:2cqw;border-radius:2cqw;padding:2.5cqw;font-size:2cqw}
+.ap-person img{border-radius:50%;width:11cqw;height:11cqw}
+.ap-person strong{font-size:3.5cqw;margin-bottom:.6cqw}
+.ap-summary{border:1px solid #dfe4ff;border-radius:2cqw;background:white;padding:2.4cqw;margin-top:1.8cqw}
+.ap-summary strong{margin-bottom:1cqw}
+.ap-chart{position:absolute;left:2%;top:47%;width:55%;background:#10174e;color:white;border-radius:2cqw;padding:2cqw 3cqw 5cqw;box-shadow:0 12px 30px #080f4d45}
 .ap-chart svg{display:block;width:100%;margin:1cqw 0}
-.ap-chart div{display:flex;justify-content:space-around;font-size:2.2cqw;color:#ccd8ff}
-.ap-common{bottom:0;right:0;width:79%;background:white;padding:3.3cqw 4cqw;font-size:clamp(12px,2.85cqw,20px);line-height:1.32}
-.ap-common q{display:block;margin-top:1.6cqw;padding-left:2cqw;border-left:3px solid #fe5500;color:#2f44ce}
+.ap-chart div{display:flex;justify-content:space-around;font-size:1.65cqw;color:#ccd8ff}
+.ap-page{right:1.6%;top:40%;width:39%;background:white;transform:rotate(5deg);font-size:1.5cqw;padding-bottom:3cqw}
+.ap-page header{position:static;padding:2.6cqw;font-size:1.2cqw}
+.ap-page header strong{margin:2cqw 0 .6cqw;font-size:2.5cqw}
+.ap-page section{padding:2cqw 2.6cqw 0}
+.ap-page section strong{font-size:1.9cqw;margin-bottom:.8cqw}
+.ap-page aside{margin:1.6cqw 2.5cqw;background:#10174e;color:white;padding:1.5cqw;border-radius:1cqw}
+.ap-common{bottom:0;left:6%;width:78%;background:white;padding:2.5cqw 3cqw;font-size:2.45cqw}
+.ap-common strong{font-size:3.1cqw;margin-bottom:.7cqw}
+.ap-common q{display:block;margin-top:1cqw;padding-left:1.6cqw;border-left:3px solid #fe5500;color:#2f44ce}
+.ap-demo .acm-watch{left:52%;top:46%}
 .ap-demo .acm-watch[hidden]{display:none}
-@media(max-width:500px){.ap-demo{aspect-ratio:auto;margin-top:12px}.ap-window,.ap-common{position:relative}.ap-common{margin:-6cqw 0 0 auto;width:92%}.ap-common strong{font-size:16px}.ap-window .eo-barre{font-size:clamp(7px,2.7cqw,10px);padding:4px 8px;gap:3px;height:auto}}
+@media(max-width:600px){.ap-demo{aspect-ratio:1/1.15;margin-top:12px}.ap-common{left:0;width:100%;font-size:clamp(12px,3.8cqw,17px)}.ap-common strong{font-size:4.7cqw}.ap-demo .acm-watch{top:34%}.ap-chart{top:37%}.ap-page{top:31%}}
 </style></head>
 <body>
 <a class="evite" href="#contenu">Aller au contenu</a>
@@ -438,7 +461,7 @@ html:has(#acm-player[open]){overflow:hidden}
     </article>
 
     <!-- Profiling -->
-    <article id="academia-profiling" class="outil vedette" data-demo-title="Academia Profiling" data-film="/La_Porte_Academia_Profiling_horizontal.mp4">
+    <article id="academia-profiling" class="outil vedette" data-demo-title="Academia Profiling" data-film="/Academia-Profiling-V2-Web.mp4">
       <div class="o-texte">
         <p class="o-etape">Découverte vendeur · Acquéreurs</p>
         <h3>Academia Profiling</h3>
@@ -450,19 +473,33 @@ html:has(#acm-player[open]){overflow:hidden}
         <div class="o-actions"><a class="action" href="https://profiling.myacademia.ai/" rel="noopener">Créer mon profil gratuit<svg aria-hidden="true"><use href="#fleche"/></svg></a></div>
       </div>
       <div class="compo-dossier ap-demo">
-        <div class="ap-window">
-          <div class="eo-barre"><i></i><i></i><i></i><span>Profil fictif · Academia Profiling</span></div>
-          <div class="ap-person"><span>CM</span><div><strong>Camille Martin</strong>Architecte · Antibes</div></div>
-          <div class="ap-chart">
-            <strong>Publications par année</strong>
-            <svg viewBox="0 0 360 96" aria-hidden="true">
-              <path fill="#6988ee" d="M0 96v-9h42v9m11 0V68h42v28m11 0V75h42v21m64 0V50h42v46m11 0V28h42v68m11 0V4h42v92"/>
-              <path fill="#fe5500" d="M159 96V38h42v58"/>
-            </svg>
-            <div><span>2020</span><span>2021</span><span>2022</span><b>2023</b><span>2024</span><span>2025</span><span>2026</span></div>
+        <div class="ap-window" aria-hidden="true">
+          <div class="eo-barre"><i></i><i></i><i></i><span>profiling.myacademia.ai</span></div>
+          <div class="ap-shell">
+            <div class="ap-nav">
+              <div class="ap-logo"><img src="/favicon-96x96.png" alt=""><div>Start Academia<small>Academia Profiling</small></div></div>
+              <span><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Tableau de bord</span>
+              <span><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 3a4 4 0 0 1 0 8M18 14q4 1 4 6"/></svg>Profils</span>
+            </div>
+            <div class="ap-body">
+              <div class="ap-top"><strong>Aperçu du profil</strong><small>↓ &nbsp; Télécharger le PDF</small></div>
+              <div class="ap-person"><img src="/img/equipe-jg.webp" alt=""><div><strong>Jean-Guy Ourmières</strong>Co-dirigeant et formateur · Start Academia</div></div>
+              <div class="ap-summary"><strong>En 60 secondes</strong>Plus de dix ans en agence.</div>
+            </div>
           </div>
         </div>
-        <div class="ap-common"><strong>Vos points communs</strong>Vous avez tous les deux travaillé dans le Vieil Antibes.<q>Quel changement vous a le plus marqué dans le quartier&nbsp;?</q></div>
+        <div class="ap-chart" aria-hidden="true">
+          <strong>Sa vie, année par année</strong>
+          <svg viewBox="0 0 360 96"><path fill="#6988ee" d="M0 96v-26h42v26m11 0V92h42v4m11 0V92h42v4m11 0V92h42v4m64 0V45h42v51m11 0V4h42v92"/><path fill="#fe5500" d="M212 96V73h42v23"/></svg>
+          <div><span>2018</span><span>2019</span><span>2020</span><span>2022</span><b>2024</b><span>2025</span><span>2026</span></div>
+        </div>
+        <div class="ap-page" aria-hidden="true">
+          <header>Start Academia &nbsp; · &nbsp; Academia Profiling<strong>Jean-Guy Ourmières</strong>Co-dirigeant et formateur</header>
+          <section><strong>En 60 secondes</strong>Il construit les méthodes et les outils utilisés par les professionnels de l’immobilier.</section>
+          <aside>Pour commencer<br>« Comment préparez-vous vos équipes au premier rendez-vous vendeur ? »</aside>
+          <section><strong>Comment lui parler</strong>Partez d’un cas concret rencontré en agence.</section>
+        </div>
+        <div class="ap-common"><strong>Vos points communs · Exemple</strong>Vous avez tous les deux accompagné des équipes en agence.<q>Comment prépariez-vous vos conseillers au premier rendez-vous vendeur&nbsp;?</q></div>
         <button hidden class="acm-watch" type="button" aria-label="Lire la vidéo de présentation d’Academia Profiling" aria-haspopup="dialog" aria-controls="acm-player">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2L22 12L4 22Z" fill="currentColor"/></svg>
         </button>
