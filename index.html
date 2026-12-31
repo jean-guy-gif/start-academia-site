@@ -59,6 +59,23 @@
 #acm-player button{font:400 28px/1 system-ui;cursor:pointer;color:white;background:none;border:0;width:44px;height:44px;padding:0}
 #acm-player video{position:static;display:block;width:100%;height:auto;max-height:calc(94dvh - 48px);aspect-ratio:16/9;background:#000;object-fit:contain}
 html:has(#acm-player[open]){overflow:hidden}
+#academia-profiling{scroll-margin-top:96px}
+.ap-demo{container-type:inline-size;min-height:0;aspect-ratio:1/.85;color:#10174e;font-size:16px}
+.ap-window,.ap-common{position:absolute;border-radius:3cqw;overflow:hidden;box-shadow:0 20px 50px -20px #080f4d99}
+.ap-window{width:88%;background:#f2f4ff;padding-bottom:5cqw}
+.ap-window .eo-barre{font-size:2cqw;height:6cqw}
+.ap-person,.ap-chart{margin:2.4cqw 3cqw 0;border-radius:2.4cqw;color:white;padding:3cqw}
+.ap-person{background:linear-gradient(115deg,#3046d6,#6182eb);display:flex;align-items:center;gap:3cqw;font-size:2.6cqw}
+.ap-person>span{display:grid;place-items:center;border-radius:50%;width:11cqw;height:11cqw;background:#fff;color:#3046d6;font-size:4cqw}
+.ap-demo strong{display:block;font:500 3.5cqw/1.2 var(--titre);margin-bottom:1cqw}
+.ap-person strong{font-size:4.2cqw}
+.ap-chart{background:#10174e}
+.ap-chart svg{display:block;width:100%;margin:1cqw 0}
+.ap-chart div{display:flex;justify-content:space-around;font-size:2.2cqw;color:#ccd8ff}
+.ap-common{bottom:0;right:0;width:79%;background:white;padding:3.3cqw 4cqw;font-size:clamp(12px,2.85cqw,20px);line-height:1.32}
+.ap-common q{display:block;margin-top:1.6cqw;padding-left:2cqw;border-left:3px solid #fe5500;color:#2f44ce}
+.ap-demo .acm-watch[hidden]{display:none}
+@media(max-width:500px){.ap-demo{aspect-ratio:auto;margin-top:12px}.ap-window,.ap-common{position:relative}.ap-common{margin:-6cqw 0 0 auto;width:92%}.ap-common strong{font-size:16px}.ap-window .eo-barre{font-size:clamp(7px,2.7cqw,10px);padding:4px 8px;gap:3px;height:auto}}
 </style></head>
 <body>
 <a class="evite" href="#contenu">Aller au contenu</a>
@@ -291,7 +308,7 @@ html:has(#acm-player[open]){overflow:hidden}
         <p class="al-geste">Comprendre le vendeur&nbsp;: son projet, ses motivations, ses freins, sa façon de décider.</p>
         <div class="al-faces">
           <div class="al-face al-face-sans"><p class="al-cote">Sans IA</p><p>Le profil du vendeur se devine au fil des rendez-vous.</p></div>
-          <div class="al-face al-face-avec"><p class="al-cote">Avec l'IA</p><p>Son profil et la manière de lui parler avant le rendez-vous avec Academia Profiling, ses documents analysés avec Gemini Notebook.</p><ul class="al-outils" aria-label="Outils et process de l'étape"><li>Academia Profiling</li><li>Gemini Notebook</li></ul><p class="al-gain">Nos apprenants augmentent leur <strong>taux de transformation de plus de 25&nbsp;%</strong>.</p></div>
+          <div class="al-face al-face-avec"><p class="al-cote">Avec l'IA</p><p>Avec Academia Profiling, repérez vos points communs avec le vendeur avant le premier appel. Analysez ses documents avec Gemini Notebook.</p><ul class="al-outils" aria-label="Outils et process de l'étape"><li><a href="#academia-profiling">Academia Profiling</a></li><li>Gemini Notebook</li></ul><p class="al-gain">Nos apprenants augmentent leur <strong>taux de transformation de plus de 25&nbsp;%</strong>.</p></div>
         </div>
       </li>
       <li class="al-etape" id="m3">
@@ -321,7 +338,7 @@ html:has(#acm-player[open]){overflow:hidden}
         <p class="al-geste">Comprendre l'acquéreur et son projet de vie, pas seulement ses critères.</p>
         <div class="al-faces">
           <div class="al-face al-face-sans"><p class="al-cote">Sans IA</p><p>Une liste de critères notée au téléphone, des visites qui ne mènent nulle part.</p></div>
-          <div class="al-face al-face-avec"><p class="al-cote">Avec l'IA</p><p>Une découverte qui va jusqu'à sa vie dans le quartier, avec Academia Vivre ici et Academia Profiling.</p><ul class="al-outils" aria-label="Outils et process de l'étape"><li>Academia Vivre ici</li><li>Academia Profiling</li></ul><p class="al-gain">Une agence du neuf a conclu une <strong>vente à plus d'un million d'euros</strong>.</p><p class="al-guides"><span>Le guide&nbsp;:</span> <a href="/ia-decouverte-acquereur/">Découverte acquéreur avec l'IA</a></p></div>
+          <div class="al-face al-face-avec"><p class="al-cote">Avec l'IA</p><p>Préparez vos questions avec Academia Profiling, puis explorez le quotidien dans le quartier avec Academia Vivre ici.</p><ul class="al-outils" aria-label="Outils et process de l'étape"><li>Academia Vivre ici</li><li><a href="#academia-profiling">Academia Profiling</a></li></ul><p class="al-gain">Une agence du neuf a conclu une <strong>vente à plus d'un million d'euros</strong>.</p><p class="al-guides"><span>Le guide&nbsp;:</span> <a href="/ia-decouverte-acquereur/">Découverte acquéreur avec l'IA</a></p></div>
         </div>
       </li>
       <li class="al-etape" id="m6">
@@ -421,19 +438,34 @@ html:has(#acm-player[open]){overflow:hidden}
     </article>
 
     <!-- Profiling -->
-    <article class="outil vedette">
+    <article id="academia-profiling" class="outil vedette" data-demo-title="Academia Profiling" data-film="/La_Porte_Academia_Profiling_horizontal.mp4">
       <div class="o-texte">
         <p class="o-etape">Découverte vendeur · Acquéreurs</p>
         <h3>Academia Profiling</h3>
-        <p>Entrez un nom et une ville&nbsp;: Academia Profiling analyse les informations publiques et vous livre le profil de votre vendeur ou de votre acquéreur. Son parcours, sa façon de décider, le levier qui le fait avancer, le pitch idéal pour le premier échange et les sujets à éviter. Le tout exportable en PDF pour préparer le rendez-vous.</p>
-        <div class="o-gains"><div><strong>Le bon ton</strong><span>dès le premier appel, avant même la rencontre</span></div><div><strong>Zéro faux pas</strong><span>les sujets à éviter sont listés avant le rendez-vous</span></div></div>
-        <div class="o-actions"><span class="o-acces">Application Academia Profiling · sur demande · <a href="https://nxt-profiling.fr/login" rel="noopener">déjà client&nbsp;? se connecter</a></span></div>
+        <p><b>Quel sujet aborder au premier rendez-vous&nbsp;?</b> À partir d’un nom et d’une ville, Academia Profiling rassemble les informations publiques sur le parcours de votre interlocuteur. Repérez ce que vous avez en commun, préparez vos questions et emportez votre synthèse en PDF.</p>
+        <div class="o-gains">
+          <div><strong>3 profils gratuits</strong><span>Créez d’abord le vôtre. C’est le premier des trois profils offerts.</span></div>
+          <div><strong>2 contacts</strong><span>Créez ensuite le profil de deux contacts pour découvrir vos points communs avec chacun.</span></div>
+        </div>
+        <div class="o-actions"><a class="action" href="https://profiling.myacademia.ai/" rel="noopener">Créer mon profil gratuit<svg aria-hidden="true"><use href="#fleche"/></svg></a></div>
       </div>
-      <div class="compo-dossier">
-        <figure class="ecran-o cd-appli"><div class="eo-barre"><i></i><i></i><i></i><span>Academia Profiling · aperçu du profil</span></div><img src="/img/profiling-apercu.webp" width="1100" height="648" loading="lazy" alt="L'aperçu d'un profil dans Academia Profiling : critères de recherche, fonction, entreprise et synthèse du profil."></figure>
-        <figure class="cd-courbe sombre"><img src="/img/profiling-strategie.webp" width="1100" height="422" loading="lazy" alt="La stratégie d'approche : levier psychologique principal, pitch idéal à copier et points à éviter absolument."></figure>
-        <figure class="cd-page p-a"><img src="/img/profiling-pdf-synthese.webp" width="636" height="900" loading="lazy" alt="La synthèse du profil en PDF, avec les points clés du parcours."></figure>
-        <figure class="cd-page p-b"><img src="/img/profiling-pdf-strategie.webp" width="636" height="900" loading="lazy" alt="La page Perspective stratégique du PDF : l'archétype psychologique de la personne."></figure>
+      <div class="compo-dossier ap-demo">
+        <div class="ap-window">
+          <div class="eo-barre"><i></i><i></i><i></i><span>Profil fictif · Academia Profiling</span></div>
+          <div class="ap-person"><span>CM</span><div><strong>Camille Martin</strong>Architecte · Antibes</div></div>
+          <div class="ap-chart">
+            <strong>Publications par année</strong>
+            <svg viewBox="0 0 360 96" aria-hidden="true">
+              <path fill="#6988ee" d="M0 96v-9h42v9m11 0V68h42v28m11 0V75h42v21m64 0V50h42v46m11 0V28h42v68m11 0V4h42v92"/>
+              <path fill="#fe5500" d="M159 96V38h42v58"/>
+            </svg>
+            <div><span>2020</span><span>2021</span><span>2022</span><b>2023</b><span>2024</span><span>2025</span><span>2026</span></div>
+          </div>
+        </div>
+        <div class="ap-common"><strong>Vos points communs</strong>Vous avez tous les deux travaillé dans le Vieil Antibes.<q>Quel changement vous a le plus marqué dans le quartier&nbsp;?</q></div>
+        <button hidden class="acm-watch" type="button" aria-label="Lire la vidéo de présentation d’Academia Profiling" aria-haspopup="dialog" aria-controls="acm-player">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2L22 12L4 22Z" fill="currentColor"/></svg>
+        </button>
       </div>
     </article>
 
@@ -668,8 +700,16 @@ html:has(#acm-player[open]){overflow:hidden}
   const box = document.getElementById('acm-player');
   const film = box.querySelector('video');
   const title = box.querySelector('header span');
-  document.querySelectorAll('.outil[data-demo-src]').forEach(card => {
+  const profiling = document.getElementById('academia-profiling');
+  // Ne proposer la lecture que si le fichier vidéo est disponible.
+  fetch(profiling.dataset.film, {method:'HEAD'}).then(response => {
+    if (!response.ok || !/^video\/mp4/i.test(response.headers.get('Content-Type') || '')) return;
+    profiling.dataset.demoSrc = profiling.dataset.film;
+    profiling.querySelector('.acm-watch').hidden = false;
+  }).catch(() => {});
+  document.querySelectorAll('.outil[data-demo-title]').forEach(card => {
     card.addEventListener('click', event => {
+      if (!card.dataset.demoSrc) return;
       if (event.target.closest('a,button:not(.acm-watch),input,select,textarea')) return;
       if (!event.target.closest('.acm-watch') && window.getSelection()?.toString()) return;
       card.querySelector('.acm-watch').focus({preventScroll:true});
